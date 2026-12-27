@@ -1,5 +1,6 @@
 package com.wizardingcraft.client;
 
+import com.wizardingcraft.client.clockwork.StairNoise;
 import com.wizardingcraft.client.hud.ActiveSpellHud;
 import com.wizardingcraft.client.hud.BallHud;
 import com.wizardingcraft.client.hud.ClashHud;
@@ -88,6 +89,7 @@ public final class WizardingCraftClient implements ClientModInitializer {
         CastingPose.tick();
         BroomCamera.tick(client);
         TelescopeView.tick(client);
+        StairNoise.tick(client);
         FxStage.tick(client.world);
         SpellVfxDirector.tick();
         TransientLights.tick(client.world);

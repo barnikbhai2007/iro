@@ -196,8 +196,21 @@ MESSAGES = {
     'command.spawn.academy': 'Skerrywick rises before you...',
     'command.spawn.academy.progress': 'Skerrywick rises',
     'command.spawn.academy.done': 'Welcome to Skerrywick. The Lamp Hall is straight ahead.',
+    'command.spawn.market': 'The Wickmarket lights its lamps...',
+    'command.spawn.market.progress': 'The Wickmarket rises',
+    'command.spawn.market.done': 'Welcome to the Wickmarket. Brooms on your left, wands on your right.',
     'command.spawn.field': 'A Galeball field rises out of the ground...',
     'command.spawn.field.done': 'The field is ready. Ring the ship\'s bell at the gateway to start a match.',
+    'command.tp.academy': 'To the academy',
+    'command.tp.hall': 'To the Lamp Hall',
+    'command.tp.gallery': 'To the balcony of the lighthouse',
+    'command.tp.market': 'To the Wickmarket',
+    'command.tp.field': 'To the Galeball field',
+    'command.tp.gnarlwood': 'To the Gnarlwood',
+    'command.tp.home': 'Back to where you came from',
+    'command.tp.no_realm': 'This world has no Skerry',
+    'command.tp.not_away': 'You are not in the Skerry',
+    'command.house.set': '%s belongs to %s now',
     'message.figurehead.still': 'The Old Figurehead stands still',
     'message.figurehead.answers': 'The Old Figurehead shoots back what hits it',
     'message.figurehead.duels': 'The Old Figurehead duels: its bolts meet yours',
@@ -329,6 +342,24 @@ HOUSE_CLOTHES = {'hood': 'Hood', 'robes': 'Robes', 'leggings': 'Leggings', 'boot
 THINGS = {'old_figurehead': 'Old Figurehead', 'lantern_whale': 'Lantern Whale', 'safe_harbor': 'Safe Harbor', 'spell_bolt': 'Spell',
           'broom': 'Broom', 'cinder': 'The Cinder', 'thunderhead': 'Thunderhead', 'straystar': 'The Straystar', 'flyer': 'Galeball Player'}
 
+SHOPS = {
+    'wands': "Oake's Wands",
+    'brooms': 'Gannet & Gale',
+    'robes': 'Thread & Tide',
+    'tea': 'The Warm Kettle',
+    'books': 'Dog-Eared Books',
+    'sweets': 'Sugar Shoals',
+    'post': 'Puffin Post',
+    'herbs': 'Moss & Mortar',
+}
+
+# What keepers say to whoever comes in.
+GREETINGS = {
+    'maren_oake': ['Come in, %s! Mind the shavings.', 'There you are, %s. One of these wands keeps asking for you.', "Not that one, %s. It bites."],
+    'ysolde_gannet': ['Fair wind, %s! What are you flying?', 'Storm coming in, %s. Perfect day for it.', 'Boots off the counter, %s.'],
+    'tobiah_fenn': ['Smell that, %s? That is progress.', 'Sleeves up, %s. Your eyebrows are at your own risk.', 'If it turns green, %s, run.'],
+}
+
 # The computer players: five for every House, in the order of the faces in skins.py.
 FLYERS = [
     'Rook Emberly', 'Sable Ashdown', 'Tamsin Coalfell', 'Bram Kettleby', 'Marigold Flint',
@@ -372,6 +403,11 @@ def write(out):
         add('entity', name, text)
     for number, text in enumerate(FLYERS, 1):
         add('galeball', f'name.{number}', text)
+    for name, text in SHOPS.items():
+        add('shop', name, text)
+    for name, lines in GREETINGS.items():
+        for number, text in enumerate(lines):
+            add('entity', f'{name}.greeting.{number}', text)
     for name, text in CREATURES.items():
         add('entity', name, text)
         add('item', f'{name}_spawn_egg', f'{text} Spawn Egg')

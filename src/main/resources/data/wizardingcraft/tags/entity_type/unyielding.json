@@ -8,6 +8,9 @@
     {
       "id": "#c:bosses",
       "required": false
-    }
+    },
+    "wizardingcraft:maren_oake",
+    "wizardingcraft:ysolde_gannet",
+    "wizardingcraft:tobiah_fenn"
   ]
 }

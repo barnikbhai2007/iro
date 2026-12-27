@@ -2,6 +2,7 @@ package com.wizardingcraft.world.academy;
 
 import com.wizardingcraft.block.HouseDoorBlock;
 import com.wizardingcraft.house.House;
+import com.wizardingcraft.loot.ModChests;
 import com.wizardingcraft.registry.ModBlocks;
 import com.wizardingcraft.world.build.Blueprint;
 import com.wizardingcraft.world.build.Mason;
@@ -153,7 +154,7 @@ final class CellarsPlan {
             }
             for (int z = FRONT + 1; z <= FRONT + 4; z += 3) {
                 Mason.bed(plan, House.TIDE, side * 8, LEVEL, z, pool.getOpposite());
-                plan.set(side * 9, LEVEL, z + 1, ModBlocks.HARBOR_CRATE);
+                plan.chest(side * 9, LEVEL, z + 1, side > 0 ? Direction.WEST : Direction.EAST, ModChests.ACADEMY);
             }
             for (int z = BACK - 4; z <= BACK - 1; z += 3) {
                 Mason.bed(plan, House.TIDE, side * 8, LEVEL, z, pool.getOpposite());

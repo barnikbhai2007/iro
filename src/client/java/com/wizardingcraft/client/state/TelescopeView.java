@@ -1,6 +1,7 @@
 package com.wizardingcraft.client.state;
 
 import com.wizardingcraft.WizardingCraft;
+import com.wizardingcraft.block.FacingPropBlock;
 import com.wizardingcraft.network.payload.LookThroughPayload;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -12,6 +13,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
@@ -26,8 +28,16 @@ public final class TelescopeView {
     private static final double LEAVES_AT = 3.5;
     private static final int HINT_TICKS = 100;
 
+    private static final float FIRST = 0.26F;
+    /** Down to the harbour, if the telescope stands where the academy has it. */
+    private static final float FIRST_PITCH = 16.0F;
+    /** From the foot of the telescope to its front glass. */
+    private static final double LENS_AHEAD = 1.7;
+    private static final double LENS_HEIGHT = 1.35;
+
     private static BlockPos telescope;
-    private static float wanted = 0.16F;
+    private static Direction ahead = Direction.NORTH;
+    private static float wanted = FIRST;
     private static float zoom = 1.0F;
     private static float lastZoom = 1.0F;
     private static int age;
@@ -37,9 +47,16 @@ public final class TelescopeView {
 
     public static void open(LookThroughPayload payload) {
         MinecraftClient client = MinecraftClient.getInstance();
+        ClientPlayerEntity player = client.player;
+        if (player == null) {
+            return;
+        }
         telescope = payload.telescope();
-        wanted = 0.16F;
+        ahead = player.clientWorld.getBlockState(telescope).getOrEmpty(FacingPropBlock.FACING).orElse(player.getHorizontalFacing());
+        wanted = FIRST;
         age = 0;
+        player.setYaw(player.getYaw() + MathHelper.wrapDegrees(ahead.asRotation() - player.getYaw()));
+        player.setPitch(FIRST_PITCH);
         client.options.setPerspective(Perspective.FIRST_PERSON);
     }
 
@@ -64,6 +81,11 @@ public final class TelescopeView {
         if (telescope == null && zoom > 0.99F) {
             zoom = 1.0F;
         }
+    }
+
+    /** Where the view is seen from: the front glass, so that no railing is in the way. */
+    public static Vec3d lens() {
+        return Vec3d.ofBottomCenter(telescope).add(ahead.getOffsetX() * LENS_AHEAD, LENS_HEIGHT, ahead.getOffsetZ() * LENS_AHEAD);
     }
 
     /** Scrolling up looks closer. */

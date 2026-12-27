@@ -168,7 +168,7 @@ final class LampHallPlan {
             plan.set(side * 6, FLOOR + 10, -3, facing(ModBlocks.BANNERS.get(inner), Direction.NORTH)).set(side * 11, FLOOR + 10, -3, facing(ModBlocks.BANNERS.get(outer), Direction.NORTH));
             plan.set(side * 6, FLOOR + 12, -3, facing(ModBlocks.SHIELDS.get(inner), Direction.NORTH)).set(side * 11, FLOOR + 12, -3, facing(ModBlocks.SHIELDS.get(outer), Direction.NORTH));
             // Inside, over the door.
-            plan.set(side * 5, FLOOR + 9, 0, facing(ModBlocks.BANNERS.get(inner), Direction.SOUTH)).set(side * 9, FLOOR + 9, 0, facing(ModBlocks.BANNERS.get(outer), Direction.SOUTH));
+            plan.set(side * 5, FLOOR + 9, 0, facing(ModBlocks.BANNERS.get(inner), Direction.SOUTH)).set(side * 10, FLOOR + 9, 0, facing(ModBlocks.BANNERS.get(outer), Direction.SOUTH));
         }
         Mason.roof(plan, -5, -6, 5, -3, FLOOR + 8, (x, z) -> Mason.dome(Math.abs(x), 5.7, 3.0), (x, z) -> z == -6 ? Mason.WHITE : Mason.TILES);
         plan.set(0, FLOOR + 7, -4, Mason.hangingLamp()).set(0, FLOOR + 8, -4, ModBlocks.DECK_PLANKS);

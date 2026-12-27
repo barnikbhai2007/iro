@@ -4,6 +4,9 @@ from PIL import Image
 
 from .color import BRASS, HOUSES, LEATHER, SEAGLASS, WHALEBONE, Ramp
 
+# The dark cloth that goes with every House.
+NIGHT = Ramp('#151824', '#212638', '#303750', '#424B6A', '#5B6688', '#818DAE')
+
 # Where the net of each box starts on the sheet, and its width, height and depth.
 HEAD, HAT = (0, 0, 8, 8, 8), (32, 0, 8, 8, 8)
 BODY, JACKET = (16, 16, 8, 12, 4), (16, 32, 8, 12, 4)
@@ -203,32 +206,36 @@ def _badge(sheet, house, trim, row, column):
 
 
 def robes(house, layer):
+    """A dark coat, with hood, shoulders, cuffs and hem in the colour of the House."""
     cloth, trim = HOUSES[house].cloth, HOUSES[house].trim
     sheet = _Sheet(2000 + 10 * list(HOUSES).index(house) + layer)
     if layer == 2:
-        # The skirt of the robe.
-        sheet.around(BODY, cloth, 2.4, slice(8, 12))
-        sheet.all(LEG, cloth, 2.4)
-        sheet.around(LEG, trim, 3.0, slice(8, 10), flecks=0.1)
-        sheet.around(LEG, cloth, 1.2, slice(10, 12))
+        # The skirt of the coat.
+        sheet.around(BODY, NIGHT, 2.6, slice(8, 12))
+        sheet.all(LEG, NIGHT, 2.6)
+        sheet.around(LEG, trim, 3.0, slice(7, 8), flecks=0.0)
+        sheet.around(LEG, cloth, 3.0, slice(8, 12), flecks=0.15)
         return _armour(sheet)
     _hood(sheet, cloth, trim)
-    sheet.all(BODY, cloth, 3.0)
-    sheet.paint(BODY, 'front', trim, 3.0, slice(0, 12), slice(3, 5), flecks=0.1)
-    sheet.paint(BODY, 'front', cloth, 1.6, slice(1, 12), slice(5, 6), flecks=0.0)
-    sheet.around(BODY, trim, 3.2, slice(0, 1), flecks=0.0)
-    sheet.around(BODY, LEATHER, 2.4, slice(8, 9), flecks=0.2)
+    sheet.all(BODY, NIGHT, 2.8)
+    sheet.around(BODY, cloth, 3.0, slice(0, 4), flecks=0.15)
+    sheet.around(BODY, trim, 3.0, slice(4, 5), flecks=0.0)
+    sheet.paint(BODY, 'top', cloth, 3.0)
+    sheet.paint(BODY, 'front', cloth, 2.6, slice(5, 12), slice(3, 5), flecks=0.0)
+    for row in (6, 10):
+        sheet.dot(BODY, 'front', row, 5, BRASS.stops[4])
+    sheet.around(BODY, LEATHER, 2.6, slice(8, 9), flecks=0.2)
     sheet.paint(BODY, 'front', BRASS, 3.8, slice(8, 9), slice(3, 5), flecks=0.0)
-    sheet.around(BODY, trim, 3.0, slice(11, 12), flecks=0.0)
-    sheet.paint(BODY, 'back', trim, 3.2, slice(2, 6), slice(2, 6), flecks=0.0)
-    sheet.paint(BODY, 'back', cloth, 3.4, slice(3, 5), slice(3, 5), flecks=0.0)
-    sheet.all(ARM, cloth, 3.0)
-    sheet.around(ARM, trim, 3.0, slice(8, 10), flecks=0.0)
+    sheet.all(ARM, NIGHT, 2.8)
+    sheet.paint(ARM, 'top', cloth, 3.0)
+    sheet.around(ARM, cloth, 3.0, slice(0, 4), flecks=0.15)
+    sheet.around(ARM, trim, 3.0, slice(4, 5), flecks=0.0)
+    sheet.around(ARM, cloth, 3.0, slice(8, 10), flecks=0.0)
     sheet.face(ARM, 'bottom')[...] = 0
     for side in ('right', 'front', 'left', 'back'):
         sheet.face(ARM, side)[10:] = 0
     sheet.around(LEG, LEATHER, 2.6, slice(8, 12))
-    sheet.around(LEG, trim, 3.0, slice(7, 8), flecks=0.0)
+    sheet.around(LEG, cloth, 3.0, slice(7, 8), flecks=0.0)
     sheet.around(LEG, LEATHER, 1.0, slice(11, 12), flecks=0.0)
     sheet.paint(LEG, 'bottom', LEATHER, 1.4)
     return _armour(sheet)

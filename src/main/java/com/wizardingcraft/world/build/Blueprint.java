@@ -6,6 +6,8 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.decoration.AbstractDecorationEntity;
 import net.minecraft.loot.LootTable;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.BlockRotation;
@@ -33,10 +35,14 @@ public final class Blueprint {
     private final Long2ObjectLinkedOpenHashMap<RegistryKey<LootTable>> chests = new Long2ObjectLinkedOpenHashMap<>();
     private final List<Resident> residents = new ArrayList<>();
 
-    /** Makes the creature that lives somewhere. */
+    /** Makes whoever lives somewhere. */
     @FunctionalInterface
     public interface Arrival {
-        @Nullable Entity in(World world);
+        /**
+         * @param place the middle of the feet
+         * @param yaw   where they look
+         */
+        @Nullable Entity in(World world, Vec3d place, float yaw);
     }
 
     /**
@@ -59,13 +65,18 @@ public final class Blueprint {
 
         /** Lets them move in, unless they cannot live in this world. */
         public void moveIn(ServerWorldAccess world) {
-            Entity entity = arrival.in(world.toServerWorld());
-            if (entity != null) {
-                entity.refreshPositionAndAngles(place.x + 0.5, place.y, place.z + 0.5, yaw, 0.0F);
+            Vec3d feet = place.add(0.5, 0.0, 0.5);
+            Entity entity = arrival.in(world.toServerWorld(), feet, yaw);
+            if (entity == null) {
+                return;
+            }
+            // Things on a wall know their place from the start.
+            if (!(entity instanceof AbstractDecorationEntity)) {
+                entity.refreshPositionAndAngles(feet.x, feet.y, feet.z, yaw, 0.0F);
                 entity.setHeadYaw(yaw);
                 entity.setBodyYaw(yaw);
-                world.spawnEntity(entity);
             }
+            world.spawnEntity(entity);
         }
     }
 
@@ -127,6 +138,11 @@ public final class Blueprint {
     public Blueprint resident(double x, double y, double z, float yaw, Arrival arrival) {
         residents.add(new Resident(new Vec3d(x, y, z), yaw, arrival));
         return this;
+    }
+
+    /** Gives a creature a home here. */
+    public Blueprint resident(double x, double y, double z, float yaw, EntityType<?> type) {
+        return resident(x, y, z, yaw, (world, place, facing) -> type.create(world));
     }
 
     /** Copies another plan into this one, turned about its own middle. */

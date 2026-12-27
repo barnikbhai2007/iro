@@ -83,7 +83,7 @@ def comet_door():
     for name, radius, width, metal in (('outer', 16, 2.4, GOLD), ('inner', 10.5, 1.8, Metal(SILVER))):
         m.part(name, (0, 0, 0))
         for z0, z1 in ((-4, -2.3), (2.3, 4)):
-            m.ring('z', (0, 0, 0), radius, width, z0, z1, metal)
+            m.ring('z', (0, 0), radius, width, z0, z1, metal)
         for k in range(4):
             spot = {'turn': ('z', k * 90 + (0 if name == 'outer' else 45)), 'about': (0, 0, 0)}
             m.block((0, radius - width / 2, 0), (3.4, 3.4, 9.4), STAR if name == 'inner' and k == 0 else GOLD, **spot)
@@ -94,25 +94,19 @@ def comet_door():
 
 
 def tide_door():
-    """A brass pipe that lets water fall. The game slides the streams aside and lets the foam run down."""
+    """A brass pipe over a trough of foam. The game pours the water in between."""
     m = Model(seed=183)
-    water, foam = Glass(WATER, 0.62, 0.85, 3.0), Light(PALE, 4.0)
-    m.rod('x', (0, 22, 0), 3.4, -24, 24, GOLD)
+    foam = Light(PALE, 4.4)
+    m.rod('x', (22, 0), 3.4, -24, 24, GOLD)
     for x in (-21, -7, 7, 21):
-        m.rod('x', (x, 22, 0), 4.4, x - 1.5, x + 1.5, GREEN)
+        m.rod('x', (22, 0), 4.4, x - 1.5, x + 1.5, GREEN)
     m.box((-24, -24, -4), (24, -22, 4), GOLD, along='x')
     m.box((-23, -22.4, -3), (23, -21.6, 3), Light(WATER, 3.6))
     for number in range(8):
         middle = (number - 3.5) * 6
-        m.part(f'stream_{number}', (middle, 0, 0))
-        thick = 2.4 if number % 2 else 1.8
-        m.box((middle - 3, -22, -thick), (middle + 3, 19, thick), water, skip=('up', 'down'))
-    for number in range(8):
-        middle = (number - 3.5) * 6
-        m.part(f'foam_{number}', (middle, 0, 0))
-        for k in range(4):
-            wide = (2, 1.4, 2.6, 1.8)[(k + number) % 4]
-            m.block((middle + (number * 5 % 3 - 1), -18 + k * 12, 0), (wide, 6, 5.4), foam)
+        m.part(f'foam_{number}', (middle, -21, 0))
+        m.block((middle, -20.6, 0), (4.6, 2.6 + number % 3, 6.6), foam)
+        m.block((middle + 1.4, -20.2, 0), (2.4, 2.2, 8.4), foam)
     return m
 
 
@@ -154,7 +148,7 @@ def stair_flight(outwards):
     # The arm that carries it, and the cogwheel on the shaft that turns it.
     m.part('gear', (0, 0, 0))
     hub = height(-INNER) - 14
-    m.ring('y', (0, hub, 0), 32, 7, hub - 3, hub + 3, GOLD)
+    m.ring('y', (0, 0), 32, 7, hub - 3, hub + 3, GOLD)
     for k in range(12):
         m.block((0, hub, 33), (6, 5, 5), GREEN, turn=('y', k * 30), about=(0, hub, 0))
     for side in (-14, 14):
@@ -177,7 +171,7 @@ def clockwork_stair():
     m = Model(seed=192)
     slab(m, 7.5, 0, 3, GREEN)
     slab(m, 5, 3, 5, GOLD)
-    m.ring('y', (8, 8, 8), 7, 2, 7, 9, GOLD)
+    m.ring('y', (8, 8), 7, 2, 7, 9, GOLD)
     for angle in (-45, -22.5, 0, 22.5):
         turn = {'turn': ('y', angle), 'about': (8, 8, 8)} if angle else {}
         for z in (1, 15):
@@ -206,8 +200,8 @@ def great_lamp():
     m = Model(seed=194)
     m.part('cage', (0, 0, 0))
     lens = Glass(STARLIGHT, 0.2, 0.7, 4.2)
-    m.ring('y', (0, 0, 0), 20, 5, 16, 19, GOLD)
-    m.ring('y', (0, 0, 0), 20, 5, 55, 58, GOLD)
+    m.ring('y', (0, 0), 20, 5, 16, 19, GOLD)
+    m.ring('y', (0, 0), 20, 5, 55, 58, GOLD)
     for k in range(8):
         turn = {'turn': ('y', k * 45), 'about': (0, 0, 0)}
         corner = {'turn': ('y', (k + 0.5) * 45), 'about': (0, 0, 0)}

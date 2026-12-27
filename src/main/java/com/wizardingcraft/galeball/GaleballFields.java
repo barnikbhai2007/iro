@@ -51,6 +51,13 @@ public final class GaleballFields extends PersistentState {
         return Collections.unmodifiableList(fields);
     }
 
+    /** Makes sure that a field which is part of the land is known. */
+    public void keep(GaleballField field) {
+        if (!fields.contains(field)) {
+            remember(field);
+        }
+    }
+
     private void remember(GaleballField field) {
         // A new field takes the place of any that it was built over.
         fields.removeIf(old -> old.surroundings().intersects(field.surroundings()));

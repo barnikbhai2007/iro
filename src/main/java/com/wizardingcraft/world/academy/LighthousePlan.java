@@ -312,7 +312,9 @@ final class LighthousePlan {
             }
             if (Mason.isRim(x, z, BALCONY)) {
                 plan.set(x, GALLERY, at, ModBlocks.BRASS_RAILING);
-                if (Math.round(Mason.bearing(x, z)) % 45 < 3) {
+                // None at the front, where the telescope looks out.
+                long bearing = Math.round(Mason.bearing(x, z));
+                if (bearing > 20 && bearing < 340 && bearing % 45 < 3) {
                     plan.set(x, GALLERY, at, ModBlocks.LIMEWASH_BRICKS).set(x, GALLERY + 1, at, ModBlocks.BRASS_LAMP);
                 }
             }

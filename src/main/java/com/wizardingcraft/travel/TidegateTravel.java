@@ -16,6 +16,7 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -119,18 +120,40 @@ public final class TidegateTravel extends PersistentState {
 
     /** Where somebody comes out who steps into a veil. */
     public static @Nullable TeleportTarget across(ServerWorld from, Entity traveller) {
-        MinecraftServer server = from.getServer();
-        TidegateTravel travel = get(server);
-        if (!from.getRegistryKey().equals(SkerryRealm.WORLD)) {
-            ServerWorld skerry = server.getWorld(SkerryRealm.WORLD);
-            if (skerry == null) {
-                return null;
-            }
+        return from.getRegistryKey().equals(SkerryRealm.WORLD) ? home(from.getServer(), traveller) : away(from, traveller, SkerryRealm.Place.MARKET);
+    }
+
+    /** Takes a player to a place of the Skerry, and remembers where they came from. */
+    public static boolean sail(ServerPlayerEntity player, SkerryRealm.Place place) {
+        TeleportTarget target = away(player.getServerWorld(), player, place);
+        if (target == null) {
+            return false;
+        }
+        player.stopRiding();
+        player.teleportTo(target);
+        return true;
+    }
+
+    public static void sailHome(ServerPlayerEntity player) {
+        player.stopRiding();
+        player.teleportTo(home(player.server, player));
+    }
+
+    private static @Nullable TeleportTarget away(ServerWorld from, Entity traveller, SkerryRealm.Place place) {
+        ServerWorld skerry = from.getServer().getWorld(SkerryRealm.WORLD);
+        if (skerry == null) {
+            return null;
+        }
+        if (from != skerry) {
+            TidegateTravel travel = get(from.getServer());
             travel.shores.put(traveller.getUuid(), GlobalPos.create(from.getRegistryKey(), traveller.getBlockPos()));
             travel.markDirty();
-            return target(skerry, SkerryRealm.arrival(), SkerryRealm.ARRIVAL_YAW, 0.0F);
         }
-        GlobalPos shore = travel.shores.get(traveller.getUuid());
+        return target(skerry, place.pos(), place.yaw(), 0.0F);
+    }
+
+    private static TeleportTarget home(MinecraftServer server, Entity traveller) {
+        GlobalPos shore = get(server).shores.get(traveller.getUuid());
         ServerWorld home = shore == null ? null : server.getWorld(shore.dimension());
         if (home == null) {
             ServerWorld overworld = server.getOverworld();

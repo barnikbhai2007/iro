@@ -6,6 +6,7 @@
   "mixins": [
     "ArrowAccessor",
     "ContainerLockAccessor",
+    "DimensionOptionsRegistryHolderMixin",
     "EntityMixin",
     "FurnaceAccessor",
     "LivingEntityMixin",

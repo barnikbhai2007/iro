@@ -2,6 +2,7 @@ package com.wizardingcraft.world.academy;
 
 import com.wizardingcraft.house.House;
 import com.wizardingcraft.registry.ModBlocks;
+import com.wizardingcraft.registry.ModEntities;
 import com.wizardingcraft.world.build.Blueprint;
 import com.wizardingcraft.world.build.Mason;
 import net.minecraft.block.Block;
@@ -141,7 +142,7 @@ final class KilnPlan {
             int x = (int) Math.round((INSIDE - 0.7) * Math.sin(angle));
             int z = -(int) Math.round((INSIDE - 0.7) * Math.cos(angle));
             boolean doorway = x > 4 && Math.abs(z) < 3;
-            if (!doorway && plan.at(X + x, FLOOR, TOWER + z) != null && plan.at(X + x, FLOOR, TOWER + z).isAir()) {
+            if (!doorway && plan.at(X + x, FLOOR, TOWER + z) == null) {
                 plan.set(X + x, FLOOR, TOWER + z, facing(ModBlocks.STILLROOM_SHELF, LighthousePlan.inwards(x, z)));
             }
         }
@@ -152,13 +153,14 @@ final class KilnPlan {
         }
         plan.set(X, FLOOR, TOWER - 5, Blocks.BREWING_STAND).set(X + 1, FLOOR, TOWER - 5, ModBlocks.HARBOR_CRATE).set(X, FLOOR, TOWER + 5, ModBlocks.HARBOR_CRATE)
                 .set(X + 1, FLOOR, TOWER + 5, Blocks.BREWING_STAND);
+        plan.resident(X - 5, FLOOR, TOWER, 270.0F, ModEntities.TOBIAH_FENN);
         plan.set(X, FLOOR + 4, TOWER, Mason.hangingLamp()).set(X - 5, FLOOR + 4, TOWER, Mason.hangingLamp());
     }
 
     /** The common room of House Kiln. */
     private static void drawLoft(Blueprint plan) {
         Mason.disc(2.5, (x, z, distance) -> {
-            plan.set(X + x, LOFT - 1, TOWER + z, distance < 1.6 ? Blocks.MAGMA_BLOCK : Blocks.POLISHED_DEEPSLATE);
+            plan.set(X + x, LOFT - 1, TOWER + z, Blocks.POLISHED_DEEPSLATE);
             if (distance < 1.6) {
                 plan.set(X + x, LOFT, TOWER + z, Blocks.CAMPFIRE);
             } else {

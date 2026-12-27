@@ -25,7 +25,8 @@ DAMAGE = {
         'bypasses_armor', 'bypasses_cooldown', 'bypasses_effects', 'bypasses_enchantments', 'bypasses_resistance', 'bypasses_shield']},
 }
 # Too great to be held still or lifted.
-UNYIELDING = ['minecraft:ender_dragon', 'minecraft:wither', 'minecraft:elder_guardian', 'minecraft:warden', {'id': '#c:bosses', 'required': False}]
+UNYIELDING = ['minecraft:ender_dragon', 'minecraft:wither', 'minecraft:elder_guardian', 'minecraft:warden', {'id': '#c:bosses', 'required': False},
+              *(f'wizardingcraft:{name}' for name in ('maren_oake', 'ysolde_gannet', 'tobiah_fenn'))]
 
 # Made of darkness, so that lamplight burns them.
 LIGHT_SHY = [{'id': 'wizardingcraft:snuffer', 'required': False}]

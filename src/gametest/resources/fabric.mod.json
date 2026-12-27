@@ -17,12 +17,16 @@
       "com.wizardingcraft.gametest.OldFigureheadTests",
       "com.wizardingcraft.gametest.BroomTests",
       "com.wizardingcraft.gametest.GaleballTests",
+      "com.wizardingcraft.gametest.AcademyTests",
       "com.wizardingcraft.gametest.LootTests",
       "com.wizardingcraft.gametest.SkerrywickServiceTests",
       "com.wizardingcraft.gametest.BlockTests",
       "com.wizardingcraft.gametest.ResourceTests"
     ]
   },
+  "mixins": [
+    "wizardingcraft-gametest.mixins.json"
+  ],
   "depends": {
     "wizardingcraft": "*"
   }

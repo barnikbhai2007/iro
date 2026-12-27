@@ -126,7 +126,7 @@ final class DuellingDeckPlan {
                         : (line ? ModBlocks.BRASS_PLATING : ModBlocks.HARBOR_TILES).getDefaultState());
             }
         }
-        plan.resident(MIDDLE, DECK + 1, STRIP_FRONT + 2, 0.0F, ModEntities.OLD_FIGUREHEAD::create);
+        plan.resident(MIDDLE, DECK + 1, STRIP_FRONT + 2, 0.0F, ModEntities.OLD_FIGUREHEAD);
     }
 
     private static void drawMast(Blueprint plan) {

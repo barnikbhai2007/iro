@@ -26,6 +26,7 @@ import com.wizardingcraft.spell.SpellTimers;
 import com.wizardingcraft.spell.clash.SpellClashes;
 import com.wizardingcraft.spell.effect.Wicklights;
 import com.wizardingcraft.travel.TidewellTravelService;
+import com.wizardingcraft.world.SkerryRealm;
 import com.wizardingcraft.world.build.Constructions;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -72,6 +73,7 @@ public final class WizardingCraft implements ModInitializer {
         WizardDataManager.registerLifecycle();
         SortingService.registerLifecycle();
         TidewellTravelService.registerLifecycle();
+        SkerryRealm.registerLifecycle();
         WizCommand.register();
 
         LOGGER.info("The lamps of Skerrywick are lit");

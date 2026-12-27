@@ -10,6 +10,7 @@ import com.wizardingcraft.client.render.block.TideColumnRenderer;
 import com.wizardingcraft.client.render.entity.BallRenderer;
 import com.wizardingcraft.client.render.entity.BroomRenderer;
 import com.wizardingcraft.client.render.entity.FlyerRenderer;
+import com.wizardingcraft.client.render.entity.KeeperRenderer;
 import com.wizardingcraft.client.render.entity.LanternWhaleRenderer;
 import com.wizardingcraft.client.render.entity.OldFigureheadRenderer;
 import com.wizardingcraft.client.render.entity.RiderCloakFeature;
@@ -80,6 +81,9 @@ public final class WizardRenderers {
         EntityRendererRegistry.register(ModEntities.STRAYSTAR, context -> new BallRenderer<>(context, ModItems.STRAYSTAR, 0.55F, true));
         EntityRendererRegistry.register(ModEntities.THUNDERHEAD, ThunderheadRenderer::new);
         EntityRendererRegistry.register(ModEntities.FLYER, FlyerRenderer::new);
+        EntityRendererRegistry.register(ModEntities.MAREN_OAKE, context -> new KeeperRenderer(context, "maren_oake"));
+        EntityRendererRegistry.register(ModEntities.YSOLDE_GANNET, context -> new KeeperRenderer(context, "ysolde_gannet"));
+        EntityRendererRegistry.register(ModEntities.TOBIAH_FENN, context -> new KeeperRenderer(context, "tobiah_fenn"));
 
         // Whoever wears the robes of a House also wears its cloak, which flutters in flight.
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, features, context) -> {

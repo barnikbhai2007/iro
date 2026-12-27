@@ -1,0 +1,11 @@
+{
+  "type": "wizardingcraft:skerrywick",
+  "generator": {
+    "type": "wizardingcraft:skerry",
+    "biome_source": {
+      "type": "wizardingcraft:skerry",
+      "sea": "wizardingcraft:skerry",
+      "woods": "wizardingcraft:gnarlwood"
+    }
+  }
+}

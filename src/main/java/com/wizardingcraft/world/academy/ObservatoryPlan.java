@@ -2,6 +2,7 @@ package com.wizardingcraft.world.academy;
 
 import com.wizardingcraft.block.HouseDoorBlock;
 import com.wizardingcraft.house.House;
+import com.wizardingcraft.loot.ModChests;
 import com.wizardingcraft.registry.ModBlocks;
 import com.wizardingcraft.world.build.Blueprint;
 import com.wizardingcraft.world.build.Mason;
@@ -159,7 +160,7 @@ final class ObservatoryPlan {
             plan.set(X + 6, ROOM, TOWER + side * 2, Blocks.BOOKSHELF).set(X + 6, ROOM + 1, TOWER + side * 2, ModBlocks.BRASS_LAMP);
             plan.set(X + 4, ROOM, TOWER + side * 2, facing(ModBlocks.ARMCHAIRS.get(House.COMET), Direction.WEST));
             plan.set(X - 3, ROOM, TOWER + side * 4, facing(ModBlocks.ARMCHAIRS.get(House.COMET), side > 0 ? Direction.NORTH : Direction.SOUTH));
-            plan.set(X - 5, ROOM, TOWER + side * 4, ModBlocks.HARBOR_CRATE).set(X - 5, ROOM + 1, TOWER + side * 4, ModBlocks.BRASS_LAMP);
+            plan.chest(X - 5, ROOM, TOWER + side * 4, Direction.EAST, ModChests.ACADEMY);
         }
         plan.set(X + 7, ROOM + 3, TOWER, facing(ModBlocks.SHIELDS.get(House.COMET), Direction.WEST));
         plan.set(X + 6, ROOM, TOWER, facing(ModBlocks.BRASS_TELESCOPE, Direction.EAST));

@@ -95,7 +95,7 @@ public final class KindlingCeremony {
         SortingService.joinHouse(player, house);
         HouseClothes.dress(player, house);
 
-        SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.EXPLOSION, flame).colors(house.lightColor(), house.baseColor()).intensity(1.0F).ticks(22).build());
+        SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.BURST, flame).colors(house.baseColor(), house.lightColor()).intensity(2.2F).ticks(22).build());
         SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.SHOCKWAVE, player.getPos().add(0.0, 0.15, 0.0))
                 .colors(house.baseColor(), house.lightColor()).intensity(5.0F).ticks(18).build());
         SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.CONFETTI, VfxPoint.on(player, 1.2)).colors(house.baseColor(), house.trimColor())

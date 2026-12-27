@@ -43,6 +43,14 @@ loom {
     }
 }
 
+// Every run of the tests starts in a new world, so that they also see how the Skerry is made.
+def testWorld = file('build/gametest/world')
+tasks.matching { it.name == 'runGametest' }.configureEach {
+    doFirst {
+        testWorld.deleteDir()
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"

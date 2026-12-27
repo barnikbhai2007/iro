@@ -8,6 +8,8 @@ import com.wizardingcraft.entity.galeball.CinderEntity;
 import com.wizardingcraft.entity.galeball.FlyerEntity;
 import com.wizardingcraft.entity.galeball.StraystarEntity;
 import com.wizardingcraft.entity.galeball.ThunderheadEntity;
+import com.wizardingcraft.entity.keeper.KeeperEntity;
+import com.wizardingcraft.entity.keeper.KeeperRole;
 import com.wizardingcraft.entity.spell.LanternWhaleEntity;
 import com.wizardingcraft.entity.spell.SafeHarborEntity;
 import com.wizardingcraft.entity.spell.SpellBoltEntity;
@@ -55,6 +57,11 @@ public final class ModEntities {
             .dimensions(0.6F, 1.8F).eyeHeight(1.62F).vehicleAttachment(PlayerEntity.VEHICLE_ATTACHMENT_POS)
             .maxTrackingRange(12).disableSaving().disableSummon());
 
+    // The keepers of Skerrywick.
+    public static final EntityType<KeeperEntity> MAREN_OAKE = keeper("maren_oake", KeeperRole.WANDWRIGHT);
+    public static final EntityType<KeeperEntity> YSOLDE_GANNET = keeper("ysolde_gannet", KeeperRole.BROOMWRIGHT);
+    public static final EntityType<KeeperEntity> TOBIAH_FENN = keeper("tobiah_fenn", KeeperRole.BREWER);
+
     private ModEntities() {
     }
 
@@ -62,7 +69,15 @@ public final class ModEntities {
     public static void register() {
         FabricDefaultAttributeRegistry.register(OLD_FIGUREHEAD, OldFigureheadEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(FLYER, FlyerEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(MAREN_OAKE, KeeperEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(YSOLDE_GANNET, KeeperEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(TOBIAH_FENN, KeeperEntity.createAttributes());
         WizardingCraft.LOGGER.debug("Registered {} and all other entities", EntityType.getId(SEAT));
+    }
+
+    private static EntityType<KeeperEntity> keeper(String name, KeeperRole role) {
+        return register(name, EntityType.Builder.<KeeperEntity>create((type, world) -> new KeeperEntity(type, world, role), SpawnGroup.MISC)
+                .dimensions(0.6F, 1.95F).eyeHeight(1.65F).maxTrackingRange(10));
     }
 
     private static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {

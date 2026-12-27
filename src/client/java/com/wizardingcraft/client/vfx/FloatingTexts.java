@@ -8,7 +8,7 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.Text;
+import net.minecraft.text.OrderedText;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
@@ -28,6 +28,11 @@ public final class FloatingTexts {
     private static final float PIXEL = 0.25F / 8.0F;
     private static final int LINE_HEIGHT = 10;
     private static final float CAPTION_SIZE = 0.55F;
+    /** Whoever says more than this, in pixels, needs a second line. */
+    private static final int WIDEST = 120;
+    /** So many blocks nearer to the eye than they are, so that a wall or a body right behind the words does not cut them off. */
+    private static final double FORWARD = 1.4;
+    private static final double NEAREST = 0.6;
     /** Popups closer to each other than this, in blocks, share a column. */
     private static final double SAME_SPOT = 1.2;
     private static final float PUSH_SPEED = 0.45F;
@@ -40,6 +45,7 @@ public final class FloatingTexts {
 
     private static final class Popup {
         private final FloatingTextPayload content;
+        private final List<OrderedText> lines;
         private int age;
         /** How far newer ones have pushed it up, in blocks for somebody who stands close. */
         private float pushed;
@@ -48,10 +54,11 @@ public final class FloatingTexts {
 
         private Popup(FloatingTextPayload content) {
             this.content = content;
+            lines = MinecraftClient.getInstance().textRenderer.wrapLines(content.text(), WIDEST);
         }
 
         private float height() {
-            return PIXEL * content.size() * LINE_HEIGHT * (content.caption().getString().isEmpty() ? 1.0F : 1.0F + CAPTION_SIZE);
+            return PIXEL * content.size() * LINE_HEIGHT * (lines.size() + (content.caption().getString().isEmpty() ? 0.0F : CAPTION_SIZE));
         }
     }
 
@@ -105,26 +112,31 @@ public final class FloatingTexts {
             return;
         }
         Vec3d at = content.pos().subtract(context.camera().getPos());
-        float stretch = MathHelper.clamp((float) (at.length() / READING_DISTANCE), 1.0F, MOST_STRETCH);
+        double distance = at.length();
+        float stretch = MathHelper.clamp((float) (distance / READING_DISTANCE), 1.0F, MOST_STRETCH);
         double lift = RISE * Ease.out(age / content.durationTicks()) + stretch * MathHelper.lerp(tickDelta, popup.previouslyPushed, popup.pushed);
-        float scale = PIXEL * content.size() * stretch * Ease.outBack(age / POP_TICKS);
+        double near = distance > NEAREST ? Math.max(distance - FORWARD, NEAREST) / distance : 1.0;
+        float scale = (float) near * PIXEL * content.size() * stretch * Ease.outBack(age / POP_TICKS);
 
         MatrixStack matrices = new MatrixStack();
-        matrices.translate(at.x, at.y + lift, at.z);
+        matrices.translate(at.x * near, (at.y + lift) * near, at.z * near);
         matrices.multiply(context.camera().getRotation());
         matrices.scale(scale, -scale, scale);
         // It flashes white as it pops up.
         int color = Ease.mix(0xFFFFFF, content.color(), Ease.clamp(age / POP_TICKS));
-        drawLine(content.text(), color, alpha, matrices, layers);
-        matrices.translate(0.0F, -LINE_HEIGHT * (0.5F + 0.5F * CAPTION_SIZE), 0.0F);
+        for (OrderedText line : popup.lines.reversed()) {
+            drawLine(line, color, alpha, matrices, layers);
+            matrices.translate(0.0F, -LINE_HEIGHT, 0.0F);
+        }
+        matrices.translate(0.0F, LINE_HEIGHT * (0.5F - 0.5F * CAPTION_SIZE), 0.0F);
         matrices.scale(CAPTION_SIZE, CAPTION_SIZE, CAPTION_SIZE);
-        drawLine(content.caption(), color, alpha, matrices, layers);
+        drawLine(content.caption().asOrderedText(), color, alpha, matrices, layers);
     }
 
     /** One line around the middle of the matrices. */
-    private static void drawLine(Text line, int color, int alpha, MatrixStack matrices, VertexConsumerProvider layers) {
+    private static void drawLine(OrderedText line, int color, int alpha, MatrixStack matrices, VertexConsumerProvider layers) {
         TextRenderer text = MinecraftClient.getInstance().textRenderer;
-        text.drawWithOutline(line.asOrderedText(), -text.getWidth(line) / 2.0F, -text.fontHeight / 2.0F,
+        text.drawWithOutline(line, -text.getWidth(line) / 2.0F, -text.fontHeight / 2.0F,
                 alpha << 24 | color, alpha << 24 | INK, matrices.peek().getPositionMatrix(), layers, LightmapTextureManager.MAX_LIGHT_COORDINATE);
     }
 }
