@@ -1,6 +1,7 @@
 package com.wizardingcraft.client.vfx.sky;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.client.vfx.engine.Ease;
 import net.minecraft.client.gl.VertexBuffer;
 import net.minecraft.client.render.BufferBuilder;
@@ -10,6 +11,7 @@ import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import org.jetbrains.annotations.Nullable;
@@ -20,6 +22,8 @@ import java.util.function.Consumer;
 
 /** A night of squares, like everything else here: bright stars, a river of light from one horizon to the other, and now and then a falling star. */
 public final class NightSky {
+    /** Shader packs paint over a sky that has no texture, and leave one that has. */
+    private static final Identifier WHITE = WizardingCraft.id("textures/fx/plain.png");
     private static final float FAR = 100.0F;
     private static final long SEED = 20_808L;
 
@@ -87,6 +91,7 @@ public final class NightSky {
                 STARS[group] = store(buffer -> paintStars(buffer, random));
             }
         }
+        RenderSystem.setShaderTexture(0, WHITE);
         draw(river, sky, projection, brightness);
         for (int group = 0; group < GROUPS; group++) {
             float twinkle = 0.8F + 0.2F * MathHelper.sin((age + tickDelta) * (0.05F + 0.021F * group) + 2.1F * group);
@@ -99,7 +104,7 @@ public final class NightSky {
     }
 
     private static VertexBuffer store(Consumer<BufferBuilder> painter) {
-        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
         painter.accept(buffer);
         VertexBuffer stored = new VertexBuffer(VertexBuffer.Usage.STATIC);
         stored.bind();
@@ -111,7 +116,7 @@ public final class NightSky {
     private static void draw(VertexBuffer stored, Matrix4f sky, Matrix4f projection, float brightness) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, brightness);
         stored.bind();
-        stored.draw(sky, projection, GameRenderer.getPositionColorProgram());
+        stored.draw(sky, projection, GameRenderer.getPositionTexColorProgram());
         VertexBuffer.unbind();
     }
 
@@ -131,7 +136,7 @@ public final class NightSky {
                     float up = (across + (corner >= 2 ? -0.5F : 0.5F)) * SQUARE * MathHelper.RADIANS_PER_DEGREE;
                     Vector3f at = new Vector3f(TOP).mul(MathHelper.cos(left)).add(new Vector3f(END).mul(MathHelper.sin(left))).mul(MathHelper.cos(up))
                             .add(new Vector3f(ASIDE).mul(MathHelper.sin(up))).mul(FAR);
-                    buffer.vertex(at.x, at.y, at.z).color(alpha << 24 | RIVER[step]);
+                    buffer.vertex(at.x, at.y, at.z).texture(0.5F, 0.5F).color(alpha << 24 | RIVER[step]);
                 }
             }
         }
@@ -186,7 +191,8 @@ public final class NightSky {
         for (int corner = 0; corner < 4; corner++) {
             float x = aside + (corner == 1 || corner == 2 ? half : -half);
             float y = up + (corner >= 2 ? half : -half);
-            buffer.vertex(at.x * FAR + right.x * x + above.x * y, at.y * FAR + right.y * x + above.y * y, at.z * FAR + right.z * x + above.z * y).color(argb);
+            buffer.vertex(at.x * FAR + right.x * x + above.x * y, at.y * FAR + right.y * x + above.y * y, at.z * FAR + right.z * x + above.z * y)
+                    .texture(0.5F, 0.5F).color(argb);
         }
     }
 
@@ -195,8 +201,8 @@ public final class NightSky {
         float head = 0.55F * share;
         float alpha = brightness * Ease.smooth(0.0F, 0.15F, share) * Ease.smooth(1.0F, 0.6F, share);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
         int pieces = 9;
         for (int piece = 0; piece < pieces; piece++) {
             float front = head - TAIL * piece / pieces;
@@ -214,7 +220,7 @@ public final class NightSky {
 
     private static void corner(BufferBuilder buffer, Matrix4f sky, float along, Vector3f aside, float half, int color) {
         Vector3f at = new Vector3f(FROM).add(new Vector3f(TOWARDS).mul(along)).normalize().mul(FAR).add(new Vector3f(aside).mul(half));
-        buffer.vertex(sky, at.x, at.y, at.z).color(color);
+        buffer.vertex(sky, at.x, at.y, at.z).texture(0.5F, 0.5F).color(color);
     }
 
     /** Any direction, all equally likely. */

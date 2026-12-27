@@ -22,7 +22,8 @@ You need Java 21. Gradle downloads everything else on the first run.
 ```
 
 To play it in a normal launcher, install Fabric Loader 0.16 or newer for 1.21.1, then put the jar
-and [Fabric API](https://modrinth.com/mod/fabric-api) 0.104 or newer in your `mods` folder.
+and [Fabric API](https://modrinth.com/mod/fabric-api) 0.104 or newer in your `mods` folder. Sodium, Iris and shader packs
+may be there, too.
 
 ## Controls
 

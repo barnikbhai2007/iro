@@ -6,7 +6,8 @@ You need operator rights or a world with cheats.
 ## Set up
 
 1. Put `wizardingcraft-<version>.jar` and Fabric API into the `mods` folder. Sodium, Iris and a shader pack
-   are optional.
+   are optional. Sodium 0.8.15, Iris 1.8.14 and Complementary Reimagined have been tried together with this mod.
+   With them spells light up their surroundings, and that looks best at dusk and at night.
 2. Make a new **creative** world with cheats on and the difficulty on **Normal**. The three bosses do not
    appear in peaceful worlds.
 3. Quiet the game, so that no text covers a shot:
@@ -43,7 +44,7 @@ You need operator rights or a world with cheats.
 - [ ] **The academy at sunset.** `/wiz cinematic golden_hour`, then `/wiz tp academy`. Walk along the causeway, or
       circle the lighthouse on the Peregrine (double-tap space in creative works, too).
 - [ ] **The academy rises.** In a flat world look at an empty place and type `/wiz spawn academy`.
-- [ ] **The Lamp Hall.** `/wiz tp hall`. Look up: the ceiling shows the sky outside. Best at night.
+- [ ] **The Lamp Hall.** `/wiz tp hall`. Look up: light ripples through the ceiling as if the hall lay under the sea. Best at night.
 - [ ] **The Kindling.** Right-click the lantern on the dais, or type `/wiz kindle`. The ceremony ends with your House
       in large letters, fireworks and your robes.
 - [ ] **The spell wheel.** Hold `R` with the wand in your hand and scroll through its pages.

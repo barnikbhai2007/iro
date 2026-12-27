@@ -89,3 +89,5 @@ low poly and in Minecraft's own simple style.
 - Low sun turns the light golden, and clear nights show the river of stars, over the Skerry always a little and
   wherever a sky is held for a shot completely.
 - Every recipe can be laid out on a crafting table without getting in the way of another one.
+- Runs next to Sodium 0.8.15 and Iris 1.8.14. With Complementary Reimagined smoke and rings look like smoke and rings,
+  and the river of stars stays in the sky.
