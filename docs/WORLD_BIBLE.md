@@ -98,11 +98,11 @@ What each one does:
 2. **Unhand** cracks like a loosed rope. 4 damage, knockback, and the target's held item is thrown four blocks aside.
 3. **Bellstrike** tolls a ring of bronze sound down its path. 7 damage, launch, Slowness IV and Weakness II for 3.5 s.
 4. **Driftgrasp** lifts a creature, dropped item or loose block within 16 blocks. Scroll sets the distance from 3 to 14 blocks. Let go mid-swing to fling it.
-5. **Mirrorward** raises a pane of faceted sea-glass two blocks ahead that sends arrows, fireballs and spells back along your aim.
+5. **Mirrorward** raises a pane of faceted sea-glass two blocks ahead that sends arrows, fireballs and spells back along your aim. It holds for up to 6 s.
 6. **Safe Harbor** plants a domed lamp-house of light, 7 blocks in radius, for 10 s. Hostile creatures and projectiles stay out, allies inside heal slowly.
-7. **Hearthroar** opens an 8-block fan of furnace flame. Burns for 6 s, lights campfires and furnaces, melts ice.
-8. **Breakwater** throws an arcing jet of seawater. Puts out fires, shoves creatures back, scalds Endermen and Blazes, fills cauldrons.
-9. **Latchlift** turns the tumblers of iron doors, trapdoors, House doors and locked chests inside widening brass rings.
+7. **Hearthroar** opens an 8-block fan of furnace flame. 3 damage, then burns for 6 s. Lights campfires and furnaces, melts ice.
+8. **Breakwater** throws an arcing jet of seawater. Puts out fires, shoves creatures back, fills cauldrons. 10 damage to Endermen, Blazes and whatever else cannot stand water.
+9. **Latchlift** turns the tumblers of iron doors, trapdoors, House doors and locked chests inside widening brass rings. Cast it again to shut them.
 10. **Stonestill** wraps a target in grey rune bands. No moving, jumping or attacking for 5 s.
 11. **Lantern Whale** calls a whale made of lamplight that breaches forward for 18 blocks. Scatters the undead, deals 30 damage to Snuffers, and clears Darkness and Blindness within 12 blocks.
 12. **Shoreshatter** lobs a white-hot orb that bursts with an expanding ring and a camera kick. 14 area damage. Block damage follows the config and is off inside the academy.
@@ -187,8 +187,12 @@ Keepers: **Maren Oake**, wandwright. **Captain Ysolde Gannet**, brooms and match
 
 ## Lesson pages
 
-A *Lesson Page* teaches one spell to whoever reads it. Its sigil is stamped on the page. Maren Oake
-sells them, and they turn up in the chests of the Skerry.
+Every wizard starts with Wicklight, Unhand, Mirrorward, Hearthroar and Lodecall. A *Lesson Page*
+teaches one more spell to whoever reads it. Its sigil is stamped on the page.
+
+Maren Oake sells them, and they turn up in the chests of the Skerry. Out in the wider world they lie in
+shipwrecks, underwater ruins, buried treasure, dungeons, cartographers' houses, stronghold libraries and
+woodland mansions. Only ancient cities still keep the page for Eclipse Lance.
 
 ## Creatures
 

@@ -18,6 +18,7 @@ import com.wizardingcraft.block.RunBlock;
 import com.wizardingcraft.block.ShipBellBlock;
 import com.wizardingcraft.block.Support;
 import com.wizardingcraft.block.TideglassBlock;
+import com.wizardingcraft.block.WicklightBlock;
 import com.wizardingcraft.galeball.GateKind;
 import com.wizardingcraft.house.House;
 import net.minecraft.block.AbstractBlock;
@@ -91,6 +92,11 @@ public final class ModBlocks {
             VoxelShapes.union(cuboid(3, 0, 3, 13, 2, 13), cuboid(6, 2, 6, 10, 6, 10), cuboid(1, 6, 1, 15, 12, 15)), brass().nonOpaque().luminance(BrazierBlock::luminance)));
     public static final Block BRASS_LAMP = register("brass_lamp", new BrassLampBlock(brass().nonOpaque().solid()
             .sounds(BlockSoundGroup.LANTERN).luminance(state -> 15).pistonBehavior(PistonBehavior.DESTROY)));
+
+    /** Has no item: it only exists while somebody holds a Wicklight up. */
+    public static final Block WICKLIGHT = Registry.register(Registries.BLOCK, WizardingCraft.id("wicklight"), new WicklightBlock(
+            AbstractBlock.Settings.create().replaceable().strength(-1.0F, 3_600_000.0F).dropsNothing().nonOpaque().noCollision()
+                    .luminance(state -> 15).pistonBehavior(PistonBehavior.DESTROY)));
 
     // Furniture.
     public static final Block HALL_TABLE = register("hall_table", new RunBlock(cuboid(0, 0, 1, 16, 16, 15), timber().nonOpaque()));

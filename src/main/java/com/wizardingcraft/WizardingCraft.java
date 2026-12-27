@@ -4,11 +4,21 @@ import com.wizardingcraft.config.ConfigManager;
 import com.wizardingcraft.config.WizardingConfig;
 import com.wizardingcraft.data.WizardAttachments;
 import com.wizardingcraft.data.WizardDataManager;
+import com.wizardingcraft.effect.StonestillEffect;
+import com.wizardingcraft.mana.ManaEngine;
 import com.wizardingcraft.network.WizardingNetworking;
+import com.wizardingcraft.registry.ModAttributes;
 import com.wizardingcraft.registry.ModBlockEntities;
 import com.wizardingcraft.registry.ModBlocks;
+import com.wizardingcraft.registry.ModComponents;
 import com.wizardingcraft.registry.ModEntities;
+import com.wizardingcraft.registry.ModItems;
+import com.wizardingcraft.registry.ModLoot;
+import com.wizardingcraft.registry.ModStatusEffects;
 import com.wizardingcraft.sorting.SortingService;
+import com.wizardingcraft.spell.HeldSpells;
+import com.wizardingcraft.spell.SpellTimers;
+import com.wizardingcraft.spell.effect.Wicklights;
 import com.wizardingcraft.travel.TidewellTravelService;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -27,13 +37,24 @@ public final class WizardingCraft implements ModInitializer {
     public void onInitialize() {
         config = ConfigManager.load(FabricLoader.getInstance().getConfigDir());
 
+        ModAttributes.register();
+        ModStatusEffects.register();
+        ModComponents.register();
         ModBlocks.register();
         ModBlockEntities.register();
         ModEntities.register();
+        ModItems.register();
+        ModLoot.register();
         WizardAttachments.register();
         WizardingNetworking.registerPayloadTypes();
         WizardingNetworking.registerServerReceivers();
 
+        StonestillEffect.registerRestraints();
+        SpellTimers.registerLifecycle();
+        HeldSpells.registerLifecycle();
+        Wicklights.registerLifecycle();
+        ManaEngine.registerLifecycle();
+        // Last of those that change player data, so that what they change is sent in the same tick.
         WizardDataManager.registerLifecycle();
         SortingService.registerLifecycle();
         TidewellTravelService.registerLifecycle();

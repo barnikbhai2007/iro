@@ -30,6 +30,46 @@ SPELLS = {
     'eclipse_lance': 'Eclipse Lance',
 }
 
+# One line each, for the spell wheel and for lesson pages.
+SPELL_TEXTS = {
+    'wicklight': 'A warm flame off your wand tip that lights the way. Cast again to pinch it out.',
+    'unhand': 'Cracks like a loosed rope and throws whatever the target is holding four blocks aside.',
+    'bellstrike': 'Tolls like a great bell. Knocks the target back and leaves it dazed.',
+    'driftgrasp': 'Hold to lift a creature, an item or a loose block. Scroll to push or pull it. Let go mid-swing to fling it.',
+    'mirrorward': 'Hold to raise a pane of sea-glass that throws arrows, fireballs and spells back.',
+    'safe_harbor': 'A lamp-house of light. Hostile creatures and projectiles stay out, friends inside slowly heal.',
+    'hearthroar': 'A fan of furnace flame. Lights campfires, furnaces and candles, and melts ice.',
+    'breakwater': 'An arcing jet of seawater. Puts out fires, shoves creatures back and fills cauldrons.',
+    'latchlift': 'Opens iron doors, trapdoors and locked chests. Cast again to shut a door.',
+    'stonestill': 'Bands of runes hold the target still: no moving, no jumping, no attacking.',
+    'lantern_whale': 'Hold, then let go: a glowing whale swims out ahead and scatters the dark things in its way.',
+    'shoreshatter': 'A white-hot ball that bursts like a wave against a cliff.',
+    'fogstep': 'Hold to send a shape of fog ahead, let go to be where it stands.',
+    'lodecall': 'Calls dropped items, the Cinder or your own broom straight to you.',
+    'squall': 'A wall of wind that throws everything in front of you back.',
+    'rimebind': 'Locks the target in ice and freezes the water it crosses.',
+    'mendlight': 'Mends a friend, or yourself if you sneak. Cures poison and wither.',
+    'tomfoolery': 'A wave of confetti that shrinks hostile creatures and makes them forget their quarrel.',
+    'thresher': 'Three crescent blades in quick succession. The cuts go on bleeding.',
+    'eclipse_lance': 'The light goes out, and then so does the target. Forbidden.',
+}
+
+PAGES = {'duel': 'Duelling', 'craft': 'Everyday Magic'}
+
+WANDS = {
+    'driftwood': ('Washed up smooth. It likes company.', 'Stronger Lantern Whale and Unhand'),
+    'ashwood': ('Listens twice before it speaks.', 'Wards last longer and return sooner'),
+    'blackthorn': ('Warm to the touch. Do not wave it about.', 'Stronger fighting and storm spells'),
+    'lodestar': ('Nobody made it. It fell.', 'Brightest of all, and hard to outlast in a clash'),
+}
+
+# How magic kills: by nobody in particular, by somebody, and by somebody whose wand has a name.
+DEATHS = {
+    'bolt': ('%1$s was struck down by magic', '%1$s was struck down by %2$s', '%1$s was struck down by %2$s using %3$s'),
+    'flame': ('%1$s stood too close to the hearth', '%1$s was roasted by %2$s', '%1$s was roasted by %2$s using %3$s'),
+    'brine': ('%1$s was scalded by seawater', '%1$s was scalded by %2$s', '%1$s was scalded by %2$s using %3$s'),
+}
+
 # The Kindling Lantern asks these. Each answer leans towards one House; which one is decided in code.
 QUESTIONS = [
     ('A storm puts out every light in the harbour. What do you reach for?', [
@@ -68,12 +108,35 @@ MESSAGES = {
     'cast.refused.no_wand': 'You need a wand in hand to cast %s',
     'cast.refused.not_learned': "You haven't learned %s yet",
     'cast.refused.forbidden': '%s is forbidden on this server',
+    'cast.refused.stilled': "You can't lift a finger, let alone cast %s",
     'cast.refused.on_cooldown': '%s is still recovering',
     'cast.refused.not_enough_mana': 'Not enough mana for %s',
     'travel.refused.too_far': 'Step into a lit tidewell to travel',
     'travel.refused.unknown': "You haven't found that tidewell yet",
     'travel.refused.unreachable': 'The way to that tidewell is closed',
     'kindling.result': 'The lantern burns for you',
+    'lesson.learned': 'You have learned %s',
+    'lesson.known': 'You already know %s',
+    'wand.chosen': '%s has chosen you',
+    'wheel.no_wand': 'Take a wand in hand to open the spell wheel',
+    'wheel.locked': 'Not learned yet',
+    'wheel.hint': 'Scroll to turn the page. Right-click a spell to mark it as a favourite.',
+    'key.category': 'Wizarding Craft',
+    'key.spell_wheel': 'Spell Wheel (hold)',
+    'key.next_favorite': 'Next Favourite Spell',
+    'itemGroup.main': 'Wizarding Craft',
+    'attribute.max_mana': 'Max Mana',
+    'attribute.mana_regeneration': 'Mana per Second',
+    'effect.stonestill': 'Stonestill',
+    'tooltip.spell.cost': '%s mana',
+    'tooltip.spell.cost.held': '%s mana each second while held',
+    'tooltip.spell.cost.then_held': '%s mana, then %s each second while held',
+    'tooltip.spell.cooldown': '%s s to recover',
+    'tooltip.wand.mana': '%s mana cost',
+    'tooltip.wand.cooldown': '%s recovery time',
+    'tooltip.wand.velocity': '%s bolt speed',
+    'tooltip.wand.chose': 'It chose %s',
+    'tooltip.wandwrights_box': 'The wand inside has already made up its mind',
 }
 
 
@@ -110,6 +173,7 @@ BLOCKS = {
     'glass_float': 'Glass Float',
     'brass_brazier': 'Brass Brazier',
     'brass_lamp': 'Brass Lamp',
+    'wicklight': 'Wicklight',
     'kindling_lantern': 'Kindling Lantern',
     'kindling_pedestal': 'Kindling Pedestal',
     'cormorant_lectern': 'Cormorant Lectern',
@@ -142,6 +206,7 @@ ITEMS = {
     'lodestar_wand': 'The Lodestar',
     'wandwrights_box': "Wandwright's Box",
     'lesson_page': 'Lesson Page',
+    'lesson_page.of': 'Lesson Page: %s',
     'sandpiper_broom': 'Sandpiper',
     'stormpetrel_broom': 'Stormpetrel',
     'peregrine_broom': 'Peregrine',
@@ -206,6 +271,15 @@ def write(out):
         add('item', f'{name}_spawn_egg', f'{text} Spawn Egg')
     for name, text in SPELLS.items():
         add('spell', name, text)
+        add('spell', f'{name}.description', SPELL_TEXTS[name])
+    for name, text in PAGES.items():
+        add('page', name, text)
+    for name, (story, gift) in WANDS.items():
+        add('tooltip', f'wand.{name}.story', story)
+        add('tooltip', f'wand.{name}.gift', gift)
+    for name, texts in DEATHS.items():
+        for ending, text in zip(('.player', '', '.item'), texts):
+            add('death.attack', name + ending, text)
     for key, text in MESSAGES.items():
         kind, name = key.split('.', 1)
         add(kind, name, text)

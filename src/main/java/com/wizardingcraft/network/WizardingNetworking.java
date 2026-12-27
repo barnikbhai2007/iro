@@ -4,7 +4,10 @@ import com.wizardingcraft.broom.BroomPilotable;
 import com.wizardingcraft.data.WizardDataManager;
 import com.wizardingcraft.network.payload.BroomControlPayload;
 import com.wizardingcraft.network.payload.CastSpellPayload;
+import com.wizardingcraft.network.payload.FavoriteSpellPayload;
 import com.wizardingcraft.network.payload.MatchHudPayload;
+import com.wizardingcraft.network.payload.ReleaseSpellPayload;
+import com.wizardingcraft.network.payload.ScrollSpellPayload;
 import com.wizardingcraft.network.payload.SelectSpellPayload;
 import com.wizardingcraft.network.payload.SortingChoicePayload;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
@@ -31,7 +34,10 @@ public final class WizardingNetworking {
     public static void registerPayloadTypes() {
         PayloadTypeRegistry<RegistryByteBuf> toServer = PayloadTypeRegistry.playC2S();
         toServer.register(CastSpellPayload.ID, CastSpellPayload.CODEC);
+        toServer.register(ReleaseSpellPayload.ID, ReleaseSpellPayload.CODEC);
+        toServer.register(ScrollSpellPayload.ID, ScrollSpellPayload.CODEC);
         toServer.register(SelectSpellPayload.ID, SelectSpellPayload.CODEC);
+        toServer.register(FavoriteSpellPayload.ID, FavoriteSpellPayload.CODEC);
         toServer.register(BroomControlPayload.ID, BroomControlPayload.CODEC);
         toServer.register(SortingChoicePayload.ID, SortingChoicePayload.CODEC);
         toServer.register(TidewellTravelPayload.ID, TidewellTravelPayload.CODEC);
@@ -44,9 +50,15 @@ public final class WizardingNetworking {
 
     public static void registerServerReceivers() {
         ServerPlayNetworking.registerGlobalReceiver(CastSpellPayload.ID,
-                (payload, context) -> SpellCastService.handleRequest(context.player(), payload));
+                (payload, context) -> SpellCastService.handlePress(context.player(), payload));
+        ServerPlayNetworking.registerGlobalReceiver(ReleaseSpellPayload.ID,
+                (payload, context) -> SpellCastService.handleRelease(context.player(), payload.aim()));
+        ServerPlayNetworking.registerGlobalReceiver(ScrollSpellPayload.ID,
+                (payload, context) -> SpellCastService.handleScroll(context.player(), payload.steps()));
         ServerPlayNetworking.registerGlobalReceiver(SelectSpellPayload.ID,
                 (payload, context) -> WizardDataManager.selectSpell(context.player(), payload.spell()));
+        ServerPlayNetworking.registerGlobalReceiver(FavoriteSpellPayload.ID,
+                (payload, context) -> WizardDataManager.setFavorite(context.player(), payload.spell(), payload.favorite()));
         ServerPlayNetworking.registerGlobalReceiver(BroomControlPayload.ID, (payload, context) -> {
             if (context.player().getVehicle() instanceof BroomPilotable broom) {
                 broom.acceptPilotInput(context.player(), payload.input());

@@ -6,6 +6,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.Nullable;
 
 /** One end of an effect, wherever it is right now. Moves smoothly, whether pinned to an entity or not. */
 final class LivePoint {
@@ -22,6 +23,17 @@ final class LivePoint {
         this.current = source.pos();
     }
 
+    /** The entity this is pinned to, if there is one and this client can see it. */
+    @Nullable Entity entity() {
+        ClientWorld world = MinecraftClient.getInstance().world;
+        return source.pin() == VfxPoint.Pin.NONE || world == null ? null : world.getEntityById(source.entityId());
+    }
+
+    /** Whether this was pinned to somebody who has gone. */
+    boolean isLost() {
+        return source.pin() != VfxPoint.Pin.NONE && entity() == null;
+    }
+
     void moveTo(VfxPoint point) {
         source = point;
     }
@@ -34,8 +46,7 @@ final class LivePoint {
     }
 
     Vec3d at(float tickDelta) {
-        ClientWorld world = MinecraftClient.getInstance().world;
-        Entity entity = source.pin() == VfxPoint.Pin.NONE || world == null ? null : world.getEntityById(source.entityId());
+        Entity entity = entity();
         if (entity == null) {
             return previous.lerp(current, tickDelta);
         }

@@ -4,8 +4,13 @@
   "package": "com.wizardingcraft.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "BipedEntityModelMixin",
     "CameraMixin",
-    "GameRendererMixin"
+    "GameRendererMixin",
+    "HeldItemRendererMixin",
+    "LivingEntityRendererMixin",
+    "MinecraftClientMixin",
+    "MouseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

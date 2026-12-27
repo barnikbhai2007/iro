@@ -1,4 +1,4 @@
-"""What the server needs to know about blocks: what they drop, which tool breaks them, and which family they belong to."""
+"""What the server reads: what blocks drop, which tool breaks them, which family things belong to, and how magic hurts."""
 from .blocks import CUBES, STAIRS, WALLS
 from .color import HOUSES
 
@@ -10,6 +10,15 @@ GATES = ['low_gate', 'middle_gate', 'crown_gate']
 SEAGLASS = ['leaded_seaglass', 'leaded_seaglass_pane', 'tideglass', 'glass_float']
 METAL = ['brass_railing', 'brass_brazier', 'brass_lamp', 'place_setting', 'feast_platter', 'ship_bell', 'galeball_mast', *GATES]
 WOOD = ['deck_planks', 'hall_table', 'hall_bench', 'stillroom_shelf', 'herb_rack', 'harbor_crate']
+
+# How each kind of magic hurts, and which of the game's own rules it follows.
+DAMAGE = {
+    'bolt': {'effects': 'hurt', 'exhaustion': 0.1, 'tags': ['bypasses_armor', 'bypasses_cooldown']},
+    'flame': {'effects': 'burning', 'exhaustion': 0.1, 'tags': ['is_fire']},
+    'brine': {'effects': 'drowning', 'exhaustion': 0.0, 'tags': ['bypasses_armor']},
+}
+# Too great to be held still or lifted.
+UNYIELDING = ['minecraft:ender_dragon', 'minecraft:wither', 'minecraft:elder_guardian', 'minecraft:warden', {'id': '#c:bosses', 'required': False}]
 
 
 def _each_house(kind):
@@ -39,6 +48,17 @@ def write(out):
             tag(f'{kind}/{family}', names)
         tag(f'{kind}/planks', ['deck_planks'])
         tag(f'{kind}/fences', ['brass_railing'])
+
+    followers = {}
+    for name, rules in DAMAGE.items():
+        out.data(f'wizardingcraft/damage_type/{name}', {
+            'message_id': f'wizardingcraft.{name}', 'scaling': 'when_caused_by_living_non_player',
+            'exhaustion': rules['exhaustion'], 'effects': rules['effects']})
+        for rule in rules['tags']:
+            followers.setdefault(rule, []).append(name)
+    for rule, names in followers.items():
+        tag(f'damage_type/{rule}', names)
+    out.data('wizardingcraft/tags/entity_type/unyielding', {'replace': False, 'values': UNYIELDING})
 
 
 def _drops(name, slab):

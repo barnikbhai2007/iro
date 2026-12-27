@@ -11,6 +11,8 @@
     "fabric-gametest": [
       "com.wizardingcraft.gametest.WizardDataTests",
       "com.wizardingcraft.gametest.SpellCastTests",
+      "com.wizardingcraft.gametest.SpellEffectTests",
+      "com.wizardingcraft.gametest.LootTests",
       "com.wizardingcraft.gametest.SkerrywickServiceTests",
       "com.wizardingcraft.gametest.BlockTests",
       "com.wizardingcraft.gametest.ResourceTests"

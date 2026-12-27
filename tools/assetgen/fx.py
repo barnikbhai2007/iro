@@ -443,8 +443,24 @@ def circle_strike():
     return c.picture()
 
 
+def plain():
+    """Nothing but white. Flat faces of low-poly shapes get their colour from the code."""
+    return light(np.ones((4, 4)))
+
+
+def runes():
+    """A strip of runes between two rules, for bands that go round something. Twelve runes long."""
+    rows = np.zeros((11, 12 * 8))
+    rows[[0, 10]] = 1
+    for n, glyph in enumerate(GLYPHS):
+        for y, row in enumerate(glyph):
+            for x, mark in enumerate(row):
+                rows[y + 3, n * 8 + x + 1] = mark == '#'
+    return light(np.pad(rows, ((2, 3), (0, 0))))
+
+
 # These repeat, so they may run over the edge of their picture. Everything else keeps inside.
-SEAMLESS = {'beam', 'strand', 'wisp', 'caustics', 'facets', 'frost', 'curtain'}
+SEAMLESS = {'beam', 'strand', 'wisp', 'caustics', 'facets', 'frost', 'curtain', 'plain', 'runes'}
 # The smooth ones. FxTexture has the same list.
 SMOOTH = {'glow', 'soft', 'shaft', 'vignette'}
 
@@ -455,6 +471,7 @@ TEXTURES = {
     'smoke': smoke, 'fireball': fireball, 'flame': flame, 'shapes': shapes, 'vignette': vignette,
     'circle_outer': circle_outer, 'circle_compass': circle_compass, 'circle_ward': circle_ward,
     'circle_lock': circle_lock, 'circle_tide': circle_tide, 'circle_strike': circle_strike,
+    'plain': plain, 'runes': runes,
 }
 
 

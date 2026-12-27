@@ -23,6 +23,20 @@ You need Java 21. Gradle downloads everything else on the first run.
 To play it in a normal launcher, install Fabric Loader 0.16 or newer for 1.21.1, then put the jar
 and [Fabric API](https://modrinth.com/mod/fabric-api) 0.104 or newer in your `mods` folder.
 
+## Controls
+
+Open a **Wandwright's Box** to get the wand that suits you, then hold it.
+
+| Key | What it does |
+|---|---|
+| Right-click | Casts the chosen spell. Keep it held for spells that last, such as Mirrorward and Driftgrasp |
+| Hold `R` | Opens the spell wheel. Point at a spell and let go to choose it, scroll to turn the page, right-click to mark a favourite |
+| `V`, or Shift + scroll | Steps through your favourites |
+| Scroll during Driftgrasp | Moves what you are holding nearer or further away |
+
+You start with five spells. *Lesson Pages* teach the others. They lie in shipwrecks, dungeons, libraries
+and other old chests, and every one of them is in the creative menu.
+
 ## Redraw the art
 
 Every texture, model, blockstate, block drop and text is made by a script. The results are already in the
@@ -57,7 +71,7 @@ Lightning Flashes*. Both are in the Accessibility settings.
 
 - [x] **Phase 1.** Project setup, config, networking, saved player data, effects engine
 - [x] **Phase 2.** Asset generator: textures, 3D models, icons, menus, texts. All decorative blocks
-- [ ] **Phase 3.** Wands, mana, spell wheel, spells 1 to 10
+- [x] **Phase 3.** Wands, mana, spell wheel, spells 1 to 10
 - [ ] **Phase 4.** Spells 11 to 20, spell clashes, training dummy
 - [ ] **Phase 5.** Brooms and Galeball, with bots for solo matches
 - [ ] **Phase 6.** The academy, the realm, the moving stair, Houses and shops

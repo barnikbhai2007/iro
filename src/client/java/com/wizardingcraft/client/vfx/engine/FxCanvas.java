@@ -24,8 +24,11 @@ public final class FxCanvas {
     private static final int INITIAL_BYTES = 1 << 14;
     /** Sprites closer than this fade out, so a flash at your own wand tip does not fill the screen. */
     private static final double NEAR_FADE = 0.9;
+    /** Streaks are long, and look enormous when they pass right by. */
+    private static final double STREAK_FADE = 3.0;
     private static final float DAY_GLOW_LOSS = 0.5F;
     private static final int WEDGES = 48;
+    private static final Vec3d LIGHT_FROM = new Vec3d(0.35, 0.85, 0.4).normalize();
     /** Wedges over which the front of a swept disc fades in. */
     private static final float SOFT_WEDGES = 3.0F;
     private static final double RIM_REACH = 1.0 / Math.cos(Math.PI / WEDGES);
@@ -117,7 +120,9 @@ public final class FxCanvas {
         Vec3d side = along.crossProduct(eye.subtract(head));
         double length = side.length();
         if (length > 1.0E-7) {
-            quad(texture, blend, 0, tail.add(along.multiply(0.5)), along.multiply(0.5), side.multiply(halfWidth / length), rgb, alpha);
+            double distance = Math.min(tail.distanceTo(eye), head.distanceTo(eye));
+            float visible = alpha * (float) Math.min(1.0, distance / STREAK_FADE);
+            quad(texture, blend, 0, tail.add(along.multiply(0.5)), along.multiply(0.5), side.multiply(halfWidth / length), rgb, visible);
         }
     }
 
@@ -275,6 +280,45 @@ public final class FxCanvas {
         vertex(out, middle.x - toRight.x - toTop.x, middle.y - toRight.y - toTop.y, middle.z - toRight.z - toTop.z, left, bottom, color);
         vertex(out, middle.x + toRight.x - toTop.x, middle.y + toRight.y - toTop.y, middle.z + toRight.z - toTop.z, farRight, bottom, color);
         vertex(out, middle.x + toRight.x + toTop.x, middle.y + toRight.y + toTop.y, middle.z + toRight.z + toTop.z, farRight, top, color);
+    }
+
+    /**
+     * A flat four-sided face of something solid, lit from above like the rest of the world. Low-poly shapes
+     * are made of these. For a triangle, repeat the last corner.
+     */
+    public void facet(Blend blend, Vec3d a, Vec3d b, Vec3d c, Vec3d d, int rgb, float alpha) {
+        Vec3d normal = b.subtract(a).crossProduct(c.subtract(a));
+        double length = normal.length();
+        if (length < 1.0E-9 || alpha <= 0.0F) {
+            return;
+        }
+        // Light through glass and magic is the same from both sides, so the face that is seen counts.
+        double facing = normal.dotProduct(eye.subtract(a)) < 0.0 ? -1.0 : 1.0;
+        double lit = normal.dotProduct(LIGHT_FROM) / length * facing;
+        int shaded = shade(rgb, (float) (0.8 + 0.2 * lit));
+        VertexConsumer out = buffer(FxTexture.PLAIN, blend);
+        int color = argb(blend, shaded, alpha);
+        vertex(out, a.x, a.y, a.z, 0.0F, 0.0F, color);
+        vertex(out, b.x, b.y, b.z, 0.0F, 1.0F, color);
+        vertex(out, c.x, c.y, c.z, 1.0F, 1.0F, color);
+        vertex(out, d.x, d.y, d.z, 1.0F, 0.0F, color);
+    }
+
+    private static int shade(int rgb, float brightness) {
+        int r = Math.min(255, Math.round((rgb >> 16 & 0xFF) * brightness));
+        int g = Math.min(255, Math.round((rgb >> 8 & 0xFF) * brightness));
+        int b = Math.min(255, Math.round((rgb & 0xFF) * brightness));
+        return r << 16 | g << 8 | b;
+    }
+
+    /** A thin bright line, for the edges of cut glass. */
+    public void line(Vec3d from, Vec3d to, double halfWidth, int rgb, float alpha) {
+        Vec3d along = to.subtract(from);
+        Vec3d side = along.crossProduct(eye.subtract(from));
+        double length = side.length();
+        if (length > 1.0E-7) {
+            quad(FxTexture.PLAIN, Blend.GLOW, 0, from.add(along.multiply(0.5)), along.multiply(0.5), side.multiply(halfWidth / length), rgb, alpha);
+        }
     }
 
     /** For shapes this class has no method for. Pass exactly four per quad. */

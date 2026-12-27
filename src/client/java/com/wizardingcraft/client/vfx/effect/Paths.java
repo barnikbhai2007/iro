@@ -43,6 +43,12 @@ final class Paths {
         return path;
     }
 
+    /** A point on the bend that leaves {@code from} towards {@code over} and arrives at {@code to}. */
+    static Vec3d bent(Vec3d from, Vec3d over, Vec3d to, double share) {
+        double left = 1.0 - share;
+        return from.multiply(left * left).add(over.multiply(2.0 * left * share)).add(to.multiply(share * share));
+    }
+
     /** A bolt of lightning: a line broken in the middle again and again, by less each time. */
     static Vec3d[] jagged(Random random, Vec3d from, Vec3d to, double jag) {
         double length = from.distanceTo(to);

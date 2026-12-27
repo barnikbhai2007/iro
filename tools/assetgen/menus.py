@@ -4,7 +4,7 @@ Pictures go into the interface atlas, so the code draws them by name. Panels, bu
 nine parts by the game: corners keep their size while the edges and the middle repeat.
 """
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 from .color import BRASS, COAL, EMBER, HOUSES, IRON, PARCHMENT, SALTWORN, SEAGLASS, SILVER, STARLIGHT, VERDIGRIS, WHALEBONE, Ramp, rgb
 from .sigils import SIGILS, crest, sigil, small_crest
@@ -475,12 +475,18 @@ def slices(width, height, border):
     return {'gui': {'scaling': {'type': 'nine_slice', 'width': width, 'height': height, 'border': border}}}
 
 
+def effect_icon(spell):
+    """A spell's sigil in the size the game uses for its effect icons."""
+    return ImageOps.expand(sigil(spell).convert('RGBA'), 1, (0, 0, 0, 0))
+
+
 def write(out):
     def add(name, paint, *args, meta=None):
         out.image(f'{FOLDER}/{name}', paint, meta=meta, args=args)
 
     for spell in SIGILS:
         add(f'sigil/{spell}', sigil, spell)
+    out.image('textures/mob_effect/stonestill', effect_icon, args=('stonestill',))
     for house in HOUSES:
         add(f'crest/{house}', crest, house)
         add(f'crest_small/{house}', small_crest, house)

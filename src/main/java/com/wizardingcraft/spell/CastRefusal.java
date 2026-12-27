@@ -8,6 +8,7 @@ public enum CastRefusal {
     NO_WAND("no_wand"),
     NOT_LEARNED("not_learned"),
     FORBIDDEN("forbidden"),
+    STILLED("stilled"),
     ON_COOLDOWN("on_cooldown"),
     NOT_ENOUGH_MANA("not_enough_mana");
 

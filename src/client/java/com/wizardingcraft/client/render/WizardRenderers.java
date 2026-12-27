@@ -5,17 +5,21 @@ import com.wizardingcraft.client.render.block.GlassFloatRenderer;
 import com.wizardingcraft.client.render.block.HouseBannerRenderer;
 import com.wizardingcraft.client.render.mesh.Meshes;
 import com.wizardingcraft.client.render.model.WizardModels;
+import com.wizardingcraft.item.LessonPageItem;
 import com.wizardingcraft.registry.ModBlockEntities;
 import com.wizardingcraft.registry.ModBlocks;
 import com.wizardingcraft.registry.ModEntities;
+import com.wizardingcraft.registry.ModItems;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import net.minecraft.client.render.entity.EmptyEntityRenderer;
+import net.minecraft.item.ItemStack;
 import net.minecraft.resource.ResourceType;
 
 /** Tells the game how to draw the mod's blocks and entities. */
@@ -42,5 +46,15 @@ public final class WizardRenderers {
         BlockEntityRendererFactories.register(ModBlockEntities.GATE, GateRenderer::new);
 
         EntityRendererRegistry.register(ModEntities.SEAT, EmptyEntityRenderer::new);
+        // Drawn by BoltFx and DomeFx, which start when these entities arrive.
+        EntityRendererRegistry.register(ModEntities.SPELL_BOLT, EmptyEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SAFE_HARBOR, EmptyEntityRenderer::new);
+
+        ColorProviderRegistry.ITEM.register(WizardRenderers::colorOfLesson, ModItems.LESSON_PAGE);
+    }
+
+    /** The seal on a lesson page has the colour of its spell. */
+    private static int colorOfLesson(ItemStack page, int layer) {
+        return layer != 1 ? -1 : LessonPageItem.lessonOf(page).map(spell -> 0xFF000000 | spell.primaryColor()).orElse(-1);
     }
 }

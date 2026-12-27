@@ -78,6 +78,12 @@ class SpellCatalogTest {
         }
         for (SpellDefinition spell : SpellCatalog.all()) {
             assertTranslated(language, spell.displayName());
+            assertTranslated(language, spell.description());
+            assertTranslated(language, spell.costLine());
+            assertTranslated(language, spell.cooldownLine());
+        }
+        for (SpellPage page : SpellPage.values()) {
+            assertTranslated(language, page.displayName());
         }
         for (House house : House.values()) {
             assertTranslated(language, house.displayName());

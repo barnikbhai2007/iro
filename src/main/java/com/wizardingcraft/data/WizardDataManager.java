@@ -3,6 +3,8 @@ package com.wizardingcraft.data;
 import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.network.payload.SyncWizardDataPayload;
 import com.wizardingcraft.house.HousePointsState;
+import com.wizardingcraft.mana.ManaEngine;
+import com.wizardingcraft.mana.ManaFlow;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -14,7 +16,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
@@ -27,6 +33,8 @@ import java.util.function.UnaryOperator;
 public final class WizardDataManager {
     private static final Identifier AFTER_ATTACHMENT_COPY = WizardingCraft.id("after_attachment_copy");
     private static final Set<UUID> DIRTY = new HashSet<>();
+    /** The mana flow each client was last told about, which it is acting out by itself. */
+    private static final Map<UUID, Float> TOLD_FLOW = new HashMap<>();
 
     private WizardDataManager() {
     }
@@ -41,7 +49,10 @@ public final class WizardDataManager {
                 (oldPlayer, newPlayer, alive) -> onRespawn(newPlayer, alive));
 
         ServerTickEvents.END_SERVER_TICK.register(WizardDataManager::flush);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> DIRTY.clear());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            DIRTY.clear();
+            TOLD_FLOW.clear();
+        });
     }
 
     public static WizardData get(PlayerEntity player) {
@@ -57,6 +68,33 @@ public final class WizardDataManager {
             DIRTY.add(player.getUuid());
         }
         return after;
+    }
+
+    /**
+     * Moves mana on by one tick. The client does the same sum, so it only hears about it when the flow
+     * itself has changed.
+     */
+    public static void letManaFlow(ServerPlayerEntity player, ManaFlow flow) {
+        WizardData data = get(player);
+        float mana = flow.after(1.0F, data.mana(), data.maxMana());
+        if (mana != data.mana()) {
+            player.setAttached(WizardAttachments.WIZARD_DATA, data.withMana(mana));
+        }
+        if (TOLD_FLOW.getOrDefault(player.getUuid(), 0.0F) != flow.perTick()) {
+            DIRTY.add(player.getUuid());
+        }
+    }
+
+    /** Adds a spell to a player's favourites or takes it out. Only spells they know can be one. */
+    public static void setFavorite(ServerPlayerEntity player, Identifier spell, boolean favorite) {
+        update(player, data -> {
+            List<Identifier> favorites = new ArrayList<>(data.favoriteSpells());
+            favorites.remove(spell);
+            if (favorite && data.knows(spell)) {
+                favorites.add(spell);
+            }
+            return data.withFavoriteSpells(favorites);
+        });
     }
 
     /** Selects a spell if the player knows it. Otherwise corrects the client that asked. */
@@ -76,9 +114,11 @@ public final class WizardDataManager {
     /** Sends a player's data now. Does nothing if their client does not have the mod. */
     public static void sync(ServerPlayerEntity player) {
         DIRTY.remove(player.getUuid());
+        ManaFlow flow = ManaEngine.flowOf(player);
+        TOLD_FLOW.put(player.getUuid(), flow.perTick());
         if (ServerPlayNetworking.canSend(player, SyncWizardDataPayload.ID)) {
             ServerPlayNetworking.send(player, SyncWizardDataPayload.of(
-                    get(player), HousePointsState.get(player.server).totals(), player.getWorld().getTime()));
+                    get(player), flow, HousePointsState.get(player.server).totals(), player.getWorld().getTime()));
         }
     }
 

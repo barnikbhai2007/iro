@@ -15,4 +15,14 @@ public interface SpellFocus {
 
     /** Multiplies damage, healing and knockback. */
     float powerMultiplier(ItemStack stack, SpellDefinition spell);
+
+    /** Multiplies the size of what a spell looks like, without changing what it does. */
+    default float brilliance(ItemStack stack) {
+        return 1.0F;
+    }
+
+    /** Ticks added to how long a spell can be held. */
+    default int extraHoldTicks(ItemStack stack, SpellDefinition spell) {
+        return 0;
+    }
 }

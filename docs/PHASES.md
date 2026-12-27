@@ -40,7 +40,7 @@ low poly and in Minecraft's own simple style.
 - Hold `R` for the spell wheel (two pages, sigils, cost, cooldown sweep, release to choose).
   `V` or Shift + scroll steps through favourites.
 - HUD at the bottom right: sigil, name, cooldown ring, glowing mana bar.
-- A way for survival players to learn spells they do not start with.
+- Survival players learn the spells they do not start with from Lesson Pages, found in old chests.
 
 ## Phase 4: spells 11 to 20 and clashes
 

@@ -4,15 +4,19 @@ import com.wizardingcraft.broom.BroomInput;
 import com.wizardingcraft.data.WizardData;
 import com.wizardingcraft.galeball.MatchAnnouncement;
 import com.wizardingcraft.galeball.MatchPhase;
+import com.wizardingcraft.house.House;
+import com.wizardingcraft.mana.ManaFlow;
 import com.wizardingcraft.network.payload.BroomControlPayload;
 import com.wizardingcraft.network.payload.CastSpellPayload;
+import com.wizardingcraft.network.payload.FavoriteSpellPayload;
 import com.wizardingcraft.network.payload.MatchHudPayload;
+import com.wizardingcraft.network.payload.ReleaseSpellPayload;
+import com.wizardingcraft.network.payload.ScrollSpellPayload;
 import com.wizardingcraft.network.payload.SelectSpellPayload;
 import com.wizardingcraft.network.payload.SortingChoicePayload;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.network.payload.SyncWizardDataPayload;
 import com.wizardingcraft.network.payload.TidewellTravelPayload;
-import com.wizardingcraft.house.House;
 import com.wizardingcraft.spell.RuneCircle;
 import com.wizardingcraft.spell.SpellCatalog;
 import com.wizardingcraft.spell.VfxPoint;
@@ -59,7 +63,10 @@ class PayloadCodecTest {
 
     @Test
     void clientToServer() {
-        roundTrip(CastSpellPayload.CODEC, new CastSpellPayload(SpellCatalog.FOGSTEP.id(), new Vec3d(0.1, -0.2, 0.97), 34));
+        roundTrip(CastSpellPayload.CODEC, new CastSpellPayload(SpellCatalog.FOGSTEP.id(), new Vec3d(0.1, -0.2, 0.97)));
+        roundTrip(ReleaseSpellPayload.CODEC, new ReleaseSpellPayload(new Vec3d(-0.6, 0.0, 0.8)));
+        roundTrip(ScrollSpellPayload.CODEC, new ScrollSpellPayload(-3));
+        roundTrip(FavoriteSpellPayload.CODEC, new FavoriteSpellPayload(SpellCatalog.SQUALL.id(), true));
         roundTrip(SelectSpellPayload.CODEC, new SelectSpellPayload(SpellCatalog.SQUALL.id()));
         roundTrip(BroomControlPayload.CODEC, new BroomControlPayload(new BroomInput(-12.5F, 170.0F, 1.0F, true, false)));
         roundTrip(SortingChoicePayload.CODEC, new SortingChoicePayload(List.of(0, 1, 2, 3, 0)));
@@ -75,10 +82,10 @@ class PayloadCodecTest {
                 .withBoundBroom(Optional.of(UUID.randomUUID()))
                 .afterCast(SpellCatalog.UNHAND.id(), 15.0F, 40, 500L);
         SyncWizardDataPayload sync = roundTrip(SyncWizardDataPayload.CODEC,
-                SyncWizardDataPayload.of(data, Map.of(House.BRIAR, 120, House.TIDE, 999_999), 510L));
+                SyncWizardDataPayload.of(data, new ManaFlow(12, 0.6F), Map.of(House.BRIAR, 120, House.TIDE, 999_999), 510L));
         assertEquals(new SyncWizardDataPayload.Cooldown(30, 40), sync.cooldowns().get(SpellCatalog.UNHAND.id()));
 
-        roundTrip(SyncWizardDataPayload.CODEC, SyncWizardDataPayload.of(WizardData.createDefault(), Map.of(), 0L));
+        roundTrip(SyncWizardDataPayload.CODEC, SyncWizardDataPayload.of(WizardData.createDefault(), ManaFlow.STILL, Map.of(), 0L));
 
         for (VfxType type : VfxType.values()) {
             roundTrip(SpellVfxPayload.CODEC, SpellVfxPayload.builder(type, new Vec3d(1.5, 64.0, -3.25))

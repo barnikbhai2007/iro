@@ -28,7 +28,29 @@ public enum VfxType {
     /** A coloured glow around the edge of the screen. Intensity runs from 0 to 1. */
     FLASH,
     /** A light source that fades out. Intensity runs from 0 to 1. */
-    LIGHT;
+    LIGHT,
+    /** Magic leaving a wand: a star at its tip that opens towards the target. */
+    CAST,
+    /** Magic failing to leave a wand: a small grey puff and a few dead sparks. */
+    FIZZLE,
+    /** A bell of light that rings once and sends its rings outward. Intensity is its size. */
+    TOLL,
+    /** Stars going round and round above the origin. */
+    STARS,
+    /** A braid of light between a wand and what it has lifted, which hangs in a slow swirl. */
+    TETHER,
+    /** A pane of faceted sea-glass two blocks ahead of the entity the origin is pinned to. */
+    PANE,
+    /** A thrown arc of water. Intensity is how far the arc's middle rises above a straight line. */
+    WATER_JET,
+    /** Brass rings that turn against each other in front of a lock until it gives. */
+    UNLATCH,
+    /** Bands of grey runes closing around the origin. Intensity is their radius. */
+    BANDS,
+    /** The flame that hangs off a wand tip. */
+    WICK,
+    /** A handful of bright sparks thrown from the origin towards the target. Intensity is how many. */
+    SPARKS;
 
     public static final PacketCodec<ByteBuf, VfxType> PACKET_CODEC = PacketCodecs.indexed(
             ValueLists.createIdToValueFunction(VfxType::ordinal, values(), ValueLists.OutOfBoundsHandling.ZERO),

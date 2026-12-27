@@ -1,7 +1,7 @@
 # Project tree
 
-Everything marked **P1** exists. Later phases are the plan, and may split or merge files as they
-are built. Names follow [WORLD_BIBLE.md](WORLD_BIBLE.md).
+Everything marked **P1** to **P3** exists. Later phases are the plan, and may split or merge files as
+they are built. Names follow [WORLD_BIBLE.md](WORLD_BIBLE.md).
 
 Code that touches rendering, input or screens lives in `src/client`. Everything else lives in
 `src/main` and runs on dedicated servers too.
@@ -31,12 +31,12 @@ iro/
 │       ├── props.py, fixtures.py, blocks.py    P2  furniture, banners and gates, all blockstates
 │       ├── menus.py                            P2  parchment, spell wheel, HUD, chart, mod icon
 │       ├── fx.py                               P1  the effect textures
-│       ├── data.py                             P2  drops and block tags
+│       ├── data.py                             P2  drops, tags, P3 how magic hurts
 │       └── lang.py                             P1  every text in the game
 │
 ├── src/main/resources/
 │   ├── fabric.mod.json                         P1
-│   ├── wizardingcraft.mixins.json              P1  common mixins, first ones arrive in P3
+│   ├── wizardingcraft.mixins.json              P1  common mixins
 │   ├── assets/wizardingcraft/
 │   │   ├── lang/en_us.json                     P1  generated
 │   │   ├── textures/fx/                        P1  generated effect art
@@ -46,7 +46,7 @@ iro/
 │   ├── data/minecraft/tags/                    P2  generated
 │   └── data/wizardingcraft/
 │       ├── loot_table/blocks/                  P2  generated
-│       ├── tags/                               P3
+│       ├── damage_type/  tags/                 P3  generated
 │       ├── dimension/  dimension_type/         P6  the Skerry realm
 │       ├── worldgen/biome/                     P6
 │       ├── loot_table/chests/                  P6
@@ -68,6 +68,7 @@ iro/
 │   │   └── payload/
 │   │       ├── CastSpellPayload.java           P1  client → server
 │   │       ├── SelectSpellPayload.java         P1  client → server
+│   │       ├── ReleaseSpellPayload.java, ScrollSpellPayload.java, FavoriteSpellPayload.java   P3
 │   │       ├── BroomControlPayload.java        P1  client → server
 │   │       ├── SortingChoicePayload.java       P1  client → server
 │   │       ├── TidewellTravelPayload.java      P1  client → server
@@ -90,23 +91,29 @@ iro/
 │   │   ├── SpellCastCallback.java, SpellCastContext.java, SpellCastResult.java, CastRefusal.java  P1
 │   │   ├── SpellVfx.java, VfxType.java         P1  sends visuals to nearby players
 │   │   ├── VfxPoint.java, RuneCircle.java      P1  effects can be pinned to a wand or a creature
-│   │   ├── ManaEngine.java, SpellTargeting.java                                           P3
+│   │   ├── SpellEffect.java, SpellEffects.java, BoltImpact.java                           P3  what a spell does
+│   │   ├── HeldSpell.java, HeldSpells.java     P3  spells that last while the key is down
+│   │   ├── SpellTargeting.java, SpellAims.java, SpellTimers.java, SoundMix.java           P3
 │   │   ├── effect/                             P3  spells 1-10, one class each
 │   │   │                                       P4  spells 11-20, one class each
 │   │   └── clash/SpellClash.java, SpellClashManager.java                                  P4
+│   ├── mana/ManaEngine.java, ManaFlow.java     P3  spending, resting and coming back
 │   ├── registry/
 │   │   ├── ModBlocks.java                      P2  every block and its item
 │   │   ├── ModBlockEntities.java, ModEntities.java                                        P2
-│   │   └── ...                                 P3  items, components, P4 status effects, P8 creative tab
+│   │   ├── ModItems.java, ModComponents.java, ModAttributes.java, ModStatusEffects.java   P3
+│   │   └── ModDamageTypes.java, ModTags.java, ModLoot.java                                P3
+│   ├── loot/RandomLessonLootFunction.java      P3  writes a random spell on a found page
 │   ├── item/
-│   │   ├── WandItem.java, WandKind.java, WandwrightBoxItem.java                           P3
+│   │   ├── WandItem.java, WandKind.java, WandBond.java, WandwrightBoxItem.java            P3
+│   │   ├── LessonPageItem.java                 P3
 │   │   ├── BroomItem.java, CinderItem.java, StormPaddleItem.java                          P5
 │   │   ├── HouseRobesItem.java, KindlingLanternItem.java, FerryTokenItem.java             P6
 │   │   └── artifact/                           P7  Fogweave Mantle, Soundings Chart, Ebbglass,
 │   │                                               Moonsalt, Glimjar
-│   ├── effect/                                 P4  Bleeding, Stonestill, Rimebound, Tomfoolery
+│   ├── effect/                                 P3  Stonestill, P4 Bleeding, Rimebound, Tomfoolery
 │   ├── entity/
-│   │   ├── spell/                              P3  bolts, Mirrorward, Safe Harbor, Wicklight
+│   │   ├── spell/                              P3  bolts, Safe Harbor
 │   │   │                                       P4  Lantern Whale, crescents, Eclipse Lance
 │   │   ├── SeatEntity.java                     P2  holds whoever sits on a bench or chair
 │   │   ├── OldFigureheadEntity.java            P4  training dummy
@@ -132,6 +139,7 @@ iro/
 │   │   ├── GlassFloatBlock.java, BrazierBlock.java, BrassLampBlock.java, TideglassBlock.java  P2
 │   │   ├── HouseBannerBlock.java, ShipBellBlock.java, HarborCrateBlock.java               P2
 │   │   ├── HeatherBlock.java, FeastPlatterBlock.java, GaleballMastBlock.java, GateBlock.java  P2
+│   │   ├── WicklightBlock.java, Latched.java   P3  the light a flame gives, doors that Latchlift opens
 │   │   ├── entity/                             P2  what floats, banners and gates need to be drawn
 │   │   ├── ...                                 P6  House doors, Tide-Columns, lectern, telescope
 │   │   └── brewing/                            P7  Magical Cauldron, tidewell basin
@@ -142,7 +150,7 @@ iro/
 │   │   ├── FieldPlan.java, WickmarketPlan.java, GnarlwoodPlan.java                        P6
 │   │   └── SkerryRealm.java                    P6
 │   ├── command/                                P8  /wiz and its branches
-│   └── mixin/                                  P3  stun and hold checks, P7 invisibility
+│   └── mixin/                                  P3  held creatures, locks and furnaces, P7 invisibility
 │
 ├── src/client/resources/
 │   └── wizardingcraft.client.mixins.json       P1
@@ -161,13 +169,15 @@ iro/
 │   │   │   ├── FxTexture.java, Blend.java, Shape.java, Taper.java, Basis.java, Ease.java
 │   │   │   ├── FxParticle.java, Debris.java        sparks, smoke, fire and flying blocks
 │   │   │   └── GroundPatch.java                    lets pictures hug uneven ground
-│   │   └── effect/                             P1  bolt, burst, explosion, shockwave, rune circle, helix,
-│   │                                               clash and flame fan. P3-P7 add one class per new look
+│   │   └── effect/                             P1  burst, explosion, shockwave, rune circle, helix, clash and
+│   │                                               flame fan. P3 the looks of spells 1-10. P4-P7 one
+│   │                                               class per new look
 │   ├── mixin/
 │   │   ├── CameraMixin.java, GameRendererMixin.java                                       P1
-│   │   └── MouseMixin.java                     P3  scroll wheel for Driftgrasp and quick-cycle
-│   ├── input/WizardKeybinds.java               P3  R wheel, V cycle, B call broom
-│   ├── hud/SpellWheelHud.java, ActiveSpellHud.java                                        P3
+│   │   ├── MouseMixin.java, MinecraftClientMixin.java                                     P3  wheel, scrolling and casting
+│   │   └── BipedEntityModelMixin.java, HeldItemRendererMixin.java, LivingEntityRendererMixin.java   P3
+│   ├── input/WizardKeybinds.java, WandInput.java, SpellWheel.java                         P3
+│   ├── hud/SpellWheelHud.java, ActiveSpellHud.java, SpellIcons.java                       P3
 │   ├── hud/MatchHud.java, ThrowArcPreview.java                                            P5
 │   ├── screen/KindlingScreen.java              P6
 │   ├── screen/TravelChartScreen.java, SoundingsChartOverlay.java                          P7
@@ -176,6 +186,7 @@ iro/
 │       ├── model/                              P2  block and item models with glowing and glass parts
 │       ├── mesh/                               P2  our own shapes, made of parts that can be posed
 │       ├── block/                              P2  floats that bob, banners that wave, goal gates
+│       ├── entity/                             P3  raised wand arms, creatures held still
 │       └── ...                                 P3-P7  creatures, keepers and flyers, per phase
 │
 ├── src/test/java/com/wizardingcraft/           P1  config, save format, packets, quiz, spell table

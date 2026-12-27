@@ -12,7 +12,7 @@ ASSETS = 'assets/wizardingcraft/'
 
 # The generator owns these folders completely: whatever it did not make on this run is deleted.
 OWNED = (*(ASSETS + folder for folder in ('textures', 'models', 'blockstates', 'geometry', 'lang')),
-         'data/wizardingcraft/loot_table', 'data/wizardingcraft/tags', 'data/minecraft/tags')
+         'data/wizardingcraft/loot_table', 'data/wizardingcraft/tags', 'data/wizardingcraft/damage_type', 'data/minecraft/tags')
 
 
 def _png(image):

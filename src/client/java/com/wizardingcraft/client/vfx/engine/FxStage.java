@@ -77,7 +77,7 @@ public final class FxStage {
     }
 
     public static void render(WorldRenderContext context) {
-        WandTip.setWorldViewScale(context.projectionMatrix().m11());
+        WandTip.beginFrame(context.projectionMatrix().m11());
         if (EFFECTS.isEmpty() && PARTICLES.isEmpty() && SKETCHES.isEmpty()) {
             return;
         }

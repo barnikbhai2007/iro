@@ -5,7 +5,9 @@ import com.wizardingcraft.client.vfx.engine.Fx;
 import com.wizardingcraft.client.vfx.engine.FxCanvas;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.Nullable;
 
 /** An effect the server asked for. It plays for a set time, or for as long as the server renews it. */
 public abstract class SpellFx extends Fx {
@@ -34,11 +36,20 @@ public abstract class SpellFx extends Fx {
         origin.tick();
         target.tick();
         act(world);
-        return age + 1 < endsAt;
+        return age + 1 < endsAt && !(isLasting() && origin.isLost());
+    }
+
+    /** Lets it go out early. */
+    protected final void endWithin(int ticks) {
+        endsAt = Math.min(endsAt, age + ticks);
     }
 
     /** Moves things and throws off particles. Called every tick, the first time at age zero. */
     protected abstract void act(ClientWorld world);
+
+    protected final int ticksLeft() {
+        return endsAt - age;
+    }
 
     /** Whether the server is keeping this going, so that it should not play through to its own end. */
     protected final boolean isLasting() {
@@ -59,6 +70,11 @@ public abstract class SpellFx extends Fx {
 
     protected final Vec3d target() {
         return target.at(1.0F);
+    }
+
+    /** Whoever the origin is pinned to, or null. */
+    protected final @Nullable Entity originEntity() {
+        return origin.entity();
     }
 
     /** 0 at the start and 1 at the end. */

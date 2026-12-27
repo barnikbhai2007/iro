@@ -3,6 +3,7 @@ package com.wizardingcraft.network.payload;
 import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.data.WizardData;
 import com.wizardingcraft.house.House;
+import com.wizardingcraft.mana.ManaFlow;
 import com.wizardingcraft.spell.SpellCooldown;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.RegistryByteBuf;
@@ -29,6 +30,7 @@ public record SyncWizardDataPayload(
         Optional<House> house,
         float mana,
         float maxMana,
+        ManaFlow manaFlow,
         Set<Identifier> knownSpells,
         Identifier selectedSpell,
         List<Identifier> favoriteSpells,
@@ -64,7 +66,7 @@ public record SyncWizardDataPayload(
         housePoints = Map.copyOf(housePoints);
     }
 
-    public static SyncWizardDataPayload of(WizardData data, Map<House, Integer> housePoints, long now) {
+    public static SyncWizardDataPayload of(WizardData data, ManaFlow manaFlow, Map<House, Integer> housePoints, long now) {
         Map<Identifier, Cooldown> active = new HashMap<>();
         for (Map.Entry<Identifier, SpellCooldown> entry : data.cooldowns().entrySet()) {
             SpellCooldown cooldown = entry.getValue();
@@ -72,7 +74,7 @@ public record SyncWizardDataPayload(
                 active.put(entry.getKey(), new Cooldown(cooldown.remaining(now), cooldown.durationTicks()));
             }
         }
-        return new SyncWizardDataPayload(data.house(), data.mana(), data.maxMana(), data.knownSpells(),
+        return new SyncWizardDataPayload(data.house(), data.mana(), data.maxMana(), manaFlow, data.knownSpells(),
                 data.selectedSpell(), data.favoriteSpells(), active, housePoints, data.boundBroom(), data.boundWand());
     }
 
@@ -80,6 +82,7 @@ public record SyncWizardDataPayload(
         HOUSE.encode(buf, house);
         buf.writeFloat(mana);
         buf.writeFloat(maxMana);
+        ManaFlow.PACKET_CODEC.encode(buf, manaFlow);
         SPELLS.encode(buf, List.copyOf(knownSpells));
         Identifier.PACKET_CODEC.encode(buf, selectedSpell);
         SPELLS.encode(buf, favoriteSpells);
@@ -94,6 +97,7 @@ public record SyncWizardDataPayload(
                 HOUSE.decode(buf),
                 buf.readFloat(),
                 buf.readFloat(),
+                ManaFlow.PACKET_CODEC.decode(buf),
                 Set.copyOf(SPELLS.decode(buf)),
                 Identifier.PACKET_CODEC.decode(buf),
                 SPELLS.decode(buf),

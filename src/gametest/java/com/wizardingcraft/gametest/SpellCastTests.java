@@ -2,7 +2,10 @@ package com.wizardingcraft.gametest;
 
 import com.wizardingcraft.data.WizardData;
 import com.wizardingcraft.data.WizardDataManager;
+import com.wizardingcraft.item.WandKind;
 import com.wizardingcraft.network.payload.CastSpellPayload;
+import com.wizardingcraft.registry.ModItems;
+import com.wizardingcraft.spell.HeldSpells;
 import com.wizardingcraft.spell.SpellCastContext;
 import com.wizardingcraft.spell.SpellCastService;
 import com.wizardingcraft.spell.SpellCatalog;
@@ -25,8 +28,8 @@ public final class SpellCastTests implements FabricGameTest {
         return player;
     }
 
-    private static void cast(ServerPlayerEntity player, SpellDefinition spell, int chargeTicks) {
-        SpellCastService.handleRequest(player, new CastSpellPayload(spell.id(), player.getRotationVector(), chargeTicks));
+    static void cast(ServerPlayerEntity player, SpellDefinition spell) {
+        SpellCastService.handlePress(player, new CastSpellPayload(spell.id(), player.getRotationVector()));
     }
 
     private static List<SpellCastContext> castsBy(ServerPlayerEntity player) {
@@ -36,7 +39,7 @@ public final class SpellCastTests implements FabricGameTest {
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void castingCostsManaAndRestsTheSpell(TestContext context) {
         ServerPlayerEntity player = joinHolding(context, TestWand.WAND);
-        cast(player, SpellCatalog.UNHAND, 0);
+        cast(player, SpellCatalog.UNHAND);
 
         long now = player.getWorld().getTime();
         WizardData data = WizardDataManager.get(player);
@@ -44,9 +47,9 @@ public final class SpellCastTests implements FabricGameTest {
         context.assertEquals(data.mana(), 100.0F - 15.0F * 0.8F, "mana after a 15 mana spell with a 0.8x wand");
         context.assertEquals(data.cooldowns().get(SpellCatalog.UNHAND.id()).remaining(now), 20, "2 s cooldown with a 0.5x wand");
 
-        cast(player, SpellCatalog.UNHAND, 0);
+        cast(player, SpellCatalog.UNHAND);
         context.assertEquals(castsBy(player).size(), 1, "casts while the spell rests");
-        cast(player, SpellCatalog.HEARTHROAR, 0);
+        cast(player, SpellCatalog.HEARTHROAR);
         context.assertEquals(castsBy(player).size(), 2, "casts after switching spell");
         TestPlayers.leave(player);
         context.complete();
@@ -55,15 +58,15 @@ public final class SpellCastTests implements FabricGameTest {
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void castsWithoutMeansAreRefused(TestContext context) {
         ServerPlayerEntity player = joinHolding(context, Items.STICK);
-        cast(player, SpellCatalog.UNHAND, 0);
+        cast(player, SpellCatalog.UNHAND);
         player.setStackInHand(Hand.MAIN_HAND, new ItemStack(TestWand.WAND));
-        cast(player, SpellCatalog.THRESHER, 0);
+        cast(player, SpellCatalog.THRESHER);
         WizardDataManager.update(player, data -> data.withMana(11.9F));
-        cast(player, SpellCatalog.UNHAND, 0);
+        cast(player, SpellCatalog.UNHAND);
         context.assertEquals(castsBy(player).size(), 0, "casts with a stick, an unknown spell and too little mana");
 
         WizardDataManager.update(player, data -> data.withMana(12.0F));
-        cast(player, SpellCatalog.UNHAND, 0);
+        cast(player, SpellCatalog.UNHAND);
         context.assertEquals(castsBy(player).size(), 1, "casts with exactly enough mana");
         TestPlayers.leave(player);
         context.complete();
@@ -72,7 +75,7 @@ public final class SpellCastTests implements FabricGameTest {
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void fizzledCastsAreFree(TestContext context) {
         ServerPlayerEntity player = joinHolding(context, TestWand.DUD_WAND);
-        cast(player, SpellCatalog.LODECALL, 0);
+        cast(player, SpellCatalog.LODECALL);
         context.assertEquals(castsBy(player).size(), 1, "casts");
         context.assertEquals(WizardDataManager.get(player), WizardData.createDefault(), "data after a fizzle");
         TestPlayers.leave(player);
@@ -80,14 +83,38 @@ public final class SpellCastTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
-    public void chargeIsLimitedByTheSpell(TestContext context) {
+    public void manaComesBackAfterARest(TestContext context) {
         ServerPlayerEntity player = joinHolding(context, TestWand.WAND);
-        WizardDataManager.update(player, data -> data.withSpellsLearned(SpellCatalog.allIds()));
-        cast(player, SpellCatalog.FOGSTEP, 5_000);
-        cast(player, SpellCatalog.UNHAND, 5_000);
-        context.assertEquals(castsBy(player).get(0).chargeTicks(), 40, "Fogstep charge");
-        context.assertEquals(castsBy(player).get(1).chargeTicks(), 0, "charge of a spell that has none");
-        TestPlayers.leave(player);
-        context.complete();
+        cast(player, SpellCatalog.HEARTHROAR);
+        float spent = WizardDataManager.get(player).mana();
+        context.runAtTick(25, () -> context.assertEquals(WizardDataManager.get(player).mana(), spent, "mana 1.25 s after a cast"));
+        context.runAtTick(50, () -> {
+            float regained = WizardDataManager.get(player).mana() - spent;
+            context.assertTrue(regained > 9.0F && regained < 14.0F, "regained " + regained + " mana in the second after the rest, not about 12");
+            TestPlayers.leave(player);
+            context.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void aHeldSpellDrainsManaAndRestsOnceLetGo(TestContext context) {
+        ServerPlayerEntity player = joinHolding(context, ModItems.WANDS.get(WandKind.DRIFTWOOD));
+        cast(player, SpellCatalog.MIRRORWARD);
+        context.assertEquals(WizardDataManager.get(player).mana(), 88.0F, "mana after raising the pane");
+        context.runAtTick(20, () -> {
+            float mana = WizardDataManager.get(player).mana();
+            context.assertTrue(HeldSpells.isHolding(player), "the pane should still be up");
+            context.assertTrue(mana < 83.0F && mana > 81.0F, "a second of holding left " + mana + " mana, not about 82");
+            context.assertTrue(!isResting(player, SpellCatalog.MIRRORWARD), "the cooldown should not start before the key is let go");
+            SpellCastService.handleRelease(player, player.getRotationVector());
+            context.assertTrue(!HeldSpells.isHolding(player), "the pane should be gone");
+            context.assertTrue(isResting(player, SpellCatalog.MIRRORWARD), "the cooldown should start when the key is let go");
+            TestPlayers.leave(player);
+            context.complete();
+        });
+    }
+
+    private static boolean isResting(ServerPlayerEntity player, SpellDefinition spell) {
+        return WizardDataManager.get(player).isOnCooldown(spell.id(), player.getWorld().getTime());
     }
 }

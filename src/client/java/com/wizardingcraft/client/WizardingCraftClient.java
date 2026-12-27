@@ -1,16 +1,25 @@
 package com.wizardingcraft.client;
 
+import com.wizardingcraft.client.hud.ActiveSpellHud;
+import com.wizardingcraft.client.hud.SpellWheelHud;
+import com.wizardingcraft.client.input.SpellWheel;
+import com.wizardingcraft.client.input.WandInput;
+import com.wizardingcraft.client.input.WizardKeybinds;
 import com.wizardingcraft.client.network.ClientPayloadReceivers;
 import com.wizardingcraft.client.render.WizardRenderers;
+import com.wizardingcraft.client.render.entity.CastingPose;
+import com.wizardingcraft.client.render.entity.FrozenPoses;
 import com.wizardingcraft.client.state.ClientMatchState;
 import com.wizardingcraft.client.state.ClientWizardState;
 import com.wizardingcraft.client.vfx.CameraShake;
 import com.wizardingcraft.client.vfx.ScreenFlash;
 import com.wizardingcraft.client.vfx.SpellVfxDirector;
 import com.wizardingcraft.client.vfx.TransientLights;
+import com.wizardingcraft.client.vfx.WandTip;
 import com.wizardingcraft.client.vfx.engine.Debris;
 import com.wizardingcraft.client.vfx.engine.FxStage;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -23,9 +32,17 @@ public final class WizardingCraftClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientPayloadReceivers.register();
         WizardRenderers.register();
+        WizardKeybinds.register();
+        WandInput.register();
+        WorldRenderEvents.BEFORE_ENTITIES.register(WandTip::beginEntities);
+        WorldRenderEvents.AFTER_ENTITIES.register(WandTip::endEntities);
         WorldRenderEvents.AFTER_ENTITIES.register(Debris::render);
         WorldRenderEvents.LAST.register(FxStage::render);
         HudRenderCallback.EVENT.register(ScreenFlash::render);
+        HudRenderCallback.EVENT.register(ActiveSpellHud::render);
+        HudRenderCallback.EVENT.register(SpellWheelHud::render);
+        ClientEntityEvents.ENTITY_LOAD.register(SpellVfxDirector::onEntityLoad);
+        ClientTickEvents.START_CLIENT_TICK.register(SpellWheel::tick);
         ClientTickEvents.END_CLIENT_TICK.register(WizardingCraftClient::tick);
         // Not on DISCONNECT: that can fire on the network thread, and the game throws away every task
         // queued for the render thread as it leaves a world.
@@ -36,8 +53,11 @@ public final class WizardingCraftClient implements ClientModInitializer {
         if (client.world == null || client.isPaused()) {
             return;
         }
+        WandInput.tick(client);
         ClientWizardState.tick();
         ClientMatchState.tick();
+        ActiveSpellHud.tick();
+        CastingPose.tick();
         FxStage.tick(client.world);
         SpellVfxDirector.tick();
         TransientLights.tick(client.world);
@@ -47,8 +67,14 @@ public final class WizardingCraftClient implements ClientModInitializer {
 
     /** Drops everything learned from the last server, so none of it leaks into this one. */
     private static void reset() {
+        WandInput.reset();
+        SpellWheel.reset();
         ClientWizardState.reset();
         ClientMatchState.reset();
+        ActiveSpellHud.reset();
+        CastingPose.reset();
+        FrozenPoses.reset();
+        WandTip.reset();
         FxStage.reset();
         SpellVfxDirector.reset();
         TransientLights.reset();

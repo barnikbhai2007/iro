@@ -1,0 +1,32 @@
+package com.wizardingcraft.registry;
+
+import com.wizardingcraft.WizardingCraft;
+import com.wizardingcraft.item.WandBond;
+import net.minecraft.component.ComponentType;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.util.Identifier;
+
+import java.util.function.UnaryOperator;
+
+/** What the mod's items remember about themselves. */
+public final class ModComponents {
+    /** The spell a lesson page teaches. */
+    public static final ComponentType<Identifier> LESSON = register("lesson",
+            type -> type.codec(Identifier.CODEC).packetCodec(Identifier.PACKET_CODEC));
+    /** The player a wand chose. */
+    public static final ComponentType<WandBond> WAND_BOND = register("wand_bond",
+            type -> type.codec(WandBond.CODEC).packetCodec(WandBond.PACKET_CODEC));
+
+    private ModComponents() {
+    }
+
+    /** Loads this class, so everything above exists before the registries are frozen. */
+    public static void register() {
+        WizardingCraft.LOGGER.debug("Registered {} and all other item components", Registries.DATA_COMPONENT_TYPE.getId(LESSON));
+    }
+
+    private static <T> ComponentType<T> register(String name, UnaryOperator<ComponentType.Builder<T>> settings) {
+        return Registry.register(Registries.DATA_COMPONENT_TYPE, WizardingCraft.id(name), settings.apply(ComponentType.builder()).build());
+    }
+}
