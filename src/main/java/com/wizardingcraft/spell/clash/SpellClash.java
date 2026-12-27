@@ -44,6 +44,9 @@ public final class SpellClash {
     private static final float DRAW = 0.01F;
     private static final double FARTHEST = 48.0;
 
+    /** Clicks are swallowed for a moment longer, or the last push would cast another spell. */
+    private static final int REST_TICKS = 12;
+
     private static final int SHOW_INTERVAL = 2;
     private static final int SHAKE_INTERVAL = 4;
     private static final int CHIME_INTERVAL = 5;
@@ -53,6 +56,7 @@ public final class SpellClash {
     private static final double THROW = 1.55;
     private static final double THROW_LIFT = 0.55;
     private static final float BLAST_SIZE = 4.2F;
+    private static final double BLAST_AHEAD = 1.8;
 
     private static final Identifier GRIP = WizardingCraft.id("spell_clash");
     /** Both are rooted to the spot, more or less. */
@@ -80,6 +84,8 @@ public final class SpellClash {
     /** How far the first side has pushed the knot towards the other. */
     private float lead;
     private int ticks;
+    private int restLeft = REST_TICKS;
+    private boolean isOver;
 
     SpellClash(ServerWorld world, SpellBoltEntity homeBolt, LivingEntity first, SpellBoltEntity awayBolt, LivingEntity second, Vec3d meeting) {
         this.world = world;
@@ -108,8 +114,16 @@ public final class SpellClash {
         (home.duelist == duelist ? home : away).isPushing = true;
     }
 
-    /** @return false once it is over */
+    /** Whether it has been decided. The two take a breath after that. */
+    boolean isOver() {
+        return isOver;
+    }
+
+    /** @return false once the two are ready for another one */
     boolean tick() {
+        if (isOver) {
+            return --restLeft > 0;
+        }
         ticks++;
         boolean homeStands = home.isStanding(world);
         boolean awayStands = away.isStanding(world);
@@ -119,6 +133,7 @@ public final class SpellClash {
             crackle();
             return true;
         }
+        isOver = true;
         home.release();
         away.release();
         show(1);
@@ -128,7 +143,7 @@ public final class SpellClash {
         } else {
             overwhelm(isTooFar || Math.abs(lead) < DRAW ? null : lead > 0.0F ? home : away);
         }
-        return false;
+        return true;
     }
 
     private float balance() {
@@ -171,7 +186,10 @@ public final class SpellClash {
         }
         Side loser = winner == home ? away : home;
         Vec3d middle = loser.duelist.getBoundingBox().getCenter();
-        blast(middle, winner.bolt.spell().primaryColor(), winner.bolt.spell().secondaryColor());
+        Vec3d toWinner = winner.duelist.getBoundingBox().getCenter().subtract(middle);
+        // In front of the loser instead of around them, so that they get to see it.
+        blast(middle.add(toWinner.normalize().multiply(Math.min(BLAST_AHEAD, toWinner.length() * 0.4))),
+                winner.bolt.spell().primaryColor(), winner.bolt.spell().secondaryColor());
         if (loser.duelist.isAlive() && loser.duelist.getWorld() == world) {
             winner.bolt.breakThrough(loser.duelist);
             loser.throwBack(winner, 1.0);

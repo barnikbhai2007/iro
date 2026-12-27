@@ -5,6 +5,8 @@ import net.minecraft.util.math.MathHelper;
 
 /** Curves and colour mixes that effects share. All curves map 0 to 1 onto 0 to 1. */
 public final class Ease {
+    private static final float WHITE_TAKEN_OUT = 0.62F;
+
     private Ease() {
     }
 
@@ -42,5 +44,15 @@ public final class Ease {
     /** The colour as it looks at its brightest: nearly white, with a hint of the original. */
     public static int hot(int rgb) {
         return mix(rgb, 0xFFFFFF, 0.72F);
+    }
+
+    /** The colour with most of the white taken out. Light adds up to white by itself, so pale spells need this to keep their colour. */
+    public static int deep(int rgb) {
+        int red = ColorHelper.Argb.getRed(rgb);
+        int green = ColorHelper.Argb.getGreen(rgb);
+        int blue = ColorHelper.Argb.getBlue(rgb);
+        float white = WHITE_TAKEN_OUT * Math.min(red, Math.min(green, blue));
+        float stretch = 255.0F / Math.max(1.0F, Math.max(red, Math.max(green, blue)) - white);
+        return ColorHelper.Argb.getArgb(0, Math.round((red - white) * stretch), Math.round((green - white) * stretch), Math.round((blue - white) * stretch));
     }
 }

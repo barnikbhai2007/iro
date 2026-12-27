@@ -14,10 +14,12 @@ import net.minecraft.util.math.Vec3d;
 /**
  * Server to client: words that pop up in the world, rise a little and fade, such as the damage a dummy took.
  *
- * @param pos  the middle of the first line
- * @param size 1 for letters a quarter of a block high
+ * @param pos     where the words stand
+ * @param caption smaller words above them, empty for none
+ * @param color   for both, unless a text brings its own
+ * @param size    1 for letters a quarter of a block high
  */
-public record FloatingTextPayload(Vec3d pos, Text text, int color, float size, int durationTicks) implements CustomPayload {
+public record FloatingTextPayload(Vec3d pos, Text text, Text caption, int color, float size, int durationTicks) implements CustomPayload {
     private static final int MAX_DURATION_TICKS = 200;
     private static final float MAX_SIZE = 8.0F;
 
@@ -25,6 +27,7 @@ public record FloatingTextPayload(Vec3d pos, Text text, int color, float size, i
     public static final PacketCodec<RegistryByteBuf, FloatingTextPayload> CODEC = PacketCodec.tuple(
             WizardPacketCodecs.VEC3D, FloatingTextPayload::pos,
             TextCodecs.UNLIMITED_REGISTRY_PACKET_CODEC, FloatingTextPayload::text,
+            TextCodecs.UNLIMITED_REGISTRY_PACKET_CODEC, FloatingTextPayload::caption,
             PacketCodecs.INTEGER, FloatingTextPayload::color,
             PacketCodecs.FLOAT, FloatingTextPayload::size,
             PacketCodecs.VAR_INT, FloatingTextPayload::durationTicks,

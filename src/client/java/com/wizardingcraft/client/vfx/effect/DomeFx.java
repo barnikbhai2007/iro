@@ -67,8 +67,8 @@ public final class DomeFx extends Fx {
         drawLamp(canvas, foot.add(0.0, LAMP_HEIGHT * risen, 0.0), t, strength * risen);
         if (ground != null && !ground.isEmpty()) {
             double size = RADIUS * (0.4 + 0.6 * risen);
-            canvas.decal(ground, FxTexture.CIRCLE_WARD, Blend.BODY, size, t * 0.004, BLUE, strength * 0.55F);
-            canvas.decal(ground, FxTexture.CIRCLE_WARD, Blend.GLOW, size, t * 0.004, PALE, strength * 0.45F);
+            canvas.decal(ground, FxTexture.CIRCLE_HARBOR, Blend.BODY, size, t * 0.004, BLUE, strength * 0.55F);
+            canvas.decal(ground, FxTexture.CIRCLE_HARBOR, Blend.GLOW, size, t * 0.004, PALE, strength * 0.45F);
         }
         canvas.curtain(foot, RADIUS, RADIUS, 1.3 * risen, t * 0.002, 12, BLUE, BLUE, strength * 0.55F);
     }

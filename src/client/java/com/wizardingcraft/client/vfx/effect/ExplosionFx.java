@@ -109,9 +109,8 @@ public final class ExplosionFx extends SpellFx {
         double radius = effect.intensity();
         double grown = 0.55 + 0.45 * Ease.out(t / 5.0F);
         double pull = radius * 0.6;
-        canvas.sprite(FxTexture.GLOW, Blend.GLOW, at, radius * 3.1 * grown, 0.0, effect.secondaryColor(), flash, pull);
-        canvas.sprite(FxTexture.GLOW, Blend.GLOW, at, radius * 1.7 * grown, 0.0, 0xFFF2D8, flash, pull);
-        canvas.sprite(FxTexture.FLARE, Blend.GLOW, at, radius * 3.0 * grown, turn, 0xFFFFFF, flash, pull);
-        canvas.sprite(FxTexture.RING, Blend.GLOW, at, radius * 2.3 * Ease.out(t / FLASH_TICKS), turn, effect.primaryColor(), flash * flash * 0.4F, pull);
+        canvas.sprite(FxTexture.GLOW, Blend.GLOW, at, radius * 3.1 * grown, 0.0, Ease.deep(effect.secondaryColor()), flash * 0.8F, pull);
+        canvas.sprite(FxTexture.GLOW, Blend.GLOW, at, radius * 1.4 * grown, 0.0, 0xFFE2B0, flash * 0.9F, pull);
+        canvas.sprite(FxTexture.FLARE, Blend.GLOW, at, radius * 2.3 * grown, turn, 0xFFF2D8, flash * 0.8F, pull);
     }
 }

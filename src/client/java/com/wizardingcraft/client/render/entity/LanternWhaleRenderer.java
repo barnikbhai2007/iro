@@ -23,7 +23,7 @@ public final class LanternWhaleRenderer extends EntityRenderer<LanternWhaleEntit
     private static final float FADE_OUT_TICKS = 5.0F;
     private static final float BODY_ALPHA = 0.92F;
     /** How much light it adds on top of what lies behind it. */
-    private static final float SHINE = 0.42F;
+    private static final float SHINE = 0.14F;
 
     /** Every joint of the tail beats a little later than the one before it. */
     private static final float BEAT_SPEED = 0.34F;

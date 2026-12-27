@@ -41,7 +41,7 @@ abstract class BoltStyle {
 
     /** Throws off particles along the piece of its way that it covered in this tick. */
     void shed(BoltFx bolt, Vec3d from, Vec3d to) {
-        Look spark = Look.spark(Ease.hot(bolt.primary()), bolt.primary()).gravity(0.02F).life(8, 18);
+        Look spark = Look.spark(bolt.primary(), Ease.deep(bolt.primary())).gravity(0.02F).life(8, 18);
         for (int i = FxStage.count(2.0 * bolt.size()); i > 0; i--) {
             spark.spawn(from.lerp(to, FxStage.random().nextDouble()), bolt.flight().multiply(0.06).add(FxStage.randomDirection().multiply(0.05)));
         }

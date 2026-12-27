@@ -18,30 +18,40 @@ public final class GroundPatch {
     private static final double LIFT = 0.018;
 
     private final Vec3d center;
-    private final List<Tile> tiles;
+    private final int fromX;
+    private final int fromZ;
+    private final int sizeX;
+    private final int sizeZ;
+    /** Height of the ground for every column of the square around the centre. Not a number where there is none. */
+    private final double[] tops;
+    private final List<Tile> tiles = new ArrayList<>();
 
-    private GroundPatch(Vec3d center, List<Tile> tiles) {
+    private GroundPatch(Vec3d center, double radius) {
         this.center = center;
-        this.tiles = tiles;
+        this.fromX = MathHelper.floor(center.x - radius);
+        this.fromZ = MathHelper.floor(center.z - radius);
+        this.sizeX = MathHelper.floor(center.x + radius) - fromX + 1;
+        this.sizeZ = MathHelper.floor(center.z + radius) - fromZ + 1;
+        this.tops = new double[sizeX * sizeZ];
     }
 
     /** @param reach how far above and below the centre to look for ground */
     public static GroundPatch find(ClientWorld world, Vec3d center, double radius, double reach) {
-        List<Tile> tiles = new ArrayList<>();
+        GroundPatch patch = new GroundPatch(center, radius);
         BlockPos.Mutable pos = new BlockPos.Mutable();
-        for (int x = MathHelper.floor(center.x - radius); x <= MathHelper.floor(center.x + radius); x++) {
-            for (int z = MathHelper.floor(center.z - radius); z <= MathHelper.floor(center.z + radius); z++) {
-                double nearX = MathHelper.clamp(center.x, x, x + 1.0) - center.x;
-                double nearZ = MathHelper.clamp(center.z, z, z + 1.0) - center.z;
-                if (nearX * nearX + nearZ * nearZ <= radius * radius) {
-                    double top = topOf(world, pos, x, z, center.y + reach, center.y - reach);
-                    if (!Double.isNaN(top)) {
-                        tiles.add(new Tile(x, z, top + LIFT));
-                    }
-                }
+        for (int i = 0; i < patch.tops.length; i++) {
+            int x = patch.fromX + i % patch.sizeX;
+            int z = patch.fromZ + i / patch.sizeX;
+            double nearX = MathHelper.clamp(center.x, x, x + 1.0) - center.x;
+            double nearZ = MathHelper.clamp(center.z, z, z + 1.0) - center.z;
+            patch.tops[i] = nearX * nearX + nearZ * nearZ > radius * radius
+                    ? Double.NaN
+                    : topOf(world, pos, x, z, center.y + reach, center.y - reach) + LIFT;
+            if (!Double.isNaN(patch.tops[i])) {
+                patch.tiles.add(new Tile(x, z, patch.tops[i]));
             }
         }
-        return new GroundPatch(center, tiles);
+        return patch;
     }
 
     private static double topOf(ClientWorld world, BlockPos.Mutable pos, int x, int z, double highest, double lowest) {
@@ -67,12 +77,10 @@ public final class GroundPatch {
 
     /** The same spot on top of the ground, or null if there is none there. */
     public @Nullable Vec3d settle(Vec3d spot) {
-        for (Tile tile : tiles) {
-            if (tile.x == MathHelper.floor(spot.x) && tile.z == MathHelper.floor(spot.z)) {
-                return new Vec3d(spot.x, tile.y, spot.z);
-            }
-        }
-        return null;
+        int x = MathHelper.floor(spot.x) - fromX;
+        int z = MathHelper.floor(spot.z) - fromZ;
+        double top = x < 0 || z < 0 || x >= sizeX || z >= sizeZ ? Double.NaN : tops[z * sizeX + x];
+        return Double.isNaN(top) ? null : new Vec3d(spot.x, top, spot.z);
     }
 
     List<Tile> tiles() {

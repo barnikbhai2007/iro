@@ -1,6 +1,6 @@
 # Project tree
 
-Everything marked **P1** to **P3** exists. Later phases are the plan, and may split or merge files as
+Everything marked **P1** to **P4** exists. Later phases are the plan, and may split or merge files as
 they are built. Names follow [WORLD_BIBLE.md](WORLD_BIBLE.md).
 
 Code that touches rendering, input or screens lives in `src/client`. Everything else lives in
@@ -29,6 +29,7 @@ iro/
 │       ├── model.py, material.py               P2  boxes to models, with baked and shaded textures
 │       ├── wands.py, gear.py, displays.py      P2  wands, brooms, artifacts and how they are held
 │       ├── props.py, fixtures.py, blocks.py    P2  furniture, banners and gates, all blockstates
+│       ├── creatures.py                        P4  whatever moves by itself: figurehead, whale
 │       ├── menus.py                            P2  parchment, spell wheel, HUD, chart, mod icon
 │       ├── fx.py                               P1  the effect textures
 │       ├── data.py                             P2  drops, tags, P3 how magic hurts
@@ -74,6 +75,7 @@ iro/
 │   │       ├── TidewellTravelPayload.java      P1  client → server
 │   │       ├── SyncWizardDataPayload.java      P1  server → client
 │   │       ├── SpellVfxPayload.java            P1  server → client
+│   │       ├── FloatingTextPayload.java        P4  server → client
 │   │       └── MatchHudPayload.java            P1  server → client
 │   ├── house/
 │   │   ├── House.java                          P1  the four Houses and their colours
@@ -92,11 +94,12 @@ iro/
 │   │   ├── SpellVfx.java, VfxType.java         P1  sends visuals to nearby players
 │   │   ├── VfxPoint.java, RuneCircle.java      P1  effects can be pinned to a wand or a creature
 │   │   ├── SpellEffect.java, SpellEffects.java, BoltImpact.java                           P3  what a spell does
+│   │   ├── BoltFlight.java, SpellTarget.java   P4  how a bolt flies, whoever wants to know what struck them
 │   │   ├── HeldSpell.java, HeldSpells.java     P3  spells that last while the key is down
 │   │   ├── SpellTargeting.java, SpellAims.java, SpellTimers.java, SoundMix.java           P3
 │   │   ├── effect/                             P3  spells 1-10, one class each
 │   │   │                                       P4  spells 11-20, one class each
-│   │   └── clash/SpellClash.java, SpellClashManager.java                                  P4
+│   │   └── clash/SpellClash.java, SpellClashes.java, SpellDuelist.java                    P4  bolts that lock
 │   ├── mana/ManaEngine.java, ManaFlow.java     P3  spending, resting and coming back
 │   ├── registry/
 │   │   ├── ModBlocks.java                      P2  every block and its item
@@ -111,10 +114,11 @@ iro/
 │   │   ├── HouseRobesItem.java, KindlingLanternItem.java, FerryTokenItem.java             P6
 │   │   └── artifact/                           P7  Fogweave Mantle, Soundings Chart, Ebbglass,
 │   │                                               Moonsalt, Glimjar
-│   ├── effect/                                 P3  Stonestill, P4 Bleeding, Rimebound, Tomfoolery
+│   ├── effect/                                 P3  RestraintEffect holds Stonestill and P4 Rimebound,
+│   │                                               P4  Bleeding, Tomfoolery
 │   ├── entity/
 │   │   ├── spell/                              P3  bolts, Safe Harbor
-│   │   │                                       P4  Lantern Whale, crescents, Eclipse Lance
+│   │   │                                       P4  Lantern Whale
 │   │   ├── SeatEntity.java                     P2  holds whoever sits on a bench or chair
 │   │   ├── OldFigureheadEntity.java            P4  training dummy
 │   │   ├── galeball/                           P5  Cinder, Thunderhead, Straystar, bot flyers
@@ -140,6 +144,7 @@ iro/
 │   │   ├── HouseBannerBlock.java, ShipBellBlock.java, HarborCrateBlock.java               P2
 │   │   ├── HeatherBlock.java, FeastPlatterBlock.java, GaleballMastBlock.java, GateBlock.java  P2
 │   │   ├── WicklightBlock.java, Latched.java   P3  the light a flame gives, doors that Latchlift opens
+│   │   ├── RimeIceBlock.java                   P4  ice that cracks and melts by itself
 │   │   ├── entity/                             P2  what floats, banners and gates need to be drawn
 │   │   ├── ...                                 P6  House doors, Tide-Columns, lectern, telescope
 │   │   └── brewing/                            P7  Magical Cauldron, tidewell basin
@@ -148,7 +153,7 @@ iro/
 │   │   ├── build/                              P6  batched builder, shared by every structure
 │   │   ├── academy/                            P6  one plan per room, plus the Clockwork Stair
 │   │   ├── FieldPlan.java, WickmarketPlan.java, GnarlwoodPlan.java                        P6
-│   │   └── SkerryRealm.java                    P6
+│   │   └── SkerryRealm.java                    P4  where the academy's ground is, P6 the realm itself
 │   ├── command/                                P8  /wiz and its branches
 │   └── mixin/                                  P3  held creatures, locks and furnaces, P7 invisibility
 │
@@ -163,6 +168,7 @@ iro/
 │   ├── vfx/
 │   │   ├── SpellVfxDirector.java, WandTip.java                                            P1
 │   │   ├── CameraShake.java, ScreenFlash.java, TransientLights.java                       P1
+│   │   ├── ScreenGloom.java, FloatingTexts.java                                           P4
 │   │   ├── engine/                             P1  the effects renderer
 │   │   │   ├── FxStage.java, Fx.java               runs and draws everything
 │   │   │   ├── FxCanvas.java                       sprites, ribbons, discs, ground decals, curtains
@@ -170,14 +176,16 @@ iro/
 │   │   │   ├── FxParticle.java, Debris.java        sparks, smoke, fire and flying blocks
 │   │   │   └── GroundPatch.java                    lets pictures hug uneven ground
 │   │   └── effect/                             P1  burst, explosion, shockwave, rune circle, helix, clash and
-│   │                                               flame fan. P3 the looks of spells 1-10. P4-P7 one
-│   │                                               class per new look
+│   │                                               flame fan. P3 the looks of spells 1-10, P4 of
+│   │                                               spells 11-20. P5-P7 one class per new look
+│   │       └── bolt/                           P4  how each kind of bolt looks in flight
 │   ├── mixin/
 │   │   ├── CameraMixin.java, GameRendererMixin.java                                       P1
 │   │   ├── MouseMixin.java, MinecraftClientMixin.java                                     P3  wheel, scrolling and casting
 │   │   └── BipedEntityModelMixin.java, HeldItemRendererMixin.java, LivingEntityRendererMixin.java   P3
 │   ├── input/WizardKeybinds.java, WandInput.java, SpellWheel.java                         P3
 │   ├── hud/SpellWheelHud.java, ActiveSpellHud.java, SpellIcons.java                       P3
+│   ├── hud/ClashHud.java                       P4  who is winning a clash
 │   ├── hud/MatchHud.java, ThrowArcPreview.java                                            P5
 │   ├── screen/KindlingScreen.java              P6
 │   ├── screen/TravelChartScreen.java, SoundingsChartOverlay.java                          P7
@@ -186,7 +194,8 @@ iro/
 │       ├── model/                              P2  block and item models with glowing and glass parts
 │       ├── mesh/                               P2  our own shapes, made of parts that can be posed
 │       ├── block/                              P2  floats that bob, banners that wave, goal gates
-│       ├── entity/                             P3  raised wand arms, creatures held still
+│       ├── entity/                             P3  raised wand arms, creatures held still, P4 the
+│       │                                           Lantern Whale and the Old Figurehead
 │       └── ...                                 P3-P7  creatures, keepers and flyers, per phase
 │
 ├── src/test/java/com/wizardingcraft/           P1  config, save format, packets, quiz, spell table

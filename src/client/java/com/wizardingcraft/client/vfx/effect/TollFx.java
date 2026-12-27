@@ -33,7 +33,7 @@ public final class TollFx extends SpellFx {
         if (age > 0) {
             return;
         }
-        Look spark = Look.spark(Ease.hot(effect.primaryColor()), effect.primaryColor()).bounces();
+        Look spark = Look.spark(effect.primaryColor(), Ease.deep(effect.primaryColor())).bounces();
         Look chip = Look.of(Shape.CHIP, Blend.BODY).colors(effect.primaryColor(), effect.primaryColor()).size(0.09, 0.05)
                 .gravity(0.04F).bounces().life(18, 34);
         for (int i = FxStage.count(26 * effect.intensity()); i > 0; i--) {
@@ -73,8 +73,8 @@ public final class TollFx extends SpellFx {
             }
             double radius = (0.5 + 2.6 * Ease.out(since)) * size;
             float strength = (1.0F - since) * (1.0F - 0.22F * ring);
-            canvas.disc(FxTexture.RING, Blend.BODY, foot, axis, radius, ring, effect.primaryColor(), strength * 0.55F);
-            canvas.disc(FxTexture.RING, Blend.GLOW, foot, axis, radius, ring, effect.secondaryColor(), strength * 0.9F);
+            canvas.hoop(Blend.BODY, foot, around, radius, 0.32, effect.primaryColor(), strength * 0.65F);
+            canvas.hoop(Blend.GLOW, foot, around, radius, 0.32, effect.secondaryColor(), strength * 0.7F);
         }
         float flash = 1.0F - Ease.smooth(0.0F, 7.0F, t);
         canvas.sprite(FxTexture.GLOW, Blend.GLOW, at, 1.9 * size, 0.0, effect.primaryColor(), flash * 0.8F, 0.5);

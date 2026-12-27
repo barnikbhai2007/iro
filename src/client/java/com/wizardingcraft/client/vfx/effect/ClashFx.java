@@ -20,6 +20,7 @@ public final class ClashFx extends SpellFx {
     private static final int ARC_TICKS = 3;
     private static final double KNOT_SPEED = 0.22;
     private static final int PULSE_TICKS = 9;
+    private static final double KNOT_SHARE_OF_VIEW = 0.12;
 
     private final long[] arcSeeds = new long[ARCS * 2];
     private double knot;
@@ -69,16 +70,20 @@ public final class ClashFx extends SpellFx {
         half(canvas, from, at, effect.primaryColor(), 0, t, shown, strength);
         half(canvas, to, at, effect.secondaryColor(), ARCS, t + 40.0F, shown, strength);
 
-        float flicker = Ease.flicker(t * 1.9F, 0.0F);
-        int blend = Ease.mix(effect.primaryColor(), effect.secondaryColor(), 0.5F);
-        canvas.sprite(FxTexture.SOFT, Blend.BODY, at, 1.1 * strength, 0.0, blend, shown * 0.6F);
-        canvas.sprite(FxTexture.GLOW, Blend.GLOW, at, 2.3 * strength * flicker, 0.0, effect.primaryColor(), shown * 0.75F);
-        canvas.sprite(FxTexture.GLOW, Blend.GLOW, at, 2.3 * strength * flicker, 0.0, effect.secondaryColor(), shown * 0.75F);
-        canvas.sprite(FxTexture.FLARE, Blend.GLOW, at, 1.9 * strength * flicker, t * 0.05, 0xFFFFFF, shown);
-        canvas.sprite(FxTexture.FLARE, Blend.GLOW, at, 1.3 * strength / flicker, 0.7 - t * 0.09, Ease.hot(blend), shown * 0.9F);
+        // Smaller for the two who stand close to it, or it would hide everything they look at.
+        double size = Math.min(strength, KNOT_SHARE_OF_VIEW * at.distanceTo(canvas.eye()));
+        double flicker = Ease.flicker(t * 1.9F, 0.0F);
+        int left = Ease.deep(effect.primaryColor());
+        int right = Ease.deep(effect.secondaryColor());
+        canvas.sprite(FxTexture.SOFT, Blend.BODY, at, 1.0 * size, 0.0, Ease.mix(left, right, 0.5F), shown * 0.6F);
+        canvas.sprite(FxTexture.GLOW, Blend.GLOW, at, 2.1 * size * flicker, 0.0, left, shown * 0.6F);
+        canvas.sprite(FxTexture.GLOW, Blend.GLOW, at, 1.8 * size / flicker, 0.0, right, shown * 0.6F);
+        canvas.sprite(FxTexture.FLARE, Blend.GLOW, at, 1.7 * size * flicker, t * 0.05, effect.primaryColor(), shown * 0.9F);
+        canvas.sprite(FxTexture.FLARE, Blend.GLOW, at, 1.4 * size / flicker, 0.7 - t * 0.09, effect.secondaryColor(), shown * 0.9F);
+        canvas.sprite(FxTexture.GLOW, Blend.GLOW, at, 0.55 * size, 0.0, 0xFFFFFF, shown);
         for (int i = 0; i < 2; i++) {
             float pulse = (t / PULSE_TICKS + i * 0.5F) % 1.0F;
-            canvas.sprite(FxTexture.RING, Blend.GLOW, at, (0.3 + 1.0 * Ease.out(pulse)) * strength, i * 2.0,
+            canvas.sprite(FxTexture.RING, Blend.GLOW, at, (0.3 + 1.2 * Ease.out(pulse)) * size, i * 2.0,
                     i == 0 ? effect.primaryColor() : effect.secondaryColor(), shown * (1.0F - pulse) * (1.0F - pulse) * 0.6F);
         }
     }

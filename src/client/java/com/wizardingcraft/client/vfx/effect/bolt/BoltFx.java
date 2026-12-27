@@ -10,7 +10,6 @@ import com.wizardingcraft.spell.SpellCatalog;
 import com.wizardingcraft.spell.SpellDefinition;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
@@ -36,6 +35,7 @@ public final class BoltFx extends Fx {
     /** The path starts between the caster's eyes, and this many ticks later the bolt has come over from the wand tip. */
     private static final float SETTLE_TICKS = 4.0F;
     private static final int SAMPLES = 24;
+    private static final int FLY_OUT_TICKS = 3;
 
     private final SpellBoltEntity bolt;
     /** Where it was after every tick. */
@@ -126,9 +126,7 @@ public final class BoltFx extends Fx {
 
     /** The server took it away before it hit anything here, so it runs on to whatever is right ahead. */
     private Vec3d endOfFlight() {
-        return bolt.age < 2 && flight.lengthSquared() < 1.0E-6
-                ? bolt.getPos()
-                : ProjectileUtil.getCollision(bolt, entity -> entity.canHit() && entity != bolt.getOwner()).getPos();
+        return bolt.flyOut(FLY_OUT_TICKS);
     }
 
     private float settled(float time) {

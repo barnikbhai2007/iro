@@ -27,6 +27,8 @@ final class TestPlayers {
 
     static ServerPlayerEntity join(TestContext context, GameProfile profile) {
         MinecraftServer server = context.getWorld().getServer();
+        // As on an ordinary server. The one for tests has it switched off.
+        server.setPvpEnabled(true);
         ConnectedClientData client = ConnectedClientData.createDefault(profile, false);
         ServerPlayerEntity player = new ServerPlayerEntity(server, context.getWorld(), profile, client.syncedOptions());
         ClientConnection connection = new ClientConnection(NetworkSide.SERVERBOUND);

@@ -119,6 +119,10 @@ What each one does:
 side keeps its own spell's colour, and the white-hot knot between them creeps toward whoever is
 losing. Clicking faster, or holding the Lodestar, pushes it. The loser is thrown back when it lands.
 
+**The Old Figurehead.** A carved figure from the bow of a ship, set on a stand to practise on, with a lantern
+in its arms that takes the colour of the last spell. Numbers float up from every hit. It can stand still, send
+bolts back, or duel. What it casts never hurts.
+
 ## Brooms
 
 | Id | Name | Silhouette | Speed | Accel | Turn | Boost |

@@ -252,7 +252,7 @@ ITEMS = {
 
 HOUSE_CLOTHES = {'hood': 'Hood', 'robes': 'Robes', 'leggings': 'Leggings', 'boots': 'Boots', 'jersey': 'Match Jersey'}
 
-THINGS = {'old_figurehead': 'Old Figurehead'}
+THINGS = {'old_figurehead': 'Old Figurehead', 'lantern_whale': 'Lantern Whale', 'safe_harbor': 'Safe Harbor', 'spell_bolt': 'Spell'}
 
 CREATURES = {
     'snuffer': 'Snuffer',

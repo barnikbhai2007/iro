@@ -101,6 +101,9 @@ public class OldFigureheadEntity extends LivingEntity implements SpellTarget, Sp
     /** Hits this close together are added up. */
     private static final int COMBO_TICKS = 30;
     private static final int POPUP_TICKS = 34;
+    /** Blocks above its head. */
+    private static final double POPUP_HEIGHT = 0.3;
+    private static final int BLOOD = 0xF0506A;
 
     /** How it sways on the client: a stiff spring, in radians. */
     private static final float SWAY_PER_SHOVE = 0.16F;
@@ -119,8 +122,9 @@ public class OldFigureheadEntity extends LivingEntity implements SpellTarget, Sp
 
     /** Everything it took in this tick, shown as one number. */
     private float hurt;
+    /** The same for its bleeding, which is not the doing of whatever else hits it at the time. */
+    private float bled;
     private @Nullable SpellDefinition spell;
-    private @Nullable Text cause;
     private boolean wasTouched;
 
     private float comboHurt;
@@ -252,10 +256,11 @@ public class OldFigureheadEntity extends LivingEntity implements SpellTarget, Sp
         if (!isWorthNoting(source)) {
             return false;
         }
-        hurt += amount;
         wasTouched = true;
         if (source.isOf(ModDamageTypes.BLEED)) {
-            cause = ModStatusEffects.BLEEDING.value().getName();
+            bled += amount;
+        } else {
+            hurt += amount;
         }
         return true;
     }
@@ -270,7 +275,7 @@ public class OldFigureheadEntity extends LivingEntity implements SpellTarget, Sp
     @Override
     public void heal(float amount) {
         if (getWorld() instanceof ServerWorld world) {
-            popUp(world, Text.literal("+" + number(amount)), SpellCatalog.MENDLIGHT.primaryColor(), 1.2F, 0.25);
+            popUp(world, Text.literal("+" + number(amount)), null, SpellCatalog.MENDLIGHT.primaryColor(), 1.2F);
         }
     }
 
@@ -304,32 +309,38 @@ public class OldFigureheadEntity extends LivingEntity implements SpellTarget, Sp
     private void report(ServerWorld world) {
         if (wasTouched) {
             KNOCK.playOn(this);
-            if (hurt > 0.0F) {
-                popUp(world, Text.literal(number(hurt)), hurt >= 100.0F ? GOLD : PLAIN, 1.3F + 0.35F * (float) Math.log10(1.0F + hurt), 0.25);
-                comboHurt += hurt;
-                comboHits++;
+            if (bled > 0.0F) {
+                popUpHurt(world, bled, ModStatusEffects.BLEEDING.value().getName().copy().withColor(BLOOD));
             }
-            Text name = spell != null ? spell.displayName() : cause;
-            if (name != null) {
-                popUp(world, name, spell != null ? spell.primaryColor() : SpellCatalog.THRESHER.secondaryColor(), 0.95F, hurt > 0.0F ? 0.62 : 0.3);
+            Text name = spell == null ? null : spell.displayName().copy().withColor(spell.primaryColor());
+            if (hurt > 0.0F) {
+                popUpHurt(world, hurt, name);
+            } else if (name != null) {
+                popUp(world, name, null, PLAIN, 1.0F);
             }
             lastHitAge = age;
             hurt = 0.0F;
+            bled = 0.0F;
             spell = null;
-            cause = null;
             wasTouched = false;
         } else if (comboHits > 0 && age - lastHitAge > COMBO_TICKS && !isOnFire()) {
             if (comboHits > 1) {
-                popUp(world, Text.translatable("message.wizardingcraft.figurehead.total", number(comboHurt)), GOLD, 1.5F, 0.4);
+                popUp(world, Text.translatable("message.wizardingcraft.figurehead.total", number(comboHurt)), null, GOLD, 1.5F);
             }
             comboHurt = 0.0F;
             comboHits = 0;
         }
     }
 
-    /** @param above blocks above its head */
-    private void popUp(ServerWorld world, Text text, int color, float size, double above) {
-        SpellVfx.broadcast(world, new FloatingTextPayload(getPos().add(0.0, getHeight() + above, 0.0), text, color, size, POPUP_TICKS));
+    private void popUpHurt(ServerWorld world, float amount, @Nullable Text cause) {
+        popUp(world, Text.literal(number(amount)), cause, amount >= 100.0F ? GOLD : PLAIN, 1.3F + 0.35F * (float) Math.log10(1.0F + amount));
+        comboHurt += amount;
+        comboHits++;
+    }
+
+    private void popUp(ServerWorld world, Text text, @Nullable Text caption, int color, float size) {
+        SpellVfx.broadcast(world, new FloatingTextPayload(getPos().add(0.0, getHeight() + POPUP_HEIGHT, 0.0), text,
+                caption == null ? Text.empty() : caption, color, size, POPUP_TICKS));
     }
 
     /** With one decimal, but only if it has any. */

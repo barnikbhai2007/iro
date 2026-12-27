@@ -24,6 +24,7 @@ public final class WhaleFx extends Fx {
     private static final int MOONLIGHT = SpellCatalog.LANTERN_WHALE.primaryColor();
     private static final int LAMPLIGHT = SpellCatalog.LANTERN_WHALE.secondaryColor();
     private static final int WATER = 0x6FC8FF;
+    private static final int DEEP = 0x2F8CFF;
     private static final double POOL_RADIUS = 2.9;
     private static final int POOL_TICKS = 24;
     /** When its nose is back at the ground, and when its middle is. */
@@ -105,8 +106,8 @@ public final class WhaleFx extends Fx {
         float swum = whale.age - 1.0F + canvas.tickDelta();
         Vec3d middle = whale.pathAt(swum);
         float shown = Ease.smooth(0.0F, 5.0F, swum) * Ease.smooth(0.0F, 6.0F, LanternWhaleEntity.SWIM_TICKS - swum);
-        canvas.sprite(FxTexture.GLOW, Blend.GLOW, middle, 4.6 * size, 0.0, WATER, shown * 0.6F, 1.5);
-        canvas.sprite(FxTexture.GLOW, Blend.GLOW, middle, 1.7 * size, 0.0, LAMPLIGHT, shown * 0.8F, 1.2);
+        canvas.sprite(FxTexture.SOFT, Blend.GLOW, middle, 5.2 * size, 0.0, DEEP, shown * 0.45F, -1.5);
+        canvas.sprite(FxTexture.GLOW, Blend.GLOW, middle, 1.5 * size, 0.0, 0xFFB45A, shown * 0.45F, 1.2);
         for (int side = -1; side <= 1; side += 2) {
             Vec3d[] wake = new Vec3d[WAKE_POINTS + 1];
             for (int i = 0; i <= WAKE_POINTS; i++) {

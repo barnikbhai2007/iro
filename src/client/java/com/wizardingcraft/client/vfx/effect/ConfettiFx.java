@@ -86,8 +86,8 @@ public final class ConfettiFx extends SpellFx {
             float since = Ease.clamp((t - ring * 2.0F) / 9.0F);
             if (since > 0.0F && since < 1.0F) {
                 double gone = effect.intensity() * 0.7 * Ease.out(since);
-                canvas.disc(FxTexture.RING, Blend.GLOW, from.add(ahead.multiply(gone)), ahead, 0.2 + gone * OPENING, ring * 2.0 + t * 0.1,
-                        ring == 0 ? effect.primaryColor() : effect.secondaryColor(), (1.0F - since) * 0.8F);
+                canvas.hoop(Blend.GLOW, from.add(ahead.multiply(gone)), across, 0.2 + gone * OPENING, 0.22,
+                        ring == 0 ? effect.primaryColor() : effect.secondaryColor(), (1.0F - since) * 0.7F);
             }
         }
         float flash = 1.0F - Ease.smooth(0.0F, 7.0F, t);

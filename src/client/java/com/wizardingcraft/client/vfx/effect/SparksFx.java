@@ -26,7 +26,7 @@ public final class SparksFx extends SpellFx {
         Vec3d from = origin();
         Vec3d way = target().subtract(from).multiply(0.12);
         Random random = FxStage.random();
-        Look spark = Look.spark(Ease.hot(effect.primaryColor()), effect.primaryColor()).bounces().life(16, 30);
+        Look spark = Look.spark(effect.primaryColor(), Ease.deep(effect.primaryColor())).bounces().life(16, 30);
         Look star = Look.of(Shape.SPARKLE, Blend.GLOW).colors(effect.secondaryColor(), effect.primaryColor()).size(0.14, 0.04)
                 .gravity(0.02F).drag(0.94F).life(14, 26).twinkles();
         for (int i = FxStage.count(effect.intensity()); i > 0; i--) {

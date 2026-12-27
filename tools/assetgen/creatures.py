@@ -117,7 +117,7 @@ CREAM = Ramp('#C9A45C', '#E3C47E', '#F6DFA4', '#FFEFC2', '#FFF8E0', '#FFFFFF')
 def lantern_whale():
     """A whale made of lamplight. Its nose points north, and lit windows run along its sides."""
     m = Model(seed=710)
-    back, rib = Material(SKIN, 3.0, alpha=0.62), Material(SKIN, 4.0, flecks=0, alpha=0.8)
+    back, rib = Material(SKIN, 2.0, alpha=0.72), Material(SKIN, 3.0, flecks=0, alpha=0.85)
     throat = Painted(Material(CREAM, 3.0, flecks=0, alpha=0.75), (lambda spot: np.floor(spot.q[..., 0]) % 3 == 0, CREAM.stops[1]))
     lamp = Light(CREAM, 4.0)
 

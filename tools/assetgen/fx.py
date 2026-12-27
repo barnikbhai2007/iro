@@ -78,7 +78,7 @@ def flare(size=64):
 
 def spark():
     """A comet: hot head at the right, tapering tail to the left. Stretched along its velocity."""
-    art = ('......1112222....', '..11112223334443.', '11222333444444444', '..11112223334443.', '......1112222....')
+    art = ('........1111122.', '1111222333444444', '........1111122.')
     return light(np.array([[0.0 if mark == '.' else int(mark) / 4 for mark in row] for row in art]))
 
 
@@ -422,6 +422,28 @@ def circle_ward():
     return c.picture()
 
 
+def circle_harbor():
+    """The floor of a Safe Harbor, as fine as the blocks it lies on: a big ward with a band of signs around it."""
+    c = Circle(192)
+    c.ring(94.6, 2.4)
+    c.ring(82.4, 1.6)
+    for n in range(24):
+        c.stamp(GLYPHS[n % 12], *spot(n * TAU / 24, 88.4))
+        c.disc(*spot((n + 0.5) * TAU / 24, 88.4), 1.3, 0.7)
+    for start in (0, TAU / 8):
+        corners = [spot(start + n * TAU / 4, 81) for n in range(4)]
+        for a, b in zip(corners, corners[1:] + corners[:1]):
+            c.line(a, b, 1.8)
+    for n in range(8):
+        c.disc(*spot((n + 0.5) * TAU / 8, 62), 3.2)
+        c.disc(*spot((n + 0.5) * TAU / 8, 62), 1.6, 0.0)
+    c.ring(44, 1.2, 0.6)
+    c.paint(c.r < 24, 0)
+    c.ring(24, 2.2)
+    c.stamp([''.join(mark * 2 for mark in row) for row in LANTERN for _ in range(2)], 0, 0)
+    return c.picture()
+
+
 def circle_lock():
     """Latchlift: the wards and tumblers of a great lock."""
     c = Circle(72)
@@ -494,7 +516,7 @@ TEXTURES = {
     'ring': ring, 'crescent': crescent, 'scorch': scorch, 'cracks': cracks, 'frost': frost, 'hoarfrost': hoarfrost,
     'smoke': smoke, 'fireball': fireball, 'flame': flame, 'shapes': shapes, 'vignette': vignette,
     'circle_outer': circle_outer, 'circle_compass': circle_compass, 'circle_ward': circle_ward,
-    'circle_lock': circle_lock, 'circle_tide': circle_tide, 'circle_strike': circle_strike,
+    'circle_harbor': circle_harbor, 'circle_lock': circle_lock, 'circle_tide': circle_tide, 'circle_strike': circle_strike,
     'plain': plain, 'runes': runes,
 }
 

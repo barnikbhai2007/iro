@@ -9,7 +9,6 @@ import com.wizardingcraft.client.vfx.engine.FxStage;
 import com.wizardingcraft.client.vfx.engine.FxTexture;
 import com.wizardingcraft.client.vfx.engine.Taper;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
-import com.wizardingcraft.spell.VfxType;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.Vec3d;
 
@@ -46,8 +45,6 @@ public final class FogFx extends SpellFx {
         }
         if (age == OPEN_AT) {
             Vec3d middle = middleOf(target());
-            FxStage.play(new ShockwaveFx(SpellVfxPayload.builder(VfxType.SHOCKWAVE, target().add(0.0, 0.1, 0.0))
-                    .colors(effect.primaryColor(), effect.primaryColor()).intensity((float) (2.4 * size)).ticks(10).build()));
             for (int i = FxStage.count(34.0); i > 0; i--) {
                 Vec3d out = FxStage.randomDirection();
                 smoke(i).size(0.24 * size, 0.85 * size).life(16, 32).drag(0.84F).alpha(0.75F)
@@ -58,16 +55,16 @@ public final class FogFx extends SpellFx {
             // Puffs that are left hanging along the way.
             Vec3d from = middleOf(origin());
             Vec3d to = middleOf(target());
-            for (int i = FxStage.count(7.0); i > 0; i--) {
+            for (int i = FxStage.count(15.0); i > 0; i--) {
                 double share = (age + FxStage.random().nextDouble()) / (OPEN_AT + 2.0);
-                smoke(i).size(0.16 * size, 0.5 * size).life(12, 24).alpha(0.55F)
+                smoke(i).size(0.2 * size, 0.62 * size).life(14, 28).alpha(0.75F)
                         .spawn(from.lerp(to, share).add(FxStage.randomDirection().multiply(0.35 * size)), to.subtract(from).normalize().multiply(0.05));
             }
         }
     }
 
     private Look smoke(int number) {
-        return Look.smoke(number % 2 == 0 ? effect.primaryColor() : 0x14181F);
+        return Look.smoke(number % 2 == 0 ? 0xFFFFFF : 0x14181F);
     }
 
     @Override
@@ -109,10 +106,10 @@ public final class FogFx extends SpellFx {
                 path[i] = from.lerp(to, share).add(across.at(seed + strand * TAU / STRANDS + share * length * 0.5, reach));
             }
             if (strand % 2 == 0) {
-                canvas.ribbon(FxTexture.WISP, Blend.BODY, path, 0.26 * size, Taper.ENDS, 0x14181F, 0x14181F, 0.9F, -t * 0.1, 1.8);
+                canvas.ribbon(FxTexture.WISP, Blend.BODY, path, 0.42 * size, Taper.ENDS, 0x0B0D12, 0x14181F, 1.0F, -t * 0.1, 1.6);
             } else {
-                canvas.ribbon(FxTexture.WISP, Blend.BODY, path, 0.2 * size, Taper.ENDS, 0xFFFFFF, pale, 0.9F, -t * 0.12, 1.8);
-                canvas.ribbon(FxTexture.STRAND, Blend.GLOW, path, 0.045 * size, Taper.ENDS, 0xFFFFFF, pale, 0.8F, 0.0, 1.5);
+                canvas.ribbon(FxTexture.WISP, Blend.BODY, path, 0.34 * size, Taper.ENDS, 0xFFFFFF, pale, 1.0F, -t * 0.12, 1.6);
+                canvas.ribbon(FxTexture.STRAND, Blend.GLOW, path, 0.03 * size, Taper.ENDS, pale, pale, 0.4F, 0.0, 1.5);
             }
         }
     }

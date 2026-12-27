@@ -163,7 +163,7 @@ public final class FxParticle {
 
         /** A hot fleck that stretches along the way it flies. */
         public static Look spark(int startRgb, int endRgb) {
-            return new Look(FxTexture.SPARK, Blend.GLOW).colors(startRgb, endRgb).size(0.07F, 0.02F).stretch(2.6F)
+            return new Look(FxTexture.SPARK, Blend.GLOW).colors(startRgb, endRgb).size(0.05F, 0.02F).stretch(2.6F)
                     .gravity(0.035F).drag(0.93F).life(10, 22).bounces();
         }
 

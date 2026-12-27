@@ -80,7 +80,8 @@ public final class ThresherSpell implements SpellEffect.Tap, BoltImpact {
     }
 
     private static void scatterSparks(SpellBoltEntity bolt, Vec3d at, Vec3d way) {
-        BoltImpact.burst(bolt, at, 0.7F);
+        SpellVfx.broadcast((ServerWorld) bolt.getWorld(), SpellVfxPayload.builder(VfxType.BURST, at)
+                .colors(bolt.spell().secondaryColor(), bolt.spell().primaryColor()).intensity(0.55F * bolt.brilliance()).ticks(12).build());
         SpellVfx.broadcast((ServerWorld) bolt.getWorld(), SpellVfxPayload.builder(VfxType.SPARKS, at)
                 .target(at.add(way)).colorsOf(bolt.spell()).intensity(12.0F).ticks(3).build());
     }

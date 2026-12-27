@@ -19,6 +19,7 @@ import org.lwjgl.glfw.GLFW;
 public final class ClashHud {
     private static final Identifier FRAME = WizardingCraft.id("hud/clash_frame");
     private static final Identifier KNOT = WizardingCraft.id("hud/clash_knot");
+    private static final Identifier RIBBON = WizardingCraft.id("ribbon");
     private static final Identifier MOUSE_UP = WizardingCraft.id("hud/mouse_up");
     private static final Identifier MOUSE_DOWN = WizardingCraft.id("hud/mouse_down");
     private static final Text PUSH = Text.translatable("clash.wizardingcraft.push");
@@ -41,6 +42,7 @@ public final class ClashHud {
     private static final int STRIPE_GAP = 14;
     private static final int STRIPE_WIDTH = 4;
     private static final int GOLD = 0xFFE27A;
+    private static final int PLATE_MARGIN = 7;
 
     private static int age;
     private static int ticksLeft;
@@ -161,15 +163,16 @@ public final class ClashHud {
         int width = client.textRenderer.getWidth(PUSH);
         MatrixStack matrices = context.getMatrices();
         matrices.push();
-        matrices.translate(0.0F, -BAR_HEIGHT / 2.0F - INSET - 13.0F, 0.0F);
+        matrices.translate(0.0F, -BAR_HEIGHT / 2.0F - INSET - 15.0F, 0.0F);
         float pulse = 1.25F + 0.1F * MathHelper.sin(time * 0.9F);
         matrices.scale(pulse, pulse, 1.0F);
+        context.drawGuiTexture(RIBBON, -width / 2 - PLATE_MARGIN, -8, width + 2 * PLATE_MARGIN, 16);
         context.drawTextWithShadow(client.textRenderer, PUSH, -width / 2, -4, 0xFF000000 | Ease.mix(0xFFFFFF, GOLD, 0.5F + 0.5F * MathHelper.sin(time * 0.9F)));
         matrices.pop();
 
         boolean isDown = age % 4 < 2;
-        int reach = Math.round(width * 0.68F) + 6;
-        int top = -BAR_HEIGHT / 2 - INSET - 21;
+        int reach = Math.round((width / 2.0F + PLATE_MARGIN) * 1.35F) + 3;
+        int top = -BAR_HEIGHT / 2 - INSET - 23;
         if (key.matchesMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT)) {
             context.drawGuiTexture(isDown ? MOUSE_DOWN : MOUSE_UP, -reach - MOUSE_WIDTH, top, MOUSE_WIDTH, MOUSE_HEIGHT);
             context.drawGuiTexture(isDown ? MOUSE_UP : MOUSE_DOWN, reach, top, MOUSE_WIDTH, MOUSE_HEIGHT);

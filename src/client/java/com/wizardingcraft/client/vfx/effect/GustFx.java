@@ -71,8 +71,8 @@ public final class GustFx extends SpellFx {
             double radius = 0.15 + gone * OPENING * 0.85;
             Vec3d middle = from.add(ahead.multiply(gone));
             float left = (1.0F - since) * Ease.smooth(0.0F, 0.12F, since);
-            canvas.disc(FxTexture.RING, Blend.BODY, middle, ahead, radius, seed + ring + t * 0.08, secondary, left * 0.75F);
-            canvas.disc(FxTexture.RING, Blend.GLOW, middle, ahead, radius * 1.02, seed - ring + t * 0.08, primary, left * 0.8F);
+            canvas.hoop(Blend.BODY, middle, across, radius, 0.26, secondary, left * 0.75F);
+            canvas.hoop(Blend.GLOW, middle, across, radius, 0.26, primary, left * 0.6F);
         }
 
         float head = 1.15F * Ease.out(t / 13.0F);

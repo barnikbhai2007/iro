@@ -25,7 +25,7 @@ public final class CastFx extends SpellFx {
         }
         Vec3d tip = origin();
         Vec3d ahead = target().subtract(tip).normalize();
-        Look spark = Look.spark(Ease.hot(effect.primaryColor()), effect.primaryColor());
+        Look spark = Look.spark(effect.primaryColor(), Ease.deep(effect.primaryColor()));
         for (int i = FxStage.count(9 * effect.intensity()); i > 0; i--) {
             spark.spawn(tip, ahead.multiply(0.1 + 0.2 * FxStage.random().nextDouble()).add(FxStage.randomDirection().multiply(0.09)));
         }

@@ -10,6 +10,8 @@ import com.wizardingcraft.spell.SpellCastContext;
 import com.wizardingcraft.spell.SpellCastService;
 import com.wizardingcraft.spell.SpellCatalog;
 import com.wizardingcraft.spell.SpellDefinition;
+import com.wizardingcraft.spell.SpellEffect;
+import com.wizardingcraft.spell.SpellEffects;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -114,7 +116,35 @@ public final class SpellCastTests implements FabricGameTest {
         });
     }
 
-    private static boolean isResting(ServerPlayerEntity player, SpellDefinition spell) {
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void chargeIsLimitedByTheSpell(TestContext context) {
+        ServerPlayerEntity player = joinHolding(context, ModItems.WANDS.get(WandKind.DRIFTWOOD));
+        WizardDataManager.update(player, data -> data.withSpellsLearned(SpellCatalog.allIds()));
+        cast(player, SpellCatalog.FOGSTEP);
+        context.assertEquals(WizardDataManager.get(player).mana(), 100.0F, "mana while the spell gathers");
+        context.runAtTick(60, () -> {
+            context.assertTrue(HeldSpells.isHolding(player), "it should wait until it is let go");
+            SpellCastService.handleRelease(player, player.getRotationVector());
+            context.assertTrue(!HeldSpells.isHolding(player), "it should be over");
+            TestPlayers.leave(player);
+            context.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void everySpellDoesWhatItsKindPromises(TestContext context) {
+        for (SpellDefinition spell : SpellCatalog.all()) {
+            SpellEffect effect = SpellEffects.of(spell);
+            context.assertTrue(switch (spell.mode()) {
+                case TAP -> effect instanceof SpellEffect.Tap;
+                case CHANNEL -> effect instanceof SpellEffect.Channel;
+                case CHARGE -> effect instanceof SpellEffect.Charge;
+            }, spell.id() + " is cast in another way than its definition says");
+        }
+        context.complete();
+    }
+
+    static boolean isResting(ServerPlayerEntity player, SpellDefinition spell) {
         return WizardDataManager.get(player).isOnCooldown(spell.id(), player.getWorld().getTime());
     }
 }

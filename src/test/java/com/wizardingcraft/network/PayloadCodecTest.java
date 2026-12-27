@@ -9,6 +9,7 @@ import com.wizardingcraft.mana.ManaFlow;
 import com.wizardingcraft.network.payload.BroomControlPayload;
 import com.wizardingcraft.network.payload.CastSpellPayload;
 import com.wizardingcraft.network.payload.FavoriteSpellPayload;
+import com.wizardingcraft.network.payload.FloatingTextPayload;
 import com.wizardingcraft.network.payload.MatchHudPayload;
 import com.wizardingcraft.network.payload.ReleaseSpellPayload;
 import com.wizardingcraft.network.payload.ScrollSpellPayload;
@@ -28,6 +29,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -99,6 +101,9 @@ class PayloadCodecTest {
             VfxPoint pinned = new VfxPoint(new Vec3d(4.0, 71.5, -8.0), pin, 1_234, 1.4F);
             roundTrip(SpellVfxPayload.CODEC, SpellVfxPayload.builder(VfxType.BEAM, pinned).target(pinned).build());
         }
+        roundTrip(FloatingTextPayload.CODEC, new FloatingTextPayload(new Vec3d(3.5, 66.2, -9.0), Text.literal("14"),
+                SpellCatalog.SHORESHATTER.displayName(), 0xFFD23F, 1.7F, 34));
+        roundTrip(FloatingTextPayload.CODEC, new FloatingTextPayload(Vec3d.ZERO, Text.literal("+6"), Text.empty(), 0xFFFFFF, 1.0F, 20));
         for (MatchPhase phase : MatchPhase.values()) {
             roundTrip(MatchHudPayload.CODEC, new MatchHudPayload(phase,
                     new MatchHudPayload.Side(House.KILN, 45), new MatchHudPayload.Side(House.TIDE, 130),

@@ -12,6 +12,7 @@ import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What effects draw on: sprites, ribbons and discs, all given in world coordinates.
@@ -23,7 +24,9 @@ public final class FxCanvas {
     private static final FxTexture[] TEXTURES = FxTexture.values();
     private static final int INITIAL_BYTES = 1 << 14;
     /** Sprites closer than this fade out, so a flash at your own wand tip does not fill the screen. */
-    private static final double NEAR_FADE = 0.9;
+    private static final double NEAR_FADE = 1.2;
+    /** The same for big glows, as a share of their own size. */
+    private static final double GLARE_FADE = 0.8;
     /** Streaks are long, and look enormous when they pass right by. */
     private static final double STREAK_FADE = 3.0;
     private static final float DAY_GLOW_LOSS = 0.5F;
@@ -32,6 +35,9 @@ public final class FxCanvas {
     /** Wedges over which the front of a swept disc fades in. */
     private static final float SOFT_WEDGES = 3.0F;
     private static final double RIM_REACH = 1.0 / Math.cos(Math.PI / WEDGES);
+    /** The bands of a hoop from the front inward: where they begin and end within its trail, and how bright they are. */
+    private static final double[] HOOP_EDGES = {0.0, 0.2, 0.55, 1.0};
+    private static final float[] HOOP_ALPHAS = {1.0F, 0.42F, 0.16F};
 
     private final BufferAllocator[] allocators = new BufferAllocator[TEXTURES.length * Blend.values().length];
     private final BufferBuilder[] open = new BufferBuilder[allocators.length];
@@ -84,8 +90,8 @@ public final class FxCanvas {
 
     /** A square that faces the camera. */
     public void sprite(FxTexture texture, Blend blend, int frame, Vec3d pos, double halfSize, double angle, int rgb, float alpha) {
-        double distance = pos.distanceTo(eye);
-        float visible = distance < NEAR_FADE ? (float) (distance / NEAR_FADE) * alpha : alpha;
+        double near = blend == Blend.GLOW ? Math.max(NEAR_FADE, halfSize * GLARE_FADE) : NEAR_FADE;
+        float visible = alpha * (float) Math.min(1.0, pos.distanceTo(eye) / near);
         double c = Math.cos(angle) * halfSize;
         double s = Math.sin(angle) * halfSize;
         quad(texture, blend, frame, pos,
@@ -120,9 +126,9 @@ public final class FxCanvas {
         Vec3d side = along.crossProduct(eye.subtract(head));
         double length = side.length();
         if (length > 1.0E-7) {
-            double distance = Math.min(tail.distanceTo(eye), head.distanceTo(eye));
-            float visible = alpha * (float) Math.min(1.0, distance / STREAK_FADE);
-            quad(texture, blend, 0, tail.add(along.multiply(0.5)), along.multiply(0.5), side.multiply(halfWidth / length), rgb, visible);
+            double near = Math.min(1.0, Math.min(tail.distanceTo(eye), head.distanceTo(eye)) / STREAK_FADE);
+            quad(texture, blend, 0, tail.add(along.multiply(0.5)), along.multiply(0.5), side.multiply(halfWidth / length), rgb,
+                    alpha * (float) (near * near));
         }
     }
 
@@ -157,6 +163,55 @@ public final class FxCanvas {
         Vec3d offset = plane.at(at + angle, radius * reach);
         vertex(out, center.x + offset.x, center.y + offset.y, center.z + offset.z,
                 (float) (0.5 + 0.5 * reach * Math.cos(at)), (float) (0.5 - 0.5 * reach * Math.sin(at)), color);
+    }
+
+    /**
+     * A ring with a bright front and two fainter bands behind it. It is made of flat pieces, so it stays sharp at
+     * any size.
+     *
+     * @param trail how far the bands reach inward, as a share of the radius
+     */
+    public void hoop(Blend blend, Vec3d center, Basis plane, double radius, double trail, int rgb, float alpha) {
+        hoop(blend, radius, trail, rgb, alpha, (angle, reach) -> center.add(plane.at(angle, reach)));
+    }
+
+    /** The same, lying on the ground and following every step. */
+    public void hoop(GroundPatch ground, Blend blend, double radius, double trail, int rgb, float alpha) {
+        Vec3d center = ground.center();
+        hoop(blend, radius, trail, rgb, alpha, (angle, reach) ->
+                ground.settle(new Vec3d(center.x + Math.cos(angle) * reach, center.y, center.z + Math.sin(angle) * reach)));
+    }
+
+    private void hoop(Blend blend, double radius, double trail, int rgb, float alpha, Outline outline) {
+        for (int band = 0; band < HOOP_ALPHAS.length; band++) {
+            int color = argb(blend, rgb, alpha * HOOP_ALPHAS[band]);
+            if (color >>> 24 == 0) {
+                continue;
+            }
+            VertexConsumer out = buffer(FxTexture.PLAIN, blend);
+            double outer = radius * (1.0 - trail * HOOP_EDGES[band]);
+            double inner = radius * (1.0 - trail * HOOP_EDGES[band + 1]);
+            Vec3d lastOuter = outline.at(0.0, outer);
+            Vec3d lastInner = outline.at(0.0, inner);
+            for (int i = 1; i <= WEDGES; i++) {
+                double angle = Math.PI * 2.0 * i / WEDGES;
+                Vec3d nextOuter = outline.at(angle, outer);
+                Vec3d nextInner = outline.at(angle, inner);
+                if (lastOuter != null && lastInner != null && nextOuter != null && nextInner != null) {
+                    vertex(out, lastOuter.x, lastOuter.y, lastOuter.z, 0.0F, 0.0F, color);
+                    vertex(out, lastInner.x, lastInner.y, lastInner.z, 0.0F, 1.0F, color);
+                    vertex(out, nextInner.x, nextInner.y, nextInner.z, 1.0F, 1.0F, color);
+                    vertex(out, nextOuter.x, nextOuter.y, nextOuter.z, 1.0F, 0.0F, color);
+                }
+                lastOuter = nextOuter;
+                lastInner = nextInner;
+            }
+        }
+    }
+
+    /** Where a ring runs. Null where there is nothing for it to lie on. */
+    private interface Outline {
+        @Nullable Vec3d at(double angle, double radius);
     }
 
     /** A picture projected straight down onto the ground, following steps and slopes. */

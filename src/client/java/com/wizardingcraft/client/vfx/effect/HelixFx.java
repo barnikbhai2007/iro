@@ -55,14 +55,15 @@ public final class HelixFx extends SpellFx {
         double radius = effect.intensity();
         int primary = effect.primaryColor();
         int secondary = effect.secondaryColor();
-        int hot = Ease.hot(primary);
+        int glow = Ease.deep(primary);
+        int otherGlow = Ease.deep(secondary);
         float shown = presence(canvas, 3.0F, 7.0F);
 
         if (ground != null && !ground.isEmpty()) {
             double size = radius * 1.55 * Ease.outBack(t / 7.0F);
-            canvas.decal(ground, FxTexture.CIRCLE_TIDE, Blend.BODY, size, t * 0.03, primary, shown * 0.8F);
-            canvas.decal(ground, FxTexture.CIRCLE_TIDE, Blend.GLOW, size, t * 0.03, secondary, shown * 0.75F);
-            canvas.decal(ground, FxTexture.GLOW, Blend.GLOW, size * 1.1, 0.0, primary, shown * 0.6F);
+            canvas.decal(ground, FxTexture.CIRCLE_TIDE, Blend.BODY, size, t * 0.03, otherGlow, shown * 0.85F);
+            canvas.decal(ground, FxTexture.CIRCLE_TIDE, Blend.GLOW, size, t * 0.03, otherGlow, shown * 0.35F);
+            canvas.decal(ground, FxTexture.GLOW, Blend.GLOW, size * 1.1, 0.0, glow, shown * 0.6F);
         }
         // From the inside it would blind whoever it is meant for.
         Vec3d toEye = canvas.eye().subtract(base);
@@ -71,7 +72,7 @@ public final class HelixFx extends SpellFx {
 
         Vec3d[] column = {base.add(0.0, HEIGHT * 1.25, 0.0), base};
         canvas.ribbon(FxTexture.SHAFT, Blend.BODY, column, radius * 1.15, Taper.NONE, primary, primary, shown * outside * 0.3F, 0.0, HEIGHT * 1.25);
-        canvas.ribbon(FxTexture.SHAFT, Blend.GLOW, column, radius * 1.5, Taper.NONE, primary, secondary, shown * outside * 0.38F, 0.0, HEIGHT * 1.25);
+        canvas.ribbon(FxTexture.SHAFT, Blend.GLOW, column, radius * 1.5, Taper.NONE, glow, otherGlow, shown * outside * 0.38F, 0.0, HEIGHT * 1.25);
 
         // A one-off climbs past the top and lets its tail follow. A lasting one simply keeps turning.
         double head = isLasting() ? 1.0 : 1.5 * Ease.smooth(0.0F, 1.0F, progress(canvas));
@@ -85,12 +86,14 @@ public final class HelixFx extends SpellFx {
                 path[i] = base.add(Math.cos(angle) * reach, 0.08 + climbed * HEIGHT, Math.sin(angle) * reach);
             }
             Taper taper = isLasting() ? Taper.ENDS : Taper.TAIL;
-            canvas.ribbon(FxTexture.STRAND, Blend.BODY, path, 0.15, taper, primary, primary, strandsShown * 0.85F, -t * 0.1, 1.2);
-            canvas.ribbon(FxTexture.WISP, Blend.GLOW, path, 0.26, taper, secondary, primary, strandsShown * 0.9F, -t * 0.12, 1.6);
-            canvas.ribbon(FxTexture.STRAND, Blend.GLOW, path, 0.075, taper, hot, 0xFFFFFF, strandsShown, -t * 0.2, 1.4);
+            // Every other strand has the second colour, so that both can be told apart.
+            int own = strand % 2 == 0 ? glow : otherGlow;
+            canvas.ribbon(FxTexture.STRAND, Blend.BODY, path, 0.17, taper, own, own, strandsShown * 0.95F, -t * 0.1, 1.2);
+            canvas.ribbon(FxTexture.WISP, Blend.GLOW, path, 0.26, taper, own, own, strandsShown * 0.55F, -t * 0.12, 1.6);
+            canvas.ribbon(FxTexture.STRAND, Blend.GLOW, path, 0.06, taper, own, strand % 2 == 0 ? primary : secondary, strandsShown, -t * 0.2, 1.4);
             if (!isLasting() && head < 1.0) {
-                canvas.sprite(FxTexture.FLARE, Blend.GLOW, path[RIBBON_POINTS], 0.42, t * 0.2, hot, shown);
-                canvas.sprite(FxTexture.GLOW, Blend.GLOW, path[RIBBON_POINTS], 0.5, 0.0, primary, shown * 0.8F);
+                canvas.sprite(FxTexture.FLARE, Blend.GLOW, path[RIBBON_POINTS], 0.42, t * 0.2, strand % 2 == 0 ? primary : secondary, shown);
+                canvas.sprite(FxTexture.GLOW, Blend.GLOW, path[RIBBON_POINTS], 0.5, 0.0, own, shown * 0.7F);
             }
         }
     }

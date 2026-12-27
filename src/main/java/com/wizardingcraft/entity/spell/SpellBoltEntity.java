@@ -163,14 +163,34 @@ public class SpellBoltEntity extends ProjectileEntity {
     }
 
     private void land(HitResult hit) {
-        Vec3d flight = getVelocity();
-        // An entity hit only says who was hit. The spot is where the path comes closest to their middle.
-        Vec3d spot = hit instanceof EntityHitResult entityHit
-                ? getPos().add(flight.normalize().multiply(Math.max(0.0,
-                        entityHit.getEntity().getBoundingBox().getCenter().subtract(getPos()).dotProduct(flight.normalize()) - entityHit.getEntity().getWidth() * 0.5)))
-                : hit.getPos();
-        landedAt = spot;
-        setPosition(spot);
+        landedAt = spotOf(hit);
+        setPosition(landedAt);
+    }
+
+    /** An entity hit only says who was hit. The spot is where the path comes closest to their middle. */
+    private Vec3d spotOf(HitResult hit) {
+        if (!(hit instanceof EntityHitResult entityHit)) {
+            return hit.getPos();
+        }
+        Entity struck = entityHit.getEntity();
+        Vec3d way = getVelocity().normalize();
+        double along = struck.getBoundingBox().getCenter().subtract(getPos()).dotProduct(way) - struck.getWidth() * 0.5;
+        return getPos().add(way.multiply(Math.max(0.0, along)));
+    }
+
+    /**
+     * Flies on to the first thing in its way, within this many ticks, and says where that is. A client asks once
+     * the server, which is a little ahead of it, has taken the bolt out of the world.
+     */
+    public Vec3d flyOut(int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            HitResult hit = findHit(impact().flight().width());
+            if (hit.getType() != HitResult.Type.MISS) {
+                return spotOf(hit);
+            }
+            setPosition(getPos().add(getVelocity()));
+        }
+        return getPos();
     }
 
     @Override

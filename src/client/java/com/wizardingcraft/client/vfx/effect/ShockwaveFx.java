@@ -1,5 +1,6 @@
 package com.wizardingcraft.client.vfx.effect;
 
+import com.wizardingcraft.client.vfx.engine.Basis;
 import com.wizardingcraft.client.vfx.engine.Blend;
 import com.wizardingcraft.client.vfx.engine.Ease;
 import com.wizardingcraft.client.vfx.engine.FxCanvas;
@@ -17,9 +18,10 @@ import net.minecraft.util.math.random.Random;
 /** A ring that races outward over the ground, hugging every step and kicking up dust as it goes. */
 public final class ShockwaveFx extends SpellFx {
     private static final double GROUND_REACH = 2.5;
-    /** Where the bright front sits on the ring texture, as a share of its radius. */
-    private static final double FRONT = 0.9;
     private static final Vec3d UP = new Vec3d(0.0, 1.0, 0.0);
+    private static final Basis LEVEL = Basis.facing(UP);
+    /** How many blocks its trail reaches back. */
+    private static final double TRAIL = 1.3;
 
     private GroundPatch ground;
 
@@ -63,26 +65,28 @@ public final class ShockwaveFx extends SpellFx {
     protected void draw(FxCanvas canvas) {
         float p = progress(canvas);
         float fade = (1.0F - p) * (1.0F + p);
-        ring(canvas, radiusAt(p), 0.0, fade);
+        ring(canvas, radiusAt(p), fade);
         float late = p * 1.35F - 0.35F;
         if (late > 0.0F) {
-            ring(canvas, radiusAt(late) * 0.92, 1.0, (1.0F - late) * 0.6F);
+            ring(canvas, radiusAt(late) * 0.92, (1.0F - late) * 0.5F);
         }
         float flash = 1.0F - Ease.smooth(0.0F, 0.45F, p);
-        lay(canvas, FxTexture.GLOW, Blend.GLOW, effect.intensity() * 0.9, 0.0, effect.primaryColor(), flash * 0.8F);
+        if (ground == null || ground.isEmpty()) {
+            canvas.disc(FxTexture.GLOW, Blend.GLOW, origin(canvas), UP, effect.intensity() * 0.9, 0.0, effect.primaryColor(), flash * 0.6F);
+        } else {
+            canvas.decal(ground, FxTexture.GLOW, Blend.GLOW, effect.intensity() * 0.9, 0.0, effect.primaryColor(), flash * 0.6F);
+        }
         curtain(canvas, radiusAt(p), p);
     }
 
-    private void ring(FxCanvas canvas, double radius, double angle, float alpha) {
-        lay(canvas, FxTexture.RING, Blend.BODY, radius / FRONT, angle, effect.primaryColor(), alpha * 0.8F);
-        lay(canvas, FxTexture.RING, Blend.GLOW, radius / FRONT, angle + 2.0, effect.secondaryColor(), alpha);
-    }
-
-    private void lay(FxCanvas canvas, FxTexture texture, Blend blend, double radius, double angle, int rgb, float alpha) {
+    private void ring(FxCanvas canvas, double radius, float alpha) {
+        double trail = Math.min(0.8, TRAIL / radius);
         if (ground == null || ground.isEmpty()) {
-            canvas.disc(texture, blend, origin(canvas), UP, radius, angle, rgb, alpha);
+            canvas.hoop(Blend.BODY, origin(canvas), LEVEL, radius, trail, effect.primaryColor(), alpha * 0.6F);
+            canvas.hoop(Blend.GLOW, origin(canvas), LEVEL, radius, trail, effect.secondaryColor(), alpha * 0.8F);
         } else {
-            canvas.decal(ground, texture, blend, radius, angle, rgb, alpha);
+            canvas.hoop(ground, Blend.BODY, radius, trail, effect.primaryColor(), alpha * 0.6F);
+            canvas.hoop(ground, Blend.GLOW, radius, trail, effect.secondaryColor(), alpha * 0.8F);
         }
     }
 

@@ -42,6 +42,6 @@ public final class ModEntities {
     }
 
     private static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
-        return Registry.register(Registries.ENTITY_TYPE, WizardingCraft.id(name), builder.build(name));
+        return Registry.register(Registries.ENTITY_TYPE, WizardingCraft.id(name), builder.build());
     }
 }

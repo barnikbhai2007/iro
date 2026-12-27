@@ -60,13 +60,14 @@ public final class SpellClashes {
     }
 
     public static boolean isClashing(Entity duelist) {
-        return find(duelist) != null;
+        SpellClash clash = find(duelist);
+        return clash != null && !clash.isOver();
     }
 
     /**
      * Somebody pressed the cast key.
      *
-     * @return whether they are in a clash, and pushed instead of casting something
+     * @return whether they are in a clash, or only just out of one, and pushed instead of casting something
      */
     public static boolean push(Entity duelist) {
         SpellClash clash = find(duelist);
@@ -103,7 +104,7 @@ public final class SpellClashes {
     private static void lock(ServerWorld world, SpellBoltEntity one, SpellBoltEntity other) {
         if (one.isRemoved() || other.isRemoved() || !(one.getOwner() instanceof LivingEntity first) || !(other.getOwner() instanceof LivingEntity second)
                 || first == second || !first.isAlive() || !second.isAlive() || SpellTargeting.isFriend(first, second)
-                || isClashing(first) || isClashing(second)) {
+                || find(first) != null || find(second) != null) {
             return;
         }
         Vec3d gap = other.getPos().subtract(one.getPos());
