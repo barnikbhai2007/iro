@@ -1,5 +1,7 @@
 package com.wizardingcraft.spell.effect;
 
+import com.wizardingcraft.broom.BroomCalling;
+import com.wizardingcraft.broom.BroomEntity;
 import com.wizardingcraft.mixin.ArrowAccessor;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.spell.SoundMix;
@@ -16,6 +18,8 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -36,6 +40,7 @@ public final class LodecallSpell implements SpellEffect.Tap {
     private static final double BLOCKS_PER_TICK = 2.2;
     private static final int LEAST_TICKS = 8;
     private static final int MOST_TICKS = 20;
+    private static final int BROOM_THREAD_TICKS = 24;
 
     private static final SoundMix CALL = SoundMix.of(SoundEvents.ITEM_TRIDENT_RETURN, 1.0F, 1.4F)
             .and(SoundEvents.ENTITY_ALLAY_ITEM_THROWN, 0.9F, 0.9F)
@@ -45,12 +50,27 @@ public final class LodecallSpell implements SpellEffect.Tap {
 
     @Override
     public SpellCastResult cast(SpellCastContext cast) {
+        if (cast.caster().isSneaking()) {
+            return callBroom(cast);
+        }
         List<Entity> heap = findHeap(cast);
         if (heap.isEmpty()) {
             return SpellCastResult.FIZZLE;
         }
         CALL.playOn(cast.caster());
         heap.forEach(thing -> summon(cast, thing));
+        return SpellCastResult.SUCCESS;
+    }
+
+    private static SpellCastResult callBroom(SpellCastContext cast) {
+        BroomEntity broom = BroomCalling.call(cast.caster());
+        if (broom == null) {
+            cast.caster().sendMessage(Text.translatable("message.wizardingcraft.broom.none").formatted(Formatting.GRAY), true);
+            return SpellCastResult.FIZZLE;
+        }
+        CALL.playOn(cast.caster());
+        SpellVfx.broadcast(cast.world(), SpellVfxPayload.builder(VfxType.ARC, VfxPoint.on(broom, BroomEntity.SHAFT_HEIGHT))
+                .target(VfxPoint.wandOf(cast.caster())).colorsOf(cast.spell()).intensity(1.5F).ticks(BROOM_THREAD_TICKS).build());
         return SpellCastResult.SUCCESS;
     }
 

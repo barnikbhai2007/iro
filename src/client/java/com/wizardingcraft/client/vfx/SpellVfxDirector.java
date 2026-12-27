@@ -1,11 +1,12 @@
 package com.wizardingcraft.client.vfx;
 
+import com.wizardingcraft.broom.BroomEntity;
 import com.wizardingcraft.client.hud.ClashHud;
 import com.wizardingcraft.client.render.entity.CastingPose;
 import com.wizardingcraft.client.vfx.effect.ArcFx;
 import com.wizardingcraft.client.vfx.effect.BandsFx;
 import com.wizardingcraft.client.vfx.effect.BeamFx;
-import com.wizardingcraft.client.vfx.effect.bolt.BoltFx;
+import com.wizardingcraft.client.vfx.effect.BroomFx;
 import com.wizardingcraft.client.vfx.effect.BurstFx;
 import com.wizardingcraft.client.vfx.effect.CastFx;
 import com.wizardingcraft.client.vfx.effect.ClashFx;
@@ -37,6 +38,7 @@ import com.wizardingcraft.client.vfx.effect.UnlatchFx;
 import com.wizardingcraft.client.vfx.effect.WaterJetFx;
 import com.wizardingcraft.client.vfx.effect.WhaleFx;
 import com.wizardingcraft.client.vfx.effect.WickFx;
+import com.wizardingcraft.client.vfx.effect.bolt.BoltFx;
 import com.wizardingcraft.client.vfx.engine.FxStage;
 import com.wizardingcraft.entity.spell.LanternWhaleEntity;
 import com.wizardingcraft.entity.spell.SafeHarborEntity;
@@ -134,6 +136,8 @@ public final class SpellVfxDirector {
             FxStage.play(new DomeFx(harbor));
         } else if (entity instanceof LanternWhaleEntity whale) {
             FxStage.play(new WhaleFx(whale));
+        } else if (entity instanceof BroomEntity broom) {
+            FxStage.play(new BroomFx(broom));
         }
     }
 

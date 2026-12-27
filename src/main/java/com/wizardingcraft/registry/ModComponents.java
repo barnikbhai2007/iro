@@ -6,7 +6,9 @@ import net.minecraft.component.ComponentType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Uuids;
 
+import java.util.UUID;
 import java.util.function.UnaryOperator;
 
 /** What the mod's items remember about themselves. */
@@ -17,6 +19,9 @@ public final class ModComponents {
     /** The player a wand chose. */
     public static final ComponentType<WandBond> WAND_BOND = register("wand_bond",
             type -> type.codec(WandBond.CODEC).packetCodec(WandBond.PACKET_CODEC));
+    /** Which broom this is, so that it still answers its rider after it has been in a bag. */
+    public static final ComponentType<UUID> BROOM_ID = register("broom_id",
+            type -> type.codec(Uuids.INT_STREAM_CODEC).packetCodec(Uuids.PACKET_CODEC));
 
     private ModComponents() {
     }

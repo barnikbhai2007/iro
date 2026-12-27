@@ -1,8 +1,10 @@
 package com.wizardingcraft.network;
 
+import com.wizardingcraft.broom.BroomCalling;
 import com.wizardingcraft.broom.BroomPilotable;
 import com.wizardingcraft.data.WizardDataManager;
 import com.wizardingcraft.network.payload.BroomControlPayload;
+import com.wizardingcraft.network.payload.CallBroomPayload;
 import com.wizardingcraft.network.payload.CastSpellPayload;
 import com.wizardingcraft.network.payload.FavoriteSpellPayload;
 import com.wizardingcraft.network.payload.FloatingTextPayload;
@@ -40,6 +42,7 @@ public final class WizardingNetworking {
         toServer.register(SelectSpellPayload.ID, SelectSpellPayload.CODEC);
         toServer.register(FavoriteSpellPayload.ID, FavoriteSpellPayload.CODEC);
         toServer.register(BroomControlPayload.ID, BroomControlPayload.CODEC);
+        toServer.register(CallBroomPayload.ID, CallBroomPayload.CODEC);
         toServer.register(SortingChoicePayload.ID, SortingChoicePayload.CODEC);
         toServer.register(TidewellTravelPayload.ID, TidewellTravelPayload.CODEC);
 
@@ -66,6 +69,8 @@ public final class WizardingNetworking {
                 broom.acceptPilotInput(context.player(), payload.input());
             }
         });
+        ServerPlayNetworking.registerGlobalReceiver(CallBroomPayload.ID,
+                (payload, context) -> BroomCalling.whistle(context.player()));
         ServerPlayNetworking.registerGlobalReceiver(SortingChoicePayload.ID,
                 (payload, context) -> SortingService.handleAnswers(context.player(), payload.answers()));
         ServerPlayNetworking.registerGlobalReceiver(TidewellTravelPayload.ID,

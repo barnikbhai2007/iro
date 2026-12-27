@@ -1,6 +1,8 @@
 package com.wizardingcraft.registry;
 
 import com.wizardingcraft.WizardingCraft;
+import com.wizardingcraft.broom.BroomKind;
+import com.wizardingcraft.item.BroomItem;
 import com.wizardingcraft.item.LessonPageItem;
 import com.wizardingcraft.item.OldFigureheadItem;
 import com.wizardingcraft.item.WandItem;
@@ -31,6 +33,7 @@ public final class ModItems {
     public static final Item LESSON_PAGE = register("lesson_page",
             new LessonPageItem(new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON)));
     public static final Item OLD_FIGUREHEAD = register("old_figurehead", new OldFigureheadItem(new Item.Settings().maxCount(16)));
+    public static final Map<BroomKind, BroomItem> BROOMS = brooms();
 
     public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, WizardingCraft.id("main"),
             FabricItemGroup.builder()
@@ -51,6 +54,7 @@ public final class ModItems {
         WANDS.values().forEach(entries::add);
         entries.add(WANDWRIGHTS_BOX);
         entries.add(OLD_FIGUREHEAD);
+        BROOMS.values().forEach(entries::add);
         for (SpellDefinition spell : SpellCatalog.all()) {
             entries.add(LessonPageItem.teaching(spell));
         }
@@ -69,7 +73,16 @@ public final class ModItems {
         return Collections.unmodifiableMap(wands);
     }
 
-    private static Item register(String name, Item item) {
+    private static Map<BroomKind, BroomItem> brooms() {
+        Map<BroomKind, BroomItem> brooms = new EnumMap<>(BroomKind.class);
+        for (BroomKind kind : BroomKind.values()) {
+            brooms.put(kind, register(kind.asString() + "_broom", new BroomItem(kind, new Item.Settings().maxCount(1).rarity(
+                    kind == BroomKind.PEREGRINE ? Rarity.RARE : Rarity.COMMON))));
+        }
+        return Collections.unmodifiableMap(brooms);
+    }
+
+    private static <T extends Item> T register(String name, T item) {
         return Registry.register(Registries.ITEM, WizardingCraft.id(name), item);
     }
 }

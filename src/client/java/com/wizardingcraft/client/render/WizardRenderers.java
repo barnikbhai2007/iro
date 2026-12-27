@@ -3,6 +3,7 @@ package com.wizardingcraft.client.render;
 import com.wizardingcraft.client.render.block.GateRenderer;
 import com.wizardingcraft.client.render.block.GlassFloatRenderer;
 import com.wizardingcraft.client.render.block.HouseBannerRenderer;
+import com.wizardingcraft.client.render.entity.BroomRenderer;
 import com.wizardingcraft.client.render.entity.LanternWhaleRenderer;
 import com.wizardingcraft.client.render.entity.OldFigureheadRenderer;
 import com.wizardingcraft.client.render.mesh.Meshes;
@@ -54,6 +55,7 @@ public final class WizardRenderers {
         EntityRendererRegistry.register(ModEntities.SAFE_HARBOR, EmptyEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.LANTERN_WHALE, LanternWhaleRenderer::new);
         EntityRendererRegistry.register(ModEntities.OLD_FIGUREHEAD, OldFigureheadRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BROOM, BroomRenderer::new);
 
         ColorProviderRegistry.ITEM.register(WizardRenderers::colorOfLesson, ModItems.LESSON_PAGE);
     }

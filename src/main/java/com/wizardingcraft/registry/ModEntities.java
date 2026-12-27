@@ -1,6 +1,7 @@
 package com.wizardingcraft.registry;
 
 import com.wizardingcraft.WizardingCraft;
+import com.wizardingcraft.broom.BroomEntity;
 import com.wizardingcraft.entity.OldFigureheadEntity;
 import com.wizardingcraft.entity.SeatEntity;
 import com.wizardingcraft.entity.spell.LanternWhaleEntity;
@@ -31,6 +32,10 @@ public final class ModEntities {
     public static final EntityType<OldFigureheadEntity> OLD_FIGUREHEAD = register("old_figurehead",
             EntityType.Builder.<OldFigureheadEntity>create(OldFigureheadEntity::new, SpawnGroup.MISC)
                     .dimensions(0.75F, 2.1F).eyeHeight(1.75F).maxTrackingRange(10));
+    /** Flown by its rider's client, which must not be told how fast the server thinks it is. */
+    public static final EntityType<BroomEntity> BROOM = register("broom",
+            EntityType.Builder.<BroomEntity>create(BroomEntity::new, SpawnGroup.MISC)
+                    .dimensions(BroomEntity.WIDTH, BroomEntity.HEIGHT).maxTrackingRange(12).trackingTickInterval(1).alwaysUpdateVelocity(false));
 
     private ModEntities() {
     }

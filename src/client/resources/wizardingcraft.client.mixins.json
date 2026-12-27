@@ -10,7 +10,8 @@
     "HeldItemRendererMixin",
     "LivingEntityRendererMixin",
     "MinecraftClientMixin",
-    "MouseMixin"
+    "MouseMixin",
+    "WorldRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

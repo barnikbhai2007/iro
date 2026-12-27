@@ -1,5 +1,6 @@
 package com.wizardingcraft;
 
+import com.wizardingcraft.broom.BroomCalling;
 import com.wizardingcraft.config.ConfigManager;
 import com.wizardingcraft.config.WizardingConfig;
 import com.wizardingcraft.data.WizardAttachments;
@@ -55,6 +56,7 @@ public final class WizardingCraft implements ModInitializer {
         HeldSpells.registerLifecycle();
         SpellClashes.registerLifecycle();
         Wicklights.registerLifecycle();
+        BroomCalling.registerLifecycle();
         ManaEngine.registerLifecycle();
         // Last of those that change player data, so that what they change is sent in the same tick.
         WizardDataManager.registerLifecycle();

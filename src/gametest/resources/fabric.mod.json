@@ -15,6 +15,7 @@
       "com.wizardingcraft.gametest.GreaterSpellTests",
       "com.wizardingcraft.gametest.SpellClashTests",
       "com.wizardingcraft.gametest.OldFigureheadTests",
+      "com.wizardingcraft.gametest.BroomTests",
       "com.wizardingcraft.gametest.LootTests",
       "com.wizardingcraft.gametest.SkerrywickServiceTests",
       "com.wizardingcraft.gametest.BlockTests",

@@ -3,6 +3,7 @@ package com.wizardingcraft.client;
 import com.wizardingcraft.client.hud.ActiveSpellHud;
 import com.wizardingcraft.client.hud.ClashHud;
 import com.wizardingcraft.client.hud.SpellWheelHud;
+import com.wizardingcraft.client.input.BroomControls;
 import com.wizardingcraft.client.input.SpellWheel;
 import com.wizardingcraft.client.input.WandInput;
 import com.wizardingcraft.client.input.WizardKeybinds;
@@ -10,6 +11,7 @@ import com.wizardingcraft.client.network.ClientPayloadReceivers;
 import com.wizardingcraft.client.render.WizardRenderers;
 import com.wizardingcraft.client.render.entity.CastingPose;
 import com.wizardingcraft.client.render.entity.FrozenPoses;
+import com.wizardingcraft.client.state.BroomCamera;
 import com.wizardingcraft.client.state.ClientMatchState;
 import com.wizardingcraft.client.state.ClientWizardState;
 import com.wizardingcraft.client.vfx.CameraShake;
@@ -49,6 +51,7 @@ public final class WizardingCraftClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register(SpellWheelHud::render);
         ClientEntityEvents.ENTITY_LOAD.register(SpellVfxDirector::onEntityLoad);
         ClientTickEvents.START_CLIENT_TICK.register(SpellWheel::tick);
+        ClientTickEvents.START_CLIENT_TICK.register(BroomControls::tick);
         ClientTickEvents.END_CLIENT_TICK.register(WizardingCraftClient::tick);
         // Not on DISCONNECT: that can fire on the network thread, and the game throws away every task
         // queued for the render thread as it leaves a world.
@@ -65,6 +68,7 @@ public final class WizardingCraftClient implements ClientModInitializer {
         ActiveSpellHud.tick();
         ClashHud.tick();
         CastingPose.tick();
+        BroomCamera.tick(client);
         FxStage.tick(client.world);
         SpellVfxDirector.tick();
         TransientLights.tick(client.world);
@@ -84,6 +88,7 @@ public final class WizardingCraftClient implements ClientModInitializer {
         ClashHud.reset();
         CastingPose.reset();
         FrozenPoses.reset();
+        BroomCamera.reset();
         WandTip.reset();
         FxStage.reset();
         SpellVfxDirector.reset();

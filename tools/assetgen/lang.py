@@ -127,6 +127,7 @@ MESSAGES = {
     'key.category': 'Wizarding Craft',
     'key.spell_wheel': 'Spell Wheel (hold)',
     'key.next_favorite': 'Next Favourite Spell',
+    'key.call_broom': 'Call Broom',
     'itemGroup.main': 'Wizarding Craft',
     'attribute.max_mana': 'Max Mana',
     'attribute.mana_regeneration': 'Mana per Second',
@@ -151,6 +152,12 @@ MESSAGES = {
     'tooltip.wand.velocity': '%s bolt speed',
     'tooltip.wand.chose': 'It chose %s',
     'tooltip.wandwrights_box': 'The wand inside has already made up its mind',
+    'message.broom.none': 'No broom of yours answers',
+    'tooltip.broom.sandpiper': 'Patient, sturdy, and never yet late for breakfast',
+    'tooltip.broom.stormpetrel': 'Happiest when everybody else has gone indoors',
+    'tooltip.broom.peregrine': 'Burns a gold line across the sky when it is let loose',
+    'tooltip.broom.speed': '%s blocks a second',
+    'tooltip.broom.boost': '%s with a boost',
 }
 
 
@@ -252,7 +259,8 @@ ITEMS = {
 
 HOUSE_CLOTHES = {'hood': 'Hood', 'robes': 'Robes', 'leggings': 'Leggings', 'boots': 'Boots', 'jersey': 'Match Jersey'}
 
-THINGS = {'old_figurehead': 'Old Figurehead', 'lantern_whale': 'Lantern Whale', 'safe_harbor': 'Safe Harbor', 'spell_bolt': 'Spell'}
+THINGS = {'old_figurehead': 'Old Figurehead', 'lantern_whale': 'Lantern Whale', 'safe_harbor': 'Safe Harbor', 'spell_bolt': 'Spell',
+          'broom': 'Broom'}
 
 CREATURES = {
     'snuffer': 'Snuffer',
