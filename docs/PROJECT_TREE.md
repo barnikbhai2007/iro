@@ -1,6 +1,6 @@
 # Project tree
 
-Everything marked **P1** to **P4** exists. Later phases are the plan, and may split or merge files as
+Everything marked **P1** to **P6** exists. Later phases are the plan, and may split or merge files as
 they are built. Names follow [WORLD_BIBLE.md](WORLD_BIBLE.md).
 
 Code that touches rendering, input or screens lives in `src/client`. Everything else lives in
@@ -31,7 +31,9 @@ iro/
 │       ├── props.py, fixtures.py, blocks.py    P2  furniture, banners and gates, all blockstates
 │       ├── creatures.py                        P4  whatever moves by itself: figurehead, whale, P5 stormclouds
 │       │                                           and spectators
-│       ├── skins.py                            P5  the skins of the computer players
+│       ├── skins.py                            P5  the skins of the computer players, P6 robes
+│       ├── academy.py, keepers.py              P6  House doors, stair, Great Lamp, the people of the Skerry
+│       ├── world.py                            P6  the realm: dimension, biomes, what lies in its chests
 │       ├── menus.py                            P2  parchment, spell wheel, HUD, chart, mod icon
 │       ├── fx.py                               P1  the effect textures
 │       ├── data.py                             P2  drops, tags, P3 how magic hurts
@@ -84,7 +86,8 @@ iro/
 │   ├── house/
 │   │   ├── House.java                          P1  the four Houses and their colours
 │   │   ├── HousePointsState.java               P1  saved world-wide points
-│   │   └── HousePerks.java                     P6
+│   │   ├── HousePerks.java, HouseStandings.java                                           P6  gifts, who is ahead
+│   │   └── HouseClothes.java                   P6  robes and jerseys
 │   ├── sorting/
 │   │   ├── SortingQuiz.java                    P1  scoring
 │   │   ├── SortingService.java                 P1  ceremony rules
@@ -115,7 +118,7 @@ iro/
 │   │   ├── WandItem.java, WandKind.java, WandBond.java, WandwrightBoxItem.java            P3
 │   │   ├── LessonPageItem.java                 P3
 │   │   ├── BroomItem.java, CinderItem.java, BallItem.java, StormPaddleItem.java           P5
-│   │   ├── HouseRobesItem.java, KindlingLanternItem.java, FerryTokenItem.java             P6
+│   │   ├── FerryTokenItem.java                 P6
 │   │   └── artifact/                           P7  Fogweave Mantle, Soundings Chart, Ebbglass,
 │   │                                               Moonsalt, Glimjar
 │   ├── effect/                                 P3  RestraintEffect holds Stonestill and P4 Rimebound,
@@ -126,7 +129,7 @@ iro/
 │   │   ├── SeatEntity.java                     P2  holds whoever sits on a bench or chair
 │   │   ├── OldFigureheadEntity.java            P4  training dummy
 │   │   ├── galeball/                           P5  Cinder, Thunderhead, Straystar and its path, computer players
-│   │   ├── npc/                                P6  Maren Oake, Captain Ysolde Gannet, brewing master
+│   │   ├── keeper/                             P6  Maren Oake, Captain Ysolde Gannet, Tobiah Fenn
 │   │   └── creature/                           P7  Snuffer, Wrecker, Post Puffin, Galehorn,
 │   │                                               Netcaster, Saltwyrm
 │   ├── broom/
@@ -143,7 +146,8 @@ iro/
 │   │   └── ai/                                 P5  Runner, Gatekeeper and Stargazer pilots
 │   ├── travel/
 │   │   ├── Tidewell.java, TidewellNetwork.java, TidewellTravelService.java                P1
-│   │   └── TidegatePortal.java                 P6
+│   │   └── TidegateTravel.java                 P6  opening a gate, crossing over and coming home
+│   ├── clockwork/                              P6  how the Clockwork Stair turns and carries people
 │   ├── block/
 │   │   ├── PropBlock.java, FacingPropBlock.java, Support.java, Shapes.java                P2
 │   │   ├── RunBlock.java, RunPart.java         P2  tables and benches that join into one
@@ -154,18 +158,24 @@ iro/
 │   │   ├── WicklightBlock.java, Latched.java   P3  the light a flame gives, doors that Latchlift opens
 │   │   ├── RimeIceBlock.java                   P4  ice that cracks and melts by itself
 │   │   ├── entity/                             P2  what floats, banners and gates need to be drawn
-│   │   ├── ...                                 P6  House doors, Tide-Columns, lectern, telescope
+│   │   ├── HouseDoorBlock.java, TideColumnBlock.java, ClockworkStairBlock.java            P6
+│   │   ├── KindlingLanternBlock.java, CormorantLecternBlock.java, BrassTelescopeBlock.java    P6
+│   │   ├── GreatLampBlock.java, TidegateStoneBlock.java, TidegateVeilBlock.java           P6
 │   │   └── brewing/                            P7  Magical Cauldron, tidewell basin
 │   ├── brewing/                                P7  cauldron recipes and the five brews
 │   ├── world/
-│   │   ├── build/                              P5  batched builder, shared by every structure
-│   │   ├── academy/                            P6  one plan per room, plus the Clockwork Stair
+│   │   ├── build/                              P5  batched builder, shared by every structure, P6 the mason's
+│   │   │                                           toolbox: roofs, domes, turrets, trees, furniture
+│   │   ├── academy/                            P6  one plan per building
+│   │   ├── market/                             P6  the harbour street, its shops and what they show
+│   │   ├── realm/                              P6  terrain and generator of the Skerry, bridges, the Gnarlwood
 │   │   ├── FieldPlan.java                      P5  the Galeball field with its stands
-│   │   ├── WickmarketPlan.java, GnarlwoodPlan.java                                        P6
+│   │   ├── Site.java                           P6  /wiz spawn academy|market
 │   │   └── SkerryRealm.java                    P4  where the academy's ground is, P6 the realm itself
-│   ├── command/                                P5  /wiz spawn field, /wiz galeball, P8 all other branches
+│   ├── command/                                P5  /wiz spawn, /wiz galeball, P6 /wiz tp, kindle and house,
+│   │                                           P8 all other branches
 │   └── mixin/                                  P3  held creatures, locks and furnaces, P5 paddle swings,
-│                                                   P7 invisibility
+│                                                   P6 House gifts, P7 invisibility
 │
 ├── src/client/resources/
 │   └── wizardingcraft.client.mixins.json       P1
@@ -203,6 +213,7 @@ iro/
 │   ├── hud/ClashHud.java                       P4  who is winning a clash
 │   ├── hud/MatchHud.java, BallHud.java         P5  scoreboard, banners, pointers, power of a throw
 │   ├── screen/KindlingScreen.java              P6
+│   ├── state/TelescopeView.java, clockwork/StairNoise.java                                P6
 │   ├── screen/TravelChartScreen.java, SoundingsChartOverlay.java                          P7
 │   └── render/
 │       ├── WizardRenderers.java                P2  layers and renderers of all blocks and entities

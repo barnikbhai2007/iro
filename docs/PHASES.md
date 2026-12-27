@@ -65,7 +65,7 @@ low poly and in Minecraft's own simple style.
 - Tidegate arch and Ferry Token lead to the realm: academy, field, water, keeper's cottage, Wickmarket and
   the edge of the Gnarlwood.
 - `/wiz spawn academy` builds the academy over about 40 ticks with a progress bar and puts you on the causeway.
-- Lamp Hall 42 x 22 x 20: four set tables, 24 bobbing floats, living ceiling, dais with lectern and pedestal,
+- Lamp Hall 42 x 23 x 20 (an odd width, so that the aisle has a middle): four set tables, 24 bobbing floats, living ceiling, dais with lectern and pedestal,
   four Tide-Columns that show the real House points.
 - Clockwork Stair: three stairs that swing every 20 s and carry whoever stands on them.
 - Four House common rooms that open to members or to Latchlift, duelling deck, stillroom with a brewing master,

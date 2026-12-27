@@ -7,7 +7,6 @@ import com.wizardingcraft.client.vfx.engine.Blend;
 import com.wizardingcraft.client.vfx.engine.FxCanvas;
 import com.wizardingcraft.client.vfx.engine.FxStage;
 import com.wizardingcraft.client.vfx.engine.FxTexture;
-import com.wizardingcraft.client.vfx.engine.Taper;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
@@ -58,12 +57,10 @@ public final class GreatLampRenderer implements BlockEntityRenderer<GreatLampBlo
         for (int side = 0; side < 2; side++) {
             double angle = Math.toRadians(turn + side * 180.0);
             Vec3d out = new Vec3d(Math.sin(angle), -0.035, -Math.cos(angle));
-            Vec3d[] ray = new Vec3d[9];
-            for (int i = 0; i < ray.length; i++) {
-                ray[i] = heart.add(out.multiply(1.5 + REACH * i / (ray.length - 1)));
-            }
-            canvas.ribbon(FxTexture.BEAM, Blend.GLOW, ray, 4.6F, Taper.TAIL, WARM, FAR, 0.4F * gloom, 0.0F, 40.0F);
-            canvas.ribbon(FxTexture.BEAM, Blend.GLOW, ray, 1.6F, Taper.TAIL, 0xFFF6D8, WARM, 0.45F * gloom, 0.0F, 40.0F);
+            Vec3d start = heart.add(out.multiply(0.4));
+            Vec3d end = heart.add(out.multiply(REACH));
+            canvas.lightCone(start, end, 0.9, 13.0, FAR, 0.55F * gloom);
+            canvas.lightCone(start, end, 0.45, 5.0, WARM, 0.7F * gloom);
         }
     }
 

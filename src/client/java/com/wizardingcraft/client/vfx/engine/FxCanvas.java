@@ -22,6 +22,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class FxCanvas {
     private static final FxTexture[] TEXTURES = FxTexture.values();
+    private static final int CONE_PIECES = 10;
     private static final int INITIAL_BYTES = 1 << 14;
     /** Sprites closer than this fade out, so a flash at your own wand tip does not fill the screen. */
     private static final double NEAR_FADE = 1.2;
@@ -377,6 +378,28 @@ public final class FxCanvas {
     }
 
     /** For shapes this class has no method for. Pass exactly four per quad. */
+    /** Light that spreads out as it goes, and gets lost on the way. */
+    public void lightCone(Vec3d from, Vec3d to, double startHalfWidth, double endHalfWidth, int rgb, float alpha) {
+        Vec3d along = to.subtract(from);
+        for (int i = 0; i < CONE_PIECES; i++) {
+            double near = (double) i * i / (CONE_PIECES * CONE_PIECES);
+            double far = (double) (i + 1) * (i + 1) / (CONE_PIECES * CONE_PIECES);
+            conePiece(from.add(along.multiply(near)), along, MathHelper.lerp(near, startHalfWidth, endHalfWidth), rgb, fade(near) * alpha, false);
+            conePiece(from.add(along.multiply(far)), along, MathHelper.lerp(far, startHalfWidth, endHalfWidth), rgb, fade(far) * alpha, true);
+        }
+    }
+
+    private static float fade(double way) {
+        return (float) ((1.0 - way) * (1.0 - way));
+    }
+
+    /** One end of a piece: two corners, in the order that a quad needs. */
+    private void conePiece(Vec3d middle, Vec3d along, double halfWidth, int rgb, float alpha, boolean end) {
+        Vec3d side = along.crossProduct(eye.subtract(middle)).normalize().multiply(end ? -halfWidth : halfWidth);
+        vertex(FxTexture.GLOW, Blend.GLOW, middle.add(side), end ? 0.0F : 1.0F, 0.5F, rgb, alpha);
+        vertex(FxTexture.GLOW, Blend.GLOW, middle.subtract(side), end ? 1.0F : 0.0F, 0.5F, rgb, alpha);
+    }
+
     public void vertex(FxTexture texture, Blend blend, Vec3d pos, float u, float v, int rgb, float alpha) {
         vertex(buffer(texture, blend), pos.x, pos.y, pos.z, u, v, argb(blend, rgb, alpha));
     }

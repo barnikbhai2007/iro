@@ -399,7 +399,7 @@ public final class AcademyTests implements FabricGameTest {
     private static boolean isReady(ServerWorld world, ChunkPos middle, int chunks) {
         for (int x = -chunks; x <= chunks; x++) {
             for (int z = -chunks; z <= chunks; z++) {
-                if (!world.shouldTickBlocksInChunk(ChunkPos.toLong(middle.x + x, middle.z + z))) {
+                if (!world.getChunkManager().isTickingFutureReady(ChunkPos.toLong(middle.x + x, middle.z + z))) {
                     return false;
                 }
             }

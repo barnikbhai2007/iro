@@ -74,6 +74,32 @@ middle one 10 and the crown gate 20.
   Come at it from the side and right-click it: that is worth 50 points and starts *Last Light*, the last half
   minute, in which every goal counts double.
 
+## The Skerry
+
+The academy stands in a sea world of its own, together with the harbour market, a Galeball field and the edge
+of the Gnarlwood. `/wiz tp academy` takes you there, and `/wiz tp home` back to where you were. Other places are
+`hall`, `gallery`, `market`, `field` and `gnarlwood`.
+
+Without commands you need a *Tidegate*: build a frame out of Tidegate Stone, at least one block wide and two high
+inside, and use a *Ferry Token* on it.
+
+`/wiz spawn academy` and `/wiz spawn market` build the same buildings in front of you in any other world.
+
+- **The Kindling.** Right-click the lantern on the dais of the Lamp Hall and answer five questions. It names your
+  House, dresses you in its robes and gives you its gift for good. A full set of robes also holds 50 mana.
+- **The Clockwork Stair** in the lighthouse swings round every 20 seconds and carries whoever stands on it.
+- **Common rooms** open for their members. *Latchlift* opens them for everybody else.
+- **Tide-Columns** and the lectern in the Lamp Hall show the House points. Won matches add to them.
+- **The market** takes *Glims*. Every keeper changes gold, emeralds and diamonds into them. Maren Oake has wands
+  and Lesson Pages, Captain Ysolde Gannet brooms and everything for Galeball.
+
+| House | Gift |
+|---|---|
+| Kiln | Spells hurt 15% more. Two more hearts while you are below half your health |
+| Briar | Good potion effects last 20% longer. *Thresher* needs less rest |
+| Comet | 30 more mana, and it comes back 20% faster |
+| Tide | A quarter tougher. Poison and hunger do nothing to you |
+
 ## Redraw the art
 
 Every texture, model, blockstate, block drop and text is made by a script. The results are already in the
@@ -111,6 +137,6 @@ Lightning Flashes*. Both are in the Accessibility settings.
 - [x] **Phase 3.** Wands, mana, spell wheel, spells 1 to 10
 - [x] **Phase 4.** Spells 11 to 20, spell clashes, training dummy
 - [x] **Phase 5.** Brooms and Galeball, with computer players for solo matches
-- [ ] **Phase 6.** The academy, the realm, the moving stair, Houses and shops
+- [x] **Phase 6.** The academy, the realm, the moving stair, Houses and shops
 - [ ] **Phase 7.** Brewing, artifacts and creatures
 - [ ] **Phase 8.** Commands, creative tab, recipes, showcase checklist

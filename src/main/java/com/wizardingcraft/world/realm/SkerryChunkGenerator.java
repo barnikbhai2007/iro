@@ -177,7 +177,7 @@ public final class SkerryChunkGenerator extends ChunkGenerator {
                 pos.set(x, top + 1, z);
                 if (top > SkerryRealm.SEA) {
                     if (soil.isOf(Blocks.GRASS_BLOCK) || soil.isOf(Blocks.MOSS_BLOCK) || soil.isOf(Blocks.PODZOL)) {
-                        Block plant = landPlant(x, z, speck);
+                        Block plant = landPlant(soil, x, z, speck);
                         if (plant != null) {
                             world.setBlockState(pos, plant.getDefaultState(), QUIETLY);
                         }
@@ -199,9 +199,9 @@ public final class SkerryChunkGenerator extends ChunkGenerator {
         }
     }
 
-    private static Block landPlant(int x, int z, int speck) {
+    private static Block landPlant(BlockState soil, int x, int z, int speck) {
         if (SkerryTerrain.besideWoods(x, z) < 0.0) {
-            return speck < 4 ? Blocks.FERN : speck == 4 ? Blocks.BROWN_MUSHROOM : speck == 5 ? Blocks.SHORT_GRASS : speck == 6 ? Blocks.MOSS_CARPET : null;
+            return speck < 4 ? Blocks.FERN : speck == 4 && soil.isOf(Blocks.PODZOL) ? Blocks.BROWN_MUSHROOM : speck == 5 ? Blocks.SHORT_GRASS : speck == 6 ? Blocks.MOSS_CARPET : null;
         }
         if (Mason.swell(x / 5.0, z / 5.0, 33) > 0.15 && speck < 8) {
             return ModBlocks.HEATHER;
