@@ -5,8 +5,8 @@ import com.wizardingcraft.client.render.mesh.Meshes;
 import com.wizardingcraft.client.vfx.engine.Blend;
 import com.wizardingcraft.client.vfx.engine.FxStage;
 import com.wizardingcraft.client.vfx.engine.FxTexture;
-import com.wizardingcraft.entity.creature.SaltwyrmEntity;
 import com.wizardingcraft.entity.creature.SaltwyrmEntity.Mood;
+import com.wizardingcraft.entity.creature.SaltwyrmEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
@@ -23,6 +23,7 @@ import net.minecraft.util.math.Vec3d;
 public final class SaltwyrmRenderer extends EntityRenderer<SaltwyrmEntity> {
     private static final int WHITE = 0xFFFFFFFF;
     private static final int AMBER = 0xFFB53A;
+    private static final int PALE = 0xFFF1C4;
     /** How much of the height of the head the first pieces of the neck share. */
     private static final double[] NECK = {0.68, 0.27, 0.05};
     private static final float SMALLEST = 0.56F;
@@ -138,18 +139,23 @@ public final class SaltwyrmRenderer extends EntityRenderer<SaltwyrmEntity> {
         }
     }
 
-    /** Light falls out of its eyes. */
+    /** Light falls out of its eyes. It blinds whoever stands in it. */
     private static void shine(SaltwyrmEntity wyrm, float tickDelta, float time, float yaw, double rise, float strength) {
         Vec3d ahead = Vec3d.fromPolar(6.0F, yaw);
         Vec3d right = Vec3d.fromPolar(0.0F, yaw + 90.0F);
         Vec3d brow = wyrm.getLerpedPos(tickDelta).add(0.0, rise + 0.82, 0.0).add(ahead.multiply(0.62));
         float pulse = strength * (0.85F + 0.15F * sin(time * 0.9F));
         FxStage.sketch(wyrm, canvas -> {
+            Vec3d toViewer = canvas.eye().subtract(brow).normalize();
+            double glare = strength * Math.pow(Math.max(0.0, ahead.dotProduct(toViewer)), 6.0);
             for (int side = 1; side >= -1; side -= 2) {
                 Vec3d eye = brow.add(right.multiply(0.6 * side));
-                canvas.sprite(FxTexture.GLOW, Blend.GLOW, eye, 0.75 * pulse, 0.0, AMBER, 0.8F * pulse);
-                canvas.sprite(FxTexture.FLARE, Blend.GLOW, eye, 0.9 * pulse, time * 0.02F * side, AMBER, 0.55F * pulse);
-                canvas.lightCone(eye, eye.add(ahead.multiply(13.0 * strength)).add(right.multiply(0.5 * side)), 0.12, 2.0 * strength, AMBER, 0.17F * pulse);
+                Vec3d before = eye.add(toViewer.multiply(0.4));
+                canvas.sprite(FxTexture.GLOW, Blend.GLOW, before, (0.75 + 1.5 * glare) * pulse, 0.0, AMBER, 0.8F * pulse);
+                canvas.sprite(FxTexture.FLARE, Blend.GLOW, before, (0.9 + 1.9 * glare) * pulse, time * 0.02F * side, glare > 0.5 ? PALE : AMBER, 0.6F * pulse);
+                Vec3d end = eye.add(ahead.multiply(15.0 * strength)).add(right.multiply(0.5 * side));
+                canvas.lightCone(eye, end, 0.14, 2.1 * strength, AMBER, 0.36F * pulse);
+                canvas.lightCone(eye, end, 0.08, 0.7 * strength, PALE, 0.42F * pulse);
             }
         });
     }

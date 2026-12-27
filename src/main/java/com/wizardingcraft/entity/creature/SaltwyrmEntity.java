@@ -109,6 +109,8 @@ public class SaltwyrmEntity extends HostileEntity {
     private static final double CIRCLE = 9.0;
     private static final float SWAY = 32.0F;
     private static final float SWAY_SPEED = 0.17F;
+    /** Slower than this it is not going anywhere, and its neck swings round with its head. */
+    private static final double STANDS = 0.1;
 
     private static final int REAR_TICKS = 22;
     private static final int LUNGE_TICKS = 15;
@@ -158,6 +160,7 @@ public class SaltwyrmEntity extends HostileEntity {
     private final WyrmTrail trail = new WyrmTrail(NECK + PIECES * APART + 1.0);
     private Vec3d @Nullable [] pieces;
     private Vec3d @Nullable [] previousPieces;
+    private float faced;
 
     /** Only on the server. */
     private final List<SaltwyrmSegmentEntity> body = new ArrayList<>();
@@ -257,6 +260,12 @@ public class SaltwyrmEntity extends HostileEntity {
     private void dragBody() {
         if (trail.isEmpty()) {
             trail.stretch(getPos(), Vec3d.fromPolar(0.0F, getYaw()).multiply(-1.0));
+            faced = getYaw();
+        }
+        float turned = MathHelper.wrapDegrees(getYaw() - faced) * (float) MathHelper.clamp(1.0 - Math.hypot(getX() - prevX, getZ() - prevZ) / STANDS, 0.0, 1.0);
+        faced = getYaw();
+        if (Math.abs(turned) > 0.1F && mood().isTall()) {
+            trail.turn(turned, this::surfaceAt);
         }
         trail.follow(getPos());
         if (mood() != Mood.BURROWS) {
@@ -267,6 +276,17 @@ public class SaltwyrmEntity extends HostileEntity {
         if (previousPieces == null) {
             previousPieces = pieces;
         }
+    }
+
+    /** What was pushed into a slope lies on top of it, if that is no higher than its neck can reach. */
+    private double surfaceAt(Vec3d place) {
+        for (int up = 0; up <= 2; up++) {
+            BlockPos pos = BlockPos.ofFloored(place.x, place.y + up + 0.05, place.z);
+            if (getWorld().getBlockState(pos).getCollisionShape(getWorld(), pos).isEmpty()) {
+                return up == 0 ? place.y : pos.getY();
+            }
+        }
+        return place.y;
     }
 
     /** Only what is in free air falls. Pieces in the ground are on their way through it. */

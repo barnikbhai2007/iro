@@ -15,6 +15,8 @@ public final class WyrmTrail {
     private static final double STEP = 0.2;
     /** How quickly bends that are too tight for a body straighten themselves, per tick. */
     private static final double EASE = 0.12;
+    /** So many blocks behind the head come round with it when it turns without going anywhere. */
+    private static final double NECK = 6.0;
 
     private final double length;
     /** From the newest to the oldest, without the head itself. */
@@ -61,6 +63,28 @@ public final class WyrmTrail {
         forget();
     }
 
+    /**
+     * The head has turned on the spot. The neck swings round behind it, and the tail stays where it is.
+     *
+     * @param yaw how far, in degrees
+     */
+    public void turn(float yaw, Ground surface) {
+        double along = 0.0;
+        Vec3d last = head;
+        for (int i = 0; i < places.size(); i++) {
+            Vec3d place = places.get(i);
+            along += last.distanceTo(place);
+            last = place;
+            if (along >= NECK) {
+                break;
+            }
+            float share = (float) (1.0 - along / NECK);
+            Vec3d swung = head.add(place.subtract(head).rotateY(-yaw * MathHelper.RADIANS_PER_DEGREE * share * share * (3.0F - 2.0F * share)));
+            places.set(i, new Vec3d(swung.x, surface.below(swung), swung.z));
+        }
+        forget();
+    }
+
     private void ease() {
         for (int i = 1; i < places.size() - 1; i++) {
             Vec3d between = places.get(i - 1).lerp(places.get(i + 1), 0.5);
@@ -92,7 +116,7 @@ public final class WyrmTrail {
         }
     }
 
-    /** How high the ground is below a place, or the height of the place itself if it is not to sink. */
+    /** How high the ground is at a place, or the height of the place itself if it is to stay as it is. */
     @FunctionalInterface
     public interface Ground {
         double below(Vec3d place);

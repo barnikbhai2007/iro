@@ -23,7 +23,7 @@ abstract class BackgroundRendererMixin {
     @Shadow
     private static float blue;
 
-    @Inject(method = "render", at = @At("TAIL"))
+    @Inject(method = "render", require = 0, at = @At("TAIL"))
     private static void wizardingcraft$colorHaze(Camera camera, float tickDelta, ClientWorld world, int viewDistance, float skyDarkness, CallbackInfo ci) {
         if (camera.getSubmersionType() == CameraSubmersionType.NONE) {
             Vec3d haze = SkyLook.haze(world, new Vec3d(red, green, blue), tickDelta);

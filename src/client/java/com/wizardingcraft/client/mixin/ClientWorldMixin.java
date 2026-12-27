@@ -21,12 +21,12 @@ abstract class ClientWorldMixin implements LunarWorldView {
         return getDimension().getSkyAngle(SkyGlide.timeShown(getLunarTime(), tickDelta));
     }
 
-    @ModifyReturnValue(method = "getSkyColor", at = @At("RETURN"))
+    @ModifyReturnValue(method = "getSkyColor", require = 0, at = @At("RETURN"))
     private Vec3d wizardingcraft$colorSky(Vec3d color, Vec3d cameraPos, float tickDelta) {
         return SkyLook.sky((ClientWorld) (Object) this, color, tickDelta);
     }
 
-    @ModifyReturnValue(method = "getCloudsColor", at = @At("RETURN"))
+    @ModifyReturnValue(method = "getCloudsColor", require = 0, at = @At("RETURN"))
     private Vec3d wizardingcraft$colorClouds(Vec3d color, float tickDelta) {
         return SkyLook.clouds((ClientWorld) (Object) this, color, tickDelta);
     }

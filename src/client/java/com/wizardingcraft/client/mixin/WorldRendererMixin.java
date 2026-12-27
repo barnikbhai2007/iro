@@ -24,7 +24,8 @@ abstract class WorldRendererMixin {
     private @Nullable ClientWorld world;
 
     /** Behind the stars of the game, with the sky turned as far as it is for them. */
-    @Inject(method = "renderSky", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/world/ClientWorld;getStarBrightness(F)F"))
+    @Inject(method = "renderSky", require = 0,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/world/ClientWorld;getStarBrightness(F)F"))
     private void wizardingcraft$lightNightSky(Matrix4f view, Matrix4f projection, float tickDelta, Camera camera, boolean thickFog, Runnable fogCallback,
             CallbackInfo ci, @Local MatrixStack matrices) {
         NightSky.render(matrices.peek().getPositionMatrix(), projection, world, tickDelta);

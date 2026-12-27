@@ -11,7 +11,8 @@ import org.spongepowered.asm.mixin.injection.At;
 /** The light on everything goes along with the {@link SkyLook sky}. */
 @Mixin(LightmapTextureManager.class)
 abstract class LightmapTextureManagerMixin {
-    @WrapOperation(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/texture/NativeImage;setColor(III)V"))
+    @WrapOperation(method = "update", require = 0,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/texture/NativeImage;setColor(III)V"))
     private void wizardingcraft$colorLight(NativeImage lights, int block, int sky, int color, Operation<Void> original) {
         original.call(lights, block, sky, SkyLook.light(sky, color));
     }

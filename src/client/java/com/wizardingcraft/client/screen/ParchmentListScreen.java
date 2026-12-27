@@ -33,7 +33,7 @@ abstract class ParchmentListScreen<T> extends Screen {
     private static final int GAP = 4;
     private static final int ROWS = 5;
     private static final int PER_PAGE = ROWS * 2;
-    private static final int FIRST_ROW = 50;
+    private static final int FIRST_ROW = 44;
     protected static final int INK = 0x4A2F16;
     protected static final int PALE_INK = 0x8A6A45;
     private static final int MOON_INK = 0x2F5FB0;

@@ -377,7 +377,6 @@ public final class FxCanvas {
         }
     }
 
-    /** For shapes this class has no method for. Pass exactly four per quad. */
     /** Light that spreads out as it goes, and gets lost on the way. */
     public void lightCone(Vec3d from, Vec3d to, double startHalfWidth, double endHalfWidth, int rgb, float alpha) {
         Vec3d along = to.subtract(from);
@@ -400,6 +399,7 @@ public final class FxCanvas {
         vertex(FxTexture.GLOW, Blend.GLOW, middle.subtract(side), end ? 1.0F : 0.0F, 0.5F, rgb, alpha);
     }
 
+    /** For shapes this class has no method for. Pass exactly four per quad. */
     public void vertex(FxTexture texture, Blend blend, Vec3d pos, float u, float v, int rgb, float alpha) {
         vertex(buffer(texture, blend), pos.x, pos.y, pos.z, u, v, argb(blend, rgb, alpha));
     }

@@ -53,6 +53,8 @@ public final class SoundingsHud {
     private static final int WIDTH = 158;
     private static final int HEIGHT = 178;
     private static final int LEFT = 6;
+    /** In front of the chat, which would cover the lower half of it. */
+    private static final float IN_FRONT = 3000.0F;
     private static final float DISC_SCALE = 0.78F;
     private static final int RIPPLE_TICKS = 26;
     private static final int TRACK_EVERY = 6;
@@ -173,7 +175,7 @@ public final class SoundingsHud {
         }
         MatrixStack matrices = context.getMatrices();
         matrices.push();
-        matrices.translate(LEFT - (1.0F - slide) * (WIDTH + LEFT + 4), (context.getScaledWindowHeight() - HEIGHT) / 2.0F - 8.0F, 0.0F);
+        matrices.translate(LEFT - (1.0F - slide) * (WIDTH + LEFT + 4), (context.getScaledWindowHeight() - HEIGHT) / 2.0F - 8.0F, IN_FRONT);
         context.drawGuiTexture(PANEL, 0, 0, WIDTH, HEIGHT);
         TextRenderer text = client.textRenderer;
         Text title = Text.translatable("item.wizardingcraft.soundings_chart");
