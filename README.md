@@ -100,6 +100,41 @@ inside, and use a *Ferry Token* on it.
 | Comet | 30 more mana, and it comes back 20% faster |
 | Tide | A quarter tougher. Poison and hunger do nothing to you |
 
+## Brews
+
+1. Set a *Magical Cauldron* over a fire or a campfire and fill it with a bucket of water, or with *Breakwater*.
+2. When it boils, drop the ingredients in, in any order.
+3. Stir with a wand (right-click), three times, and fill the brew into glass bottles. One pot fills three.
+
+| Brew | Ingredients | What it does |
+|---|---|---|
+| Kelpmend Tonic | mushroom, honey bottle, glistering melon | Heals, and adds four golden hearts |
+| Fairwind Cordial | gold ingot, glowstone, blaze powder, rabbit's foot | Three minutes in which everything goes right |
+| Mummer's Draught | spider eye, kelp, sugar | You wear a stranger's face for three minutes |
+| Calmwater Philtre | pink petals, sugar, ghast tear | Throw it: enemies forget what they were angry about |
+| Lullwater | poppy, fermented spider eye, phantom membrane | Throw it: whoever breathes it in falls asleep |
+
+## Artifacts
+
+- **Fogweave Mantle.** Wear it and nobody sees you, neither your armour nor what you hold.
+- **Soundings Chart.** Hold it to see everybody and everything that moves around you.
+- **Ebbglass.** Takes you back to where you were five seconds ago, as well as you were then.
+- **Moonsalt.** Scatter it into a *Tidewell* and step into the light to travel to any other well you know.
+- **Glimjar.** Draws in the light of every lamp near by, and pours it out again.
+
+## Creatures
+
+- **Post Puffin.** Win it over with raw fish. Right-click it with something in your hand to send that to a player or
+  to a Tidewell. It also rides on your shoulder.
+- **Galehorn.** Offer it heather and stand still for three seconds while it walks around you. Then ride it, leap with
+  the jump key, and beat its wings with the jump key while you are in the air. Look down to dive.
+- **Snuffer.** Puts out every lamp it passes, chills you and drinks your warmth. Arrows ring off it, but a *Lantern
+  Whale* burns it.
+- **Netcaster.** Rears up before it throws its net. Step aside.
+- **Wrecker.** A duelist who fogsteps, raises a Mirrorward and answers with Bellstrike and Eclipse Lance. Meet the
+  lance with a bolt of your own to lock wands.
+- **Saltwyrm.** Look away when its eyes light up, or raise a *Mirrorward* and let it see itself.
+
 ## Redraw the art
 
 Every texture, model, blockstate, block drop and text is made by a script. The results are already in the
@@ -138,5 +173,5 @@ Lightning Flashes*. Both are in the Accessibility settings.
 - [x] **Phase 4.** Spells 11 to 20, spell clashes, training dummy
 - [x] **Phase 5.** Brooms and Galeball, with computer players for solo matches
 - [x] **Phase 6.** The academy, the realm, the moving stair, Houses and shops
-- [ ] **Phase 7.** Brewing, artifacts and creatures
+- [x] **Phase 7.** Brewing, artifacts and creatures
 - [ ] **Phase 8.** Commands, creative tab, recipes, showcase checklist

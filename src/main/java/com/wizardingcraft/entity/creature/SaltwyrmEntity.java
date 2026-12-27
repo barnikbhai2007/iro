@@ -50,8 +50,10 @@ import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -154,6 +156,9 @@ public class SaltwyrmEntity extends HostileEntity {
     private final WyrmTrail trail = new WyrmTrail(NECK + PIECES * APART + 1.0);
     private Vec3d @Nullable [] pieces;
     private Vec3d @Nullable [] previousPieces;
+
+    /** Only on the server. */
+    private final List<SaltwyrmSegmentEntity> body = new ArrayList<>();
 
     private int moodTicks;
     private int circlesFor = 60;
@@ -282,16 +287,37 @@ public class SaltwyrmEntity extends HostileEntity {
         previousFrill = frill;
         frill += ((mood() == Mood.WARNS || mood() == Mood.STARES || mood() == Mood.REARS ? 1.0F : 0.0F) - frill) * 0.2F;
         dragBody();
-        if (getWorld() instanceof ServerWorld world && age == 1) {
+        if (getWorld() instanceof ServerWorld world && !isRemoved()) {
+            carryBody(world);
+        }
+    }
+
+    /** What can be hit goes along with what can be seen. A piece that got lost is made anew. */
+    private void carryBody(ServerWorld world) {
+        if (body.size() < PIECES || body.stream().anyMatch(Entity::isRemoved)) {
+            dropBody();
             for (int i = 0; i < PIECES; i++) {
-                SaltwyrmSegmentEntity segment = ModEntities.SALTWYRM_SEGMENT.create(world);
-                if (segment != null) {
-                    segment.belongTo(this, i);
-                    segment.setPosition(piece(i, 1.0F));
-                    world.spawnEntity(segment);
-                }
+                SaltwyrmSegmentEntity segment = new SaltwyrmSegmentEntity(ModEntities.SALTWYRM_SEGMENT, world);
+                segment.belongTo(this, i);
+                segment.setPosition(piece(i, 1.0F));
+                world.spawnEntity(segment);
+                body.add(segment);
             }
         }
+        for (int i = 0; i < PIECES; i++) {
+            body.get(i).setPosition(piece(i, 1.0F));
+        }
+    }
+
+    private void dropBody() {
+        body.forEach(Entity::discard);
+        body.clear();
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        super.remove(reason);
+        dropBody();
     }
 
     // What it does.
@@ -473,8 +499,8 @@ public class SaltwyrmEntity extends HostileEntity {
     private void crust(ServerWorld world, LivingEntity victim) {
         CRUST.playOn(victim);
         victim.addStatusEffect(new StatusEffectInstance(ModStatusEffects.SALTED, SALTED_TICKS), this);
-        SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.ICE, VfxPoint.on(victim, 0.0)).colors(SALT, 0xFFFFFF)
-                .effectId(SpellVfx.lastingId(victim, VfxType.ICE)).intensity(1.0F).ticks(SALTED_TICKS).build());
+        SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.ICE, VfxPoint.on(victim, 0.0)).target(victim.getPos().add(0.0, victim.getHeight(), 0.0)).colors(SALT, 0xFFFFFF)
+                .effectId(SpellVfx.lastingId(victim, VfxType.ICE)).intensity(victim.getWidth() * 0.5F + 0.22F).ticks(SALTED_TICKS).build());
     }
 
     private void seeItself(ServerWorld world, ServerPlayerEntity player) {

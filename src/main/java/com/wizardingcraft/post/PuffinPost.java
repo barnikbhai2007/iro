@@ -178,7 +178,8 @@ public final class PuffinPost {
             float around = world.random.nextFloat() * MathHelper.TAU;
             double share = 1.0 - attempt / 14.0;
             Vec3d spot = at.add(COMES_FROM * share * MathHelper.cos(around), 1.0 + COMES_FROM_ABOVE * share, COMES_FROM * share * MathHelper.sin(around));
-            if (world.isSpaceEmpty(puffin, puffin.getDimensions(puffin.getPose()).getBoxAt(spot))) {
+            // Beyond the edge of what moves at all it would hang in the air.
+            if (world.shouldTickEntity(BlockPos.ofFloored(spot)) && world.isSpaceEmpty(puffin, puffin.getDimensions(puffin.getPose()).getBoxAt(spot))) {
                 return spot;
             }
         }

@@ -33,6 +33,7 @@ iro/
 │       │                                           and spectators
 │       ├── skins.py                            P5  the skins of the computer players, P6 robes
 │       ├── academy.py, keepers.py              P6  House doors, stair, Great Lamp, the people of the Skerry
+│       ├── beasts.py                           P7  Snuffer, Wrecker, Post Puffin, Galehorn, Netcaster, Saltwyrm
 │       ├── world.py                            P6  the realm: dimension, biomes, what lies in its chests
 │       ├── menus.py                            P2  parchment, spell wheel, HUD, chart, mod icon
 │       ├── fx.py                               P1  the effect textures
@@ -119,10 +120,11 @@ iro/
 │   │   ├── LessonPageItem.java                 P3
 │   │   ├── BroomItem.java, CinderItem.java, BallItem.java, StormPaddleItem.java           P5
 │   │   ├── FerryTokenItem.java                 P6
+│   │   ├── BrewItem.java, ThrownBrewItem.java  P7
 │   │   └── artifact/                           P7  Fogweave Mantle, Soundings Chart, Ebbglass,
 │   │                                               Moonsalt, Glimjar
 │   ├── effect/                                 P3  RestraintEffect holds Stonestill and P4 Rimebound,
-│   │                                               P4  Bleeding, Tomfoolery
+│   │                                               P4  Bleeding, Tomfoolery, P7 the brews, net and salt
 │   ├── entity/
 │   │   ├── spell/                              P3  bolts, Safe Harbor
 │   │   │                                       P4  Lantern Whale
@@ -130,8 +132,9 @@ iro/
 │   │   ├── OldFigureheadEntity.java            P4  training dummy
 │   │   ├── galeball/                           P5  Cinder, Thunderhead, Straystar and its path, computer players
 │   │   ├── keeper/                             P6  Maren Oake, Captain Ysolde Gannet, Tobiah Fenn
+│   │   ├── ThrownBrewEntity.java               P7
 │   │   └── creature/                           P7  Snuffer, Wrecker, Post Puffin, Galehorn,
-│   │                                               Netcaster, Saltwyrm
+│   │                                               Netcaster and its net, Saltwyrm and its body
 │   ├── broom/
 │   │   ├── BroomInput.java, BroomPilotable.java                                           P1
 │   │   ├── BroomEntity.java, BroomKind.java, BroomFlight.java                             P5  how brooms fly
@@ -146,7 +149,10 @@ iro/
 │   │   └── ai/                                 P5  Runner, Gatekeeper and Stargazer pilots
 │   ├── travel/
 │   │   ├── Tidewell.java, TidewellNetwork.java, TidewellTravelService.java                P1
-│   │   └── TidegateTravel.java                 P6  opening a gate, crossing over and coming home
+│   │   ├── TidegateTravel.java                 P6  opening a gate, crossing over and coming home
+│   │   └── SkerryWell.java, Tidewells.java     P7  the wells of the Skerry, naming and finding wells
+│   ├── post/                                   P7  letters by puffin: addresses, flights, the office
+│   ├── light/                                  P7  lamps that can be put out, and lit again
 │   ├── clockwork/                              P6  how the Clockwork Stair turns and carries people
 │   ├── block/
 │   │   ├── PropBlock.java, FacingPropBlock.java, Support.java, Shapes.java                P2
@@ -161,8 +167,8 @@ iro/
 │   │   ├── HouseDoorBlock.java, TideColumnBlock.java, ClockworkStairBlock.java            P6
 │   │   ├── KindlingLanternBlock.java, CormorantLecternBlock.java, BrassTelescopeBlock.java    P6
 │   │   ├── GreatLampBlock.java, TidegateStoneBlock.java, TidegateVeilBlock.java           P6
-│   │   └── brewing/                            P7  Magical Cauldron, tidewell basin
-│   ├── brewing/                                P7  cauldron recipes and the five brews
+│   │   └── MagicalCauldronBlock.java, TidewellBlock.java, DousedLightBlock.java, GlimlightBlock.java    P7
+│   ├── brewing/                                P7  ingredients and the five brews
 │   ├── world/
 │   │   ├── build/                              P5  batched builder, shared by every structure, P6 the mason's
 │   │   │                                           toolbox: roofs, domes, turrets, trees, furniture
@@ -214,7 +220,8 @@ iro/
 │   ├── hud/MatchHud.java, BallHud.java         P5  scoreboard, banners, pointers, power of a throw
 │   ├── screen/KindlingScreen.java              P6
 │   ├── state/TelescopeView.java, clockwork/StairNoise.java                                P6
-│   ├── screen/TravelChartScreen.java, SoundingsChartOverlay.java                          P7
+│   ├── hud/MantleHud.java, SoundingsHud.java   P7
+│   ├── screen/ParchmentListScreen.java, TravelChartScreen.java, PostScreen.java           P7
 │   └── render/
 │       ├── WizardRenderers.java                P2  layers and renderers of all blocks and entities
 │       ├── model/                              P2  block and item models with glowing and glass parts
@@ -224,7 +231,7 @@ iro/
 │       │                                           Lantern Whale and the Old Figurehead, P5 brooms,
 │       │                                           balls, computer players and their cloaks
 │       ├── CrowdRenderer.java, ScreenSpace.java                                           P5
-│       └── ...                                 P3-P7  creatures, keepers and flyers, per phase
+│       └── entity/creature/                    P7  how each creature moves, walks, swims and flies
 │
 ├── src/test/java/com/wizardingcraft/           P1  config, save format, packets, quiz, spell table
 └── src/gametest/java/com/wizardingcraft/       P1  the same systems and the blocks in a real world, and

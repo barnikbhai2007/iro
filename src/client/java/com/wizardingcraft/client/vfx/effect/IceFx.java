@@ -28,17 +28,19 @@ public final class IceFx extends SpellFx {
     private static final float CRACK_TICKS = 16.0F;
     private static final int CRACKS = 7;
     private static final int SPIKES = 7;
-    private static final int ICE = 0x6CCBFF;
     private static final Vec3d UP = new Vec3d(0.0, 1.0, 0.0);
     /** From the foot to the tip: share of the radius, and share of the height. */
     private static final double[][] SHAPE = {{0.92, 0.0}, {1.08, 0.16}, {1.0, 0.74}, {0.6, 0.97}, {0.0, 1.06}};
 
     private final double turn = FxStage.random().nextDouble() * TAU;
     private final long seed = FxStage.random().nextLong();
+    /** The panes are darker than the edges. */
+    private final int pane;
     private boolean isBroken;
 
     public IceFx(SpellVfxPayload effect) {
         super(effect);
+        pane = Ease.deep(effect.primaryColor());
     }
 
     private double height() {
@@ -112,7 +114,7 @@ public final class IceFx extends SpellFx {
         for (int level = 0; level < SHAPE.length; level++) {
             profile[level] = new double[] {SHAPE[level][0] * radius, SHAPE[level][1] * height};
         }
-        Solids.lathe(canvas, Blend.BODY, foot, UP, profile, 1.0, SIDES, turn, ICE, 0.42F);
+        Solids.lathe(canvas, Blend.BODY, foot, UP, profile, 1.0, SIDES, turn, pane, 0.42F);
         Solids.lathe(canvas, Blend.GLOW, foot, UP, profile, 1.0, SIDES, turn, effect.primaryColor(), 0.12F);
 
         Basis around = Basis.facing(UP);
@@ -136,7 +138,7 @@ public final class IceFx extends SpellFx {
         drawCracks(canvas, foot, around, radius, height, cracked);
         float glint = Math.max(0.0F, (float) Math.sin(t * 0.23)) * 0.9F;
         canvas.sprite(FxTexture.FLARE, Blend.GLOW, corner(foot, around, turn + TAU * ((int) (t * 0.0366) % SIDES) / SIDES, SHAPE[2], radius, height), 0.3, 0.0, 0xFFFFFF, glint);
-        canvas.sprite(FxTexture.GLOW, Blend.GLOW, foot.add(0.0, height * 0.5, 0.0), height * 0.95, 0.0, ICE, 0.3F + 0.5F * (1.0F - Ease.smooth(0.0F, 8.0F, t)));
+        canvas.sprite(FxTexture.GLOW, Blend.GLOW, foot.add(0.0, height * 0.5, 0.0), height * 0.95, 0.0, pane, 0.3F + 0.5F * (1.0F - Ease.smooth(0.0F, 8.0F, t)));
     }
 
     /** Smaller crystals around the foot, leaning outward. */

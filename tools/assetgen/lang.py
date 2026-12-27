@@ -420,7 +420,7 @@ HOUSE_CLOTHES = {'hood': 'Hood', 'robes': 'Robes', 'leggings': 'Leggings', 'boot
 
 THINGS = {'old_figurehead': 'Old Figurehead', 'lantern_whale': 'Lantern Whale', 'safe_harbor': 'Safe Harbor', 'spell_bolt': 'Spell',
           'broom': 'Broom', 'cinder': 'The Cinder', 'thunderhead': 'Thunderhead', 'straystar': 'The Straystar', 'flyer': 'Galeball Player',
-          'thrown_brew': 'Thrown Brew'}
+          'thrown_brew': 'Thrown Brew', 'net_snare': 'Thrown Net'}
 
 SHOPS = {
     'wands': "Oake's Wands",

@@ -7,13 +7,12 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One piece of a Saltwyrm that can be hit. It is never drawn, because the head draws all of the body. Each
- * side puts it where the head's trail says, so its place is not sent either.
+ * One piece of a Saltwyrm that can be hit. It is never drawn, because the head draws all of the body. The head
+ * carries it along on the server, and here on the client it goes where the head's trail says, so its place is not sent.
  */
 public class SaltwyrmSegmentEntity extends Entity {
     private static final TrackedData<Integer> HEAD = DataTracker.registerData(SaltwyrmSegmentEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -51,8 +50,9 @@ public class SaltwyrmSegmentEntity extends Entity {
             return;
         }
         super.tick();
-        Vec3d place = head.piece(dataTracker.get(INDEX), 1.0F);
-        setPosition(place);
+        if (getWorld().isClient) {
+            setPosition(head.piece(dataTracker.get(INDEX), 1.0F));
+        }
     }
 
     @Override
