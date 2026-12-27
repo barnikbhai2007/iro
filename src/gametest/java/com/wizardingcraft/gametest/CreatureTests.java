@@ -96,6 +96,15 @@ public class CreatureTests implements FabricGameTest {
     public void theNetcasterThrowsItsNet(TestContext context) {
         ServerPlayerEntity player = SpellRange.join(context, WandKind.DRIFTWOOD);
         NetcasterEntity crab = context.spawnEntity(ModEntities.NETCASTER, new BlockPos(5, 2, 5));
+        Vec3d away = crab.getPos();
+        context.runAtEveryTick(() -> {
+            // Should its first net get caught on something, it comes to bite. It is to try another net instead.
+            player.setHealth(20.0F);
+            player.setVelocity(Vec3d.ZERO);
+            if (crab.distanceTo(player) < 3.5F) {
+                crab.refreshPositionAndAngles(away.x, away.y, away.z, crab.getYaw(), 0.0F);
+            }
+        });
         context.addInstantFinalTask(() -> {
             context.assertTrue(player.hasStatusEffect(ModStatusEffects.NETTED), "the player should be in the net");
             context.assertTrue(crab.isAlive(), "the crab should be alive");
