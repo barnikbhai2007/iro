@@ -20,6 +20,7 @@
       "com.wizardingcraft.gametest.AcademyTests",
       "com.wizardingcraft.gametest.BrewingTests",
       "com.wizardingcraft.gametest.ArtifactTests",
+      "com.wizardingcraft.gametest.CreatureTests",
       "com.wizardingcraft.gametest.LootTests",
       "com.wizardingcraft.gametest.SkerrywickServiceTests",
       "com.wizardingcraft.gametest.BlockTests",

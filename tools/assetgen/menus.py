@@ -615,8 +615,42 @@ GOLD_LEAF = Ramp('#8A4B08', '#D98A12', '#FFC62E', '#FFE27A', '#FFF3B0', '#FFFFFF
 PLUM = Ramp('#3C0F6E', '#6A24B0', '#9A45E8', '#C583FF', '#E8CBFF', '#FFFFFF')
 ROSE = Ramp('#7E1246', '#BE2C70', '#F2589C', '#FF93C2', '#FFCDE2', '#FFFFFF')
 NIGHT_BLUE = Ramp('#141E63', '#2B3FA8', '#4668E0', '#7D9BFA', '#C2D0FF', '#FFFFFF')
-# What a brew does: a sail in the wind, a mask, a heart on the water, and the moon.
+SALT_PINK = Ramp('#7A3B55', '#C46C8C', '#F0A8BE', '#FFD3DF', '#FFF0F4', '#FFFFFF')
+
+
+def _net():
+    """Cords that cross, with knots, inside a round rim."""
+    rows = []
+    for y in range(16):
+        row = ''
+        for x in range(16):
+            out = (x - 7.5) ** 2 + (y - 7.5) ** 2
+            rising, falling = (x + y) % 5 == 0, (x - y) % 5 == 0
+            row += '.' if out > 54 else 'b' if out > 40 else '4' if rising and falling else '3' if rising or falling else '.'
+        rows.append(row)
+    return '\n'.join(rows)
+
+
+# What a brew does: a sail in the wind, a mask, a heart on the water, and the moon. What creatures do: a net, and salt.
 BREW_EFFECTS = {
+    'netted': (_net(), Ramp('#5B3A1C', '#8C6B3E', '#B79559', '#D8C08A', '#FFF0C8', '#FFFFFF'), Ramp('#5B3A1C', '#8C6B3E', '#A8854C', '#D8C08A', '#F0DDB0', '#FFFFFF')),
+    'salted': ('''
+    ................
+    .......44.......
+    ......4432......
+    ......4432..4...
+    ..4...4432.443..
+    .443..4432.4432.
+    .4432.4432.4432.
+    .4432.4432.4432.
+    .4432.4432.4432.
+    .4432444324432..
+    ..443444324432..
+    ..4434443244322.
+    .54434443243332.
+    .33333333333332.
+    ..222222222222..
+    ................''', SALT_PINK),
     'fairwind': ('''
     ................
     .......a........

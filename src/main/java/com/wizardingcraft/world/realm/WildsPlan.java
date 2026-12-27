@@ -332,6 +332,7 @@ public final class WildsPlan {
         plan.fill(x0 - 7, foot, z0 + 1, x0 - 7, foot, z0 + 4, beam(Blocks.SPRUCE_LOG, Direction.Axis.Z)).fill(x0 - 6, foot, z0 + 2, x0 - 6, foot, z0 + 4, beam(Blocks.SPRUCE_LOG, Direction.Axis.Z))
                 .fill(x0 - 7, foot + 1, z0 + 2, x0 - 7, foot + 1, z0 + 3, beam(Blocks.SPRUCE_LOG, Direction.Axis.Z));
         plan.fill(x0 + 3, foot, z0 - 6, x0 + 3, foot + 1, z0 - 6, Blocks.DARK_OAK_FENCE).set(x0 + 3, foot + 2, z0 - 6, ModBlocks.BRASS_LAMP);
-        plan.resident(x0 - 6, foot, z0 - 4, 200.0F, ModEntities.OLD_FIGUREHEAD);
+        plan.resident(x0 - 6, foot, z0 - 4, 200.0F, ModEntities.OLD_FIGUREHEAD)
+                .resident(x0 + 6, foot, z0 - 7, 140.0F, ModEntities.GALEHORN).resident(x0 + 8, foot, z0 - 4, 80.0F, ModEntities.GALEHORN);
     }
 }

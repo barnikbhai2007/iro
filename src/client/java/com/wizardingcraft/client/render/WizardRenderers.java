@@ -21,6 +21,14 @@ import com.wizardingcraft.client.render.entity.LanternWhaleRenderer;
 import com.wizardingcraft.client.render.entity.OldFigureheadRenderer;
 import com.wizardingcraft.client.render.entity.RiderCloakFeature;
 import com.wizardingcraft.client.render.entity.ThunderheadRenderer;
+import com.wizardingcraft.client.render.entity.creature.GalehornRenderer;
+import com.wizardingcraft.client.render.entity.creature.NetSnareRenderer;
+import com.wizardingcraft.client.render.entity.creature.NetcasterRenderer;
+import com.wizardingcraft.client.render.entity.creature.PostPuffinRenderer;
+import com.wizardingcraft.client.render.entity.creature.PuffinOnShoulderFeature;
+import com.wizardingcraft.client.render.entity.creature.SaltwyrmRenderer;
+import com.wizardingcraft.client.render.entity.creature.SnufferRenderer;
+import com.wizardingcraft.client.render.entity.creature.WreckerRenderer;
 import com.wizardingcraft.client.render.mesh.Meshes;
 import com.wizardingcraft.client.render.model.WizardModels;
 import com.wizardingcraft.client.vfx.effect.CauldronFx;
@@ -104,6 +112,15 @@ public final class WizardRenderers {
         EntityRendererRegistry.register(ModEntities.THUNDERHEAD, ThunderheadRenderer::new);
         EntityRendererRegistry.register(ModEntities.FLYER, FlyerRenderer::new);
         EntityRendererRegistry.register(ModEntities.THROWN_BREW, FlyingItemEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SNUFFER, SnufferRenderer::new);
+        EntityRendererRegistry.register(ModEntities.WRECKER, WreckerRenderer::new);
+        EntityRendererRegistry.register(ModEntities.POST_PUFFIN, PostPuffinRenderer::new);
+        EntityRendererRegistry.register(ModEntities.GALEHORN, GalehornRenderer::new);
+        EntityRendererRegistry.register(ModEntities.NETCASTER, NetcasterRenderer::new);
+        EntityRendererRegistry.register(ModEntities.NET_SNARE, NetSnareRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SALTWYRM, SaltwyrmRenderer::new);
+        // The head draws all of its body.
+        EntityRendererRegistry.register(ModEntities.SALTWYRM_SEGMENT, EmptyEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.MAREN_OAKE, context -> new KeeperRenderer(context, "maren_oake"));
         EntityRendererRegistry.register(ModEntities.YSOLDE_GANNET, context -> new KeeperRenderer(context, "ysolde_gannet"));
         EntityRendererRegistry.register(ModEntities.TOBIAH_FENN, context -> new KeeperRenderer(context, "tobiah_fenn"));
@@ -112,6 +129,7 @@ public final class WizardRenderers {
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, features, context) -> {
             if (renderer instanceof PlayerEntityRenderer player) {
                 features.register(new RiderCloakFeature<>(player, wearer -> HouseClothes.worn(wearer.getEquippedStack(EquipmentSlot.CHEST))));
+                features.register(new PuffinOnShoulderFeature<>(player));
             }
         });
 

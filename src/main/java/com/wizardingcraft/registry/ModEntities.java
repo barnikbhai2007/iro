@@ -5,6 +5,14 @@ import com.wizardingcraft.broom.BroomEntity;
 import com.wizardingcraft.entity.OldFigureheadEntity;
 import com.wizardingcraft.entity.SeatEntity;
 import com.wizardingcraft.entity.ThrownBrewEntity;
+import com.wizardingcraft.entity.creature.GalehornEntity;
+import com.wizardingcraft.entity.creature.NetSnareEntity;
+import com.wizardingcraft.entity.creature.NetcasterEntity;
+import com.wizardingcraft.entity.creature.PostPuffinEntity;
+import com.wizardingcraft.entity.creature.SaltwyrmEntity;
+import com.wizardingcraft.entity.creature.SaltwyrmSegmentEntity;
+import com.wizardingcraft.entity.creature.SnufferEntity;
+import com.wizardingcraft.entity.creature.WreckerEntity;
 import com.wizardingcraft.entity.galeball.CinderEntity;
 import com.wizardingcraft.entity.galeball.FlyerEntity;
 import com.wizardingcraft.entity.galeball.StraystarEntity;
@@ -15,12 +23,23 @@ import com.wizardingcraft.entity.spell.LanternWhaleEntity;
 import com.wizardingcraft.entity.spell.SafeHarborEntity;
 import com.wizardingcraft.entity.spell.SpellBoltEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.SpawnLocationTypes;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.SpawnRestriction;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.WorldAccess;
 
 /** Every kind of entity in the mod. */
 public final class ModEntities {
@@ -61,6 +80,26 @@ public final class ModEntities {
     public static final EntityType<ThrownBrewEntity> THROWN_BREW = register("thrown_brew",
             EntityType.Builder.<ThrownBrewEntity>create(ThrownBrewEntity::new, SpawnGroup.MISC).dimensions(0.25F, 0.25F).maxTrackingRange(4).trackingTickInterval(10));
 
+    // Creatures of the Skerry.
+    public static final EntityType<SnufferEntity> SNUFFER = register("snuffer", EntityType.Builder.<SnufferEntity>create(SnufferEntity::new, SpawnGroup.MONSTER)
+            .dimensions(1.0F, 2.4F).eyeHeight(1.7F).maxTrackingRange(8).makeFireImmune());
+    public static final EntityType<WreckerEntity> WRECKER = register("wrecker", EntityType.Builder.<WreckerEntity>create(WreckerEntity::new, SpawnGroup.MONSTER)
+            .dimensions(0.7F, 2.2F).eyeHeight(1.75F).maxTrackingRange(10));
+    public static final EntityType<PostPuffinEntity> POST_PUFFIN = register("post_puffin", EntityType.Builder.<PostPuffinEntity>create(PostPuffinEntity::new, SpawnGroup.CREATURE)
+            .dimensions(0.55F, 0.85F).eyeHeight(0.7F).maxTrackingRange(8));
+    public static final EntityType<GalehornEntity> GALEHORN = register("galehorn", EntityType.Builder.<GalehornEntity>create(GalehornEntity::new, SpawnGroup.CREATURE)
+            .dimensions(1.3F, 1.8F).eyeHeight(2.1F).passengerAttachments(1.95F).maxTrackingRange(10));
+    public static final EntityType<NetcasterEntity> NETCASTER = register("netcaster", EntityType.Builder.<NetcasterEntity>create(NetcasterEntity::new, SpawnGroup.MONSTER)
+            .dimensions(1.7F, 1.15F).eyeHeight(0.8F).maxTrackingRange(8));
+    public static final EntityType<NetSnareEntity> NET_SNARE = register("net_snare", EntityType.Builder.<NetSnareEntity>create(NetSnareEntity::new, SpawnGroup.MISC)
+            .dimensions(0.5F, 0.5F).maxTrackingRange(6).trackingTickInterval(10));
+    public static final EntityType<SaltwyrmEntity> SALTWYRM = register("saltwyrm", EntityType.Builder.<SaltwyrmEntity>create(SaltwyrmEntity::new, SpawnGroup.MONSTER)
+            .dimensions(1.5F, 1.4F).eyeHeight(1.0F).maxTrackingRange(12).trackingTickInterval(1).makeFireImmune());
+    /** Both sides work out where it is from the head, so nothing is sent after the first time. */
+    public static final EntityType<SaltwyrmSegmentEntity> SALTWYRM_SEGMENT = register("saltwyrm_segment",
+            EntityType.Builder.<SaltwyrmSegmentEntity>create(SaltwyrmSegmentEntity::new, SpawnGroup.MISC)
+                    .dimensions(1.15F, 1.15F).maxTrackingRange(12).trackingTickInterval(Integer.MAX_VALUE).disableSaving().disableSummon().makeFireImmune());
+
     // The keepers of Skerrywick.
     public static final EntityType<KeeperEntity> MAREN_OAKE = keeper("maren_oake", KeeperRole.WANDWRIGHT);
     public static final EntityType<KeeperEntity> YSOLDE_GANNET = keeper("ysolde_gannet", KeeperRole.BROOMWRIGHT);
@@ -73,10 +112,27 @@ public final class ModEntities {
     public static void register() {
         FabricDefaultAttributeRegistry.register(OLD_FIGUREHEAD, OldFigureheadEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(FLYER, FlyerEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(SNUFFER, SnufferEntity.createSnufferAttributes());
+        FabricDefaultAttributeRegistry.register(WRECKER, WreckerEntity.createWreckerAttributes());
+        FabricDefaultAttributeRegistry.register(POST_PUFFIN, PostPuffinEntity.createPuffinAttributes());
+        FabricDefaultAttributeRegistry.register(GALEHORN, GalehornEntity.createGalehornAttributes());
+        FabricDefaultAttributeRegistry.register(NETCASTER, NetcasterEntity.createNetcasterAttributes());
+        FabricDefaultAttributeRegistry.register(SALTWYRM, SaltwyrmEntity.createSaltwyrmAttributes());
         FabricDefaultAttributeRegistry.register(MAREN_OAKE, KeeperEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(YSOLDE_GANNET, KeeperEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(TOBIAH_FENN, KeeperEntity.createAttributes());
+        SpawnRestriction.register(SNUFFER, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
+        SpawnRestriction.register(NETCASTER, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
+        SpawnRestriction.register(WRECKER, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
+        SpawnRestriction.register(GALEHORN, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canStandOnTurf);
+        SpawnRestriction.register(POST_PUFFIN, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, ModEntities::canStandOnTurf);
         WizardingCraft.LOGGER.debug("Registered {} and all other entities", EntityType.getId(SEAT));
+    }
+
+    /** Grass, sand and bare rock are all the same to creatures of the shore, as long as they can see the sky. */
+    private static boolean canStandOnTurf(EntityType<? extends MobEntity> type, WorldAccess world, SpawnReason reason, BlockPos pos, Random random) {
+        BlockState ground = world.getBlockState(pos.down());
+        return world.getBaseLightLevel(pos, 0) > 8 && (ground.isIn(BlockTags.DIRT) || ground.isIn(BlockTags.SAND) || ground.isIn(BlockTags.BASE_STONE_OVERWORLD));
     }
 
     private static EntityType<KeeperEntity> keeper(String name, KeeperRole role) {

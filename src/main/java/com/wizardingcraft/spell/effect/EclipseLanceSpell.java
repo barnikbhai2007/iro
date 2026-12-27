@@ -16,6 +16,7 @@ import com.wizardingcraft.spell.SpellVfx;
 import com.wizardingcraft.spell.VfxPoint;
 import com.wizardingcraft.spell.VfxType;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
@@ -28,6 +29,8 @@ public final class EclipseLanceSpell implements SpellEffect.Tap, BoltImpact {
     private static final BoltFlight LINE = new BoltFlight(0.0, 24, 0.35F);
     private static final float DAMAGE = 999.0F;
     private static final float DAMAGE_TO_THE_UNYIELDING = 80.0F;
+    /** In the hands of somebody who is not a player it leaves people a chance. */
+    private static final float DAMAGE_OF_CREATURES = 18.0F;
     private static final int DIM_TICKS = 34;
     private static final float SUN_ON_WAND = 0.42F;
 
@@ -68,7 +71,8 @@ public final class EclipseLanceSpell implements SpellEffect.Tap, BoltImpact {
     @Override
     public void strike(SpellBoltEntity bolt, Entity target) {
         darken(bolt, target.getBoundingBox().getCenter(), Math.max(0.8F, target.getHeight() * 0.62F));
-        float damage = SpellTargeting.isUnyielding(target) ? DAMAGE_TO_THE_UNYIELDING * bolt.power() : DAMAGE;
+        float damage = bolt.getOwner() != null && !(bolt.getOwner() instanceof PlayerEntity) ? DAMAGE_OF_CREATURES * bolt.power()
+                : SpellTargeting.isUnyielding(target) ? DAMAGE_TO_THE_UNYIELDING * bolt.power() : DAMAGE;
         target.damage(ModDamageTypes.source(ModDamageTypes.ECLIPSE, bolt, bolt.getOwner()), damage);
     }
 

@@ -179,8 +179,8 @@ class Model:
             lo[over], hi[over] = mid[over] - half, mid[over] + half
             self.box(lo, hi, material, turn=(axis, 45 if a != 1 else -45) if tilt else None, about=mid, along='xyz'[over])
 
-    def cone(self, base, tip, bottom, top, material, sides=8, squash=1.0, phase=0.5, caps='both', along=1):
-        """Creatures only: a straight-sided cone or cylinder between two points."""
+    def cone(self, base, tip, bottom, top, material, sides=8, squash=1.0, phase=0.5, caps='both', along=1, hollow=False):
+        """Creatures only: a straight-sided cone or cylinder between two points. Things can be seen inside a hollow one."""
         base, tip = vec(base), vec(tip)
         up = tip - base
         length = np.linalg.norm(up)
@@ -206,13 +206,13 @@ class Model:
             if np.dot(normal, middle * vec(1, 0, 1)) < 0:
                 corners, normal = corners[::-1], -normal
             faces.append((f'side{i}', corners, normal / np.linalg.norm(normal), (0, -1, 0)))
-        if caps in ('both', 'bottom') and bottom > 1e-6:
-            faces.append(('bottom', low, (0, -1, 0), (0, 0, 1)))
-        if caps in ('both', 'top') and top > 1e-6:
-            faces.append(('top', high[::-1], (0, 1, 0), (0, 0, 1)))
+        ends = [('bottom', low, (0, -1, 0), (0, 0, 1)), ('top', high[::-1], (0, 1, 0), (0, 0, 1))]
+        walls = [(normal, np.asarray(c)[0] + base) for _, c, normal, _ in faces + ends]
+        faces += [end for end, width in zip(ends, (bottom, top)) if caps in ('both', end[0]) and width > 1e-6]
         wide = max(bottom, top)
         faces = [(n, np.asarray(c) + base, normal, down) for n, c, normal, down in faces]
-        return self._add(material, faces, base + vec(0, length / 2, 0), (wide * 2, length, wide * 2 * squash), along, turn=turn, origin=base)
+        return self._add(material, faces, base + vec(0, length / 2, 0), (wide * 2, length, wide * 2 * squash), along, turn=turn, origin=base,
+                         walls=walls, solid=not hollow)
 
     def hull(self, corners, material, turn=None, about=None, along=1, skip=()):
         """Creatures only: a box whose eight corners can sit anywhere, for wedges and tapered limbs.

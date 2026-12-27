@@ -15,6 +15,7 @@ import com.wizardingcraft.item.artifact.EbbMemory;
 import com.wizardingcraft.item.artifact.FogweaveMantleItem;
 import com.wizardingcraft.mana.ManaEngine;
 import com.wizardingcraft.network.WizardingNetworking;
+import com.wizardingcraft.post.PuffinPost;
 import com.wizardingcraft.registry.ModAttributes;
 import com.wizardingcraft.registry.ModBlockEntities;
 import com.wizardingcraft.registry.ModBlocks;
@@ -78,6 +79,7 @@ public final class WizardingCraft implements ModInitializer {
         // Last of those that change player data, so that what they change is sent in the same tick.
         WizardDataManager.registerLifecycle();
         SortingService.registerLifecycle();
+        PuffinPost.registerLifecycle();
         TidewellTravelService.registerLifecycle();
         SkerryRealm.registerLifecycle();
         WizCommand.register();

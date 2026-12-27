@@ -19,6 +19,10 @@ public final class ModDamageTypes {
     public static final RegistryKey<DamageType> BLEED = of("bleed");
     public static final RegistryKey<DamageType> ECLIPSE = of("eclipse");
     public static final RegistryKey<DamageType> THUNDERCLAP = of("thunderclap");
+    /** The cold around a Snuffer. */
+    public static final RegistryKey<DamageType> CHILL = of("chill");
+    /** Teeth of a Saltwyrm. */
+    public static final RegistryKey<DamageType> FANG = of("fang");
 
     private static final Set<RegistryKey<DamageType>> SPELLS = Set.of(BOLT, FLAME, BRINE, BLAST, BLEED, ECLIPSE);
 

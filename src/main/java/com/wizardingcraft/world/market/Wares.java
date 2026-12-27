@@ -141,6 +141,8 @@ final class Wares {
         onWall(plan, 1, 2, 5, Items.FEATHER);
         onWall(plan, -1, 2, 4, Items.PAPER);
         onWall(plan, 1, 2, 3, ModItems.FERRY_TOKEN);
+        // The postmen. Whoever brings them fish can take them along.
+        plan.resident(-4, 2, 1, 270.0F, ModEntities.POST_PUFFIN).resident(4, 2, 1, 90.0F, ModEntities.POST_PUFFIN).resident(1, 1, COUNTER, TO_THE_DOOR, ModEntities.POST_PUFFIN);
     }
 
     static void herbs(Blueprint plan) {

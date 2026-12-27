@@ -90,7 +90,9 @@ public enum VfxType {
     /** Steam that spills over the ground and hangs there for a while. Intensity is the radius in blocks. */
     BREW_CLOUD,
     /** Rings of a clock that turns back around the origin. Intensity is their radius in blocks. */
-    EBB;
+    EBB,
+    /** A knotted net over whoever the origin is pinned to. Intensity is its radius in blocks. */
+    NET;
 
     public static final PacketCodec<ByteBuf, VfxType> PACKET_CODEC = PacketCodecs.indexed(
             ValueLists.createIdToValueFunction(VfxType::ordinal, values(), ValueLists.OutOfBoundsHandling.ZERO),

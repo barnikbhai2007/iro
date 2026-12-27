@@ -13,10 +13,15 @@ import net.minecraft.block.PlantBlock;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.inventory.LootableInventory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.random.CheckedRandom;
+import net.minecraft.util.math.random.ChunkRandom;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.util.math.random.RandomSeed;
 import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.biome.source.BiomeSource;
@@ -215,6 +220,11 @@ public final class SkerryChunkGenerator extends ChunkGenerator {
         if (part != null) {
             part.residents.forEach(resident -> resident.moveIn(region));
         }
+        // And whatever roams about here.
+        ChunkPos pos = region.getCenterPos();
+        ChunkRandom random = new ChunkRandom(new CheckedRandom(RandomSeed.getSeed()));
+        random.setPopulationSeed(region.getSeed(), pos.getStartX(), pos.getStartZ());
+        SpawnHelper.populateEntities(region, region.getBiome(pos.getStartPos().withY(region.getTopY() - 1)), pos, random);
     }
 
     @Override

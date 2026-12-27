@@ -2,6 +2,7 @@ package com.wizardingcraft.client.network;
 
 import com.wizardingcraft.client.render.CrowdRenderer;
 import com.wizardingcraft.client.screen.KindlingScreen;
+import com.wizardingcraft.client.screen.PostScreen;
 import com.wizardingcraft.client.screen.TravelChartScreen;
 import com.wizardingcraft.client.state.ClientMatchState;
 import com.wizardingcraft.client.state.ClientWizardState;
@@ -13,6 +14,7 @@ import com.wizardingcraft.network.payload.FloatingTextPayload;
 import com.wizardingcraft.network.payload.LookThroughPayload;
 import com.wizardingcraft.network.payload.MatchHudPayload;
 import com.wizardingcraft.network.payload.OpenKindlingPayload;
+import com.wizardingcraft.network.payload.OpenPostPayload;
 import com.wizardingcraft.network.payload.OpenTravelChartPayload;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.network.payload.SyncWizardDataPayload;
@@ -40,5 +42,7 @@ public final class ClientPayloadReceivers {
                 (payload, context) -> TelescopeView.open(payload));
         ClientPlayNetworking.registerGlobalReceiver(OpenTravelChartPayload.ID,
                 (payload, context) -> context.client().setScreen(new TravelChartScreen(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(OpenPostPayload.ID,
+                (payload, context) -> context.client().setScreen(new PostScreen(payload)));
     }
 }

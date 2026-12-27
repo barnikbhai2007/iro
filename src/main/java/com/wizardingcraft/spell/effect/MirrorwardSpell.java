@@ -10,6 +10,7 @@ import com.wizardingcraft.spell.SpellVfx;
 import com.wizardingcraft.spell.VfxPoint;
 import com.wizardingcraft.spell.VfxType;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.ShulkerBulletEntity;
@@ -28,6 +29,7 @@ public final class MirrorwardSpell implements SpellEffect.Channel {
     public static final double HALF_WIDTH = 1.15;
     public static final double HALF_HEIGHT = 1.3;
     private static final int MAX_TICKS = 120;
+    private static final double MIN_RETURN_SPEED = 1.0;
 
     private static final SoundMix RAISE = SoundMix.of(SoundEvents.BLOCK_AMETHYST_CLUSTER_PLACE, 1.0F, 0.7F)
             .and(SoundEvents.BLOCK_BEACON_POWER_SELECT, 0.4F, 1.8F)
@@ -63,7 +65,8 @@ public final class MirrorwardSpell implements SpellEffect.Channel {
         return true;
     }
 
-    private static void ring(ServerWorld world, Vec3d at, Vec3d normal) {
+    /** What is heard and seen where something meets a pane. */
+    public static void ring(ServerWorld world, Vec3d at, Vec3d normal) {
         CLANG.playAt(world, at);
         SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.BURST, at)
                 .colors(0x8CF0DC, 0xE6FFFA).intensity(0.55F).ticks(12).build());
@@ -71,11 +74,41 @@ public final class MirrorwardSpell implements SpellEffect.Channel {
                 .colors(0xE6FFFA, 0x8CF0DC).intensity(14.0F).ticks(10).build());
     }
 
+    /** Whether something is about to fly through an upright pane that somebody holds in front of them. */
+    public static boolean meets(ProjectileEntity projectile, Vec3d middle, Vec3d normal) {
+        Vec3d from = projectile.getPos().subtract(middle);
+        Vec3d to = from.add(projectile.getVelocity());
+        double before = from.dotProduct(normal);
+        double after = to.dotProduct(normal);
+        if (before <= 0.0 || after > 0.0) {
+            return false;
+        }
+        Vec3d offset = from.lerp(to, before / (before - after));
+        return offset.horizontalLengthSquared() <= HALF_WIDTH * HALF_WIDTH && Math.abs(offset.y) <= HALF_HEIGHT;
+    }
+
+    /** Turns something around where it meets a pane. From then on it belongs to whoever holds the pane. */
+    public static void sendBack(LivingEntity holder, ProjectileEntity projectile, Vec3d contact, Vec3d normal) {
+        ring((ServerWorld) holder.getWorld(), contact, normal);
+        if (projectile instanceof ShulkerBulletEntity) {
+            // It would only turn round and come back to whoever it was meant for.
+            projectile.discard();
+            return;
+        }
+        double speed = Math.max(MIN_RETURN_SPEED, projectile.getVelocity().length());
+        projectile.deflect((turned, deflector, random) -> {
+            turned.setPosition(contact.add(normal.multiply(0.15)));
+            turned.setVelocity(normal.multiply(speed));
+            turned.setYaw((float) (MathHelper.atan2(normal.x, normal.z) * MathHelper.DEGREES_PER_RADIAN));
+            turned.setPitch((float) (MathHelper.atan2(normal.y, normal.horizontalLength()) * MathHelper.DEGREES_PER_RADIAN));
+            turned.velocityDirty = true;
+        }, holder, holder, true);
+    }
+
     /** The pane itself, which tilts and turns with its caster. */
     static final class Pane implements HeldSpell {
         private static final int RENEW_TICKS = 10;
         private static final double SEARCH_RADIUS = 6.0;
-        private static final double MIN_RETURN_SPEED = 1.0;
 
         private final int maxTicks;
         private Vec3d middle;
@@ -118,30 +151,13 @@ public final class MirrorwardSpell implements SpellEffect.Channel {
             for (ProjectileEntity projectile : cast.world().getEntitiesByClass(ProjectileEntity.class, area, Entity::isAlive)) {
                 Vec3d contact = crossing(projectile.getPos(), projectile.getPos().add(projectile.getVelocity()));
                 if (contact != null && !(projectile instanceof FishingBobberEntity)) {
-                    sendBack(cast.caster(), projectile, contact);
+                    sendBack(cast.caster(), projectile, contact, normal);
                 }
             }
             if (heldTicks % RENEW_TICKS == 1) {
                 show(cast, RENEW_TICKS + 6);
             }
             return true;
-        }
-
-        private void sendBack(ServerPlayerEntity caster, ProjectileEntity projectile, Vec3d contact) {
-            ring(caster.getServerWorld(), contact, normal);
-            if (projectile instanceof ShulkerBulletEntity) {
-                // It would only turn round and come back to whoever it was meant for.
-                projectile.discard();
-                return;
-            }
-            double speed = Math.max(MIN_RETURN_SPEED, projectile.getVelocity().length());
-            projectile.deflect((turned, deflector, random) -> {
-                turned.setPosition(contact.add(normal.multiply(0.15)));
-                turned.setVelocity(normal.multiply(speed));
-                turned.setYaw((float) (MathHelper.atan2(normal.x, normal.z) * MathHelper.DEGREES_PER_RADIAN));
-                turned.setPitch((float) (MathHelper.atan2(normal.y, normal.horizontalLength()) * MathHelper.DEGREES_PER_RADIAN));
-                turned.velocityDirty = true;
-            }, caster, caster, true);
         }
 
         private static void show(SpellCastContext cast, int ticks) {

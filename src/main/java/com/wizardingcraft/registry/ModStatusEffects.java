@@ -5,7 +5,9 @@ import com.wizardingcraft.effect.BleedingEffect;
 import com.wizardingcraft.effect.CalmEffect;
 import com.wizardingcraft.effect.FairwindEffect;
 import com.wizardingcraft.effect.MummeryEffect;
+import com.wizardingcraft.effect.NettedEffect;
 import com.wizardingcraft.effect.RestraintEffect;
+import com.wizardingcraft.effect.SaltedEffect;
 import com.wizardingcraft.effect.SlumberEffect;
 import com.wizardingcraft.effect.TomfooleryEffect;
 import com.wizardingcraft.spell.SpellCatalog;
@@ -27,6 +29,10 @@ public final class ModStatusEffects {
     public static final RegistryEntry<StatusEffect> MUMMERY = register("mummery", new MummeryEffect());
     public static final RegistryEntry<StatusEffect> CALM = register("calm", new CalmEffect());
     public static final RegistryEntry<StatusEffect> SLUMBER = register("slumber", new SlumberEffect());
+
+    // What creatures do.
+    public static final RegistryEntry<StatusEffect> NETTED = register("netted", new NettedEffect());
+    public static final RegistryEntry<StatusEffect> SALTED = register("salted", new SaltedEffect());
 
     private ModStatusEffects() {
     }

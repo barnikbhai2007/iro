@@ -13,15 +13,18 @@ import com.wizardingcraft.network.payload.FloatingTextPayload;
 import com.wizardingcraft.network.payload.LookThroughPayload;
 import com.wizardingcraft.network.payload.MatchHudPayload;
 import com.wizardingcraft.network.payload.OpenKindlingPayload;
+import com.wizardingcraft.network.payload.OpenPostPayload;
 import com.wizardingcraft.network.payload.OpenTravelChartPayload;
 import com.wizardingcraft.network.payload.ReachPayload;
 import com.wizardingcraft.network.payload.ReleaseSpellPayload;
 import com.wizardingcraft.network.payload.ScrollSpellPayload;
 import com.wizardingcraft.network.payload.SelectSpellPayload;
+import com.wizardingcraft.network.payload.SendPostPayload;
 import com.wizardingcraft.network.payload.SortingChoicePayload;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.network.payload.SyncWizardDataPayload;
 import com.wizardingcraft.network.payload.TidewellTravelPayload;
+import com.wizardingcraft.post.PuffinPost;
 import com.wizardingcraft.sorting.SortingService;
 import com.wizardingcraft.spell.SpellCastService;
 import com.wizardingcraft.travel.TidewellTravelService;
@@ -52,6 +55,7 @@ public final class WizardingNetworking {
         toServer.register(ReachPayload.ID, ReachPayload.CODEC);
         toServer.register(SortingChoicePayload.ID, SortingChoicePayload.CODEC);
         toServer.register(TidewellTravelPayload.ID, TidewellTravelPayload.CODEC);
+        toServer.register(SendPostPayload.ID, SendPostPayload.CODEC);
 
         PayloadTypeRegistry<RegistryByteBuf> toClient = PayloadTypeRegistry.playS2C();
         toClient.register(SyncWizardDataPayload.ID, SyncWizardDataPayload.CODEC);
@@ -62,6 +66,7 @@ public final class WizardingNetworking {
         toClient.register(OpenKindlingPayload.ID, OpenKindlingPayload.CODEC);
         toClient.register(LookThroughPayload.ID, LookThroughPayload.CODEC);
         toClient.register(OpenTravelChartPayload.ID, OpenTravelChartPayload.CODEC);
+        toClient.register(OpenPostPayload.ID, OpenPostPayload.CODEC);
     }
 
     public static void registerServerReceivers() {
@@ -88,5 +93,7 @@ public final class WizardingNetworking {
                 (payload, context) -> SortingService.handleAnswers(context.player(), payload.answers()));
         ServerPlayNetworking.registerGlobalReceiver(TidewellTravelPayload.ID,
                 (payload, context) -> TidewellTravelService.travel(context.player(), payload.destination()));
+        ServerPlayNetworking.registerGlobalReceiver(SendPostPayload.ID,
+                (payload, context) -> PuffinPost.send(context.player(), payload.puffin(), payload.destination()));
     }
 }

@@ -36,7 +36,7 @@ public class RestraintEffect extends StatusEffect {
 
     public static boolean holds(LivingEntity entity) {
         return entity.hasStatusEffect(ModStatusEffects.STONESTILL) || entity.hasStatusEffect(ModStatusEffects.RIMEBOUND)
-                || entity.hasStatusEffect(ModStatusEffects.SLUMBER);
+                || entity.hasStatusEffect(ModStatusEffects.SLUMBER) || entity.hasStatusEffect(ModStatusEffects.SALTED);
     }
 
     /** Whether a creature has stopped thinking for itself, because it is held or because it is laughing too hard. */

@@ -1,6 +1,7 @@
 """Every item that is not a block: sculpted wands, brooms and gear, and flat 16x16 icons."""
 from . import gear, icons, wands
 from .displays import BROOM, PADDLE, TOOL, TRINKET, WAND
+from .lang import CREATURES
 
 ID = 'wizardingcraft:item/'
 
@@ -23,6 +24,8 @@ def write(out):
         changes = {'overrides': [{'predicate': {ID + 'full': 1}, 'model': f'{ID}{name}_full'}]} if name == 'glimjar' else None
         out.model(f'item/{name}', build, (), SPECIAL.get(name, TRINKET), True, extra=changes)
     out.model('item/glimjar_full', gear.glimjar, (True,), TRINKET, True)
+    for name in CREATURES:
+        out.json(f'models/item/{name}_spawn_egg', {'parent': 'minecraft:item/template_spawn_egg'})
     for name, image in icons.every().items():
         out.image(f'textures/item/{name}', image)
         if name not in LAYERS:

@@ -76,6 +76,14 @@ public class SpellBoltEntity extends ProjectileEntity {
         return bolt;
     }
 
+    /** For casters who are not players. @param power multiplies what it does on impact */
+    public static SpellBoltEntity shootFor(LivingEntity caster, SpellDefinition spell, Vec3d from, Vec3d velocity, float power) {
+        SpellBoltEntity bolt = new SpellBoltEntity(ModEntities.SPELL_BOLT, caster.getWorld());
+        bolt.power = power;
+        bolt.launch(caster, spell, from, velocity);
+        return bolt;
+    }
+
     private void launch(LivingEntity caster, SpellDefinition spell, Vec3d from, Vec3d velocity) {
         setOwner(caster);
         dataTracker.set(SPELL, spell.id().toString());

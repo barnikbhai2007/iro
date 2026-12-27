@@ -1,9 +1,6 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "wizardingcraft:snuffer",
-      "required": false
-    }
+    "wizardingcraft:snuffer"
   ]
 }

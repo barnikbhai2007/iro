@@ -31,6 +31,7 @@ import com.wizardingcraft.client.vfx.effect.HeartsFx;
 import com.wizardingcraft.client.vfx.effect.HelixFx;
 import com.wizardingcraft.client.vfx.effect.IceFx;
 import com.wizardingcraft.client.vfx.effect.MistFx;
+import com.wizardingcraft.client.vfx.effect.NetFx;
 import com.wizardingcraft.client.vfx.effect.PaneFx;
 import com.wizardingcraft.client.vfx.effect.PartyHatFx;
 import com.wizardingcraft.client.vfx.effect.RippleFx;
@@ -38,6 +39,7 @@ import com.wizardingcraft.client.vfx.effect.RuneCircleFx;
 import com.wizardingcraft.client.vfx.effect.ShockwaveFx;
 import com.wizardingcraft.client.vfx.effect.SilhouetteFx;
 import com.wizardingcraft.client.vfx.effect.SlumberFx;
+import com.wizardingcraft.client.vfx.effect.SnufferFx;
 import com.wizardingcraft.client.vfx.effect.SparksFx;
 import com.wizardingcraft.client.vfx.effect.SpellFx;
 import com.wizardingcraft.client.vfx.effect.StarsFx;
@@ -51,6 +53,7 @@ import com.wizardingcraft.client.vfx.effect.WhaleFx;
 import com.wizardingcraft.client.vfx.effect.WickFx;
 import com.wizardingcraft.client.vfx.effect.bolt.BoltFx;
 import com.wizardingcraft.client.vfx.engine.FxStage;
+import com.wizardingcraft.entity.creature.SnufferEntity;
 import com.wizardingcraft.entity.galeball.CinderEntity;
 import com.wizardingcraft.entity.galeball.StraystarEntity;
 import com.wizardingcraft.entity.galeball.ThunderheadEntity;
@@ -130,6 +133,7 @@ public final class SpellVfxDirector {
             case SLUMBER -> show(effect, new SlumberFx(effect));
             case BREW_CLOUD -> show(effect, new BrewCloudFx(effect));
             case EBB -> show(effect, new EbbFx(effect));
+            case NET -> show(effect, new NetFx(effect));
         }
     }
 
@@ -168,6 +172,8 @@ public final class SpellVfxDirector {
             FxStage.play(new ThunderheadFx(storm));
         } else if (entity instanceof StraystarEntity star) {
             FxStage.play(new StraystarFx(star));
+        } else if (entity instanceof SnufferEntity snuffer) {
+            FxStage.play(new SnufferFx(snuffer));
         }
     }
 

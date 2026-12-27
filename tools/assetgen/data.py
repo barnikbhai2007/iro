@@ -20,6 +20,8 @@ DAMAGE = {
     'flame': {'effects': 'burning', 'exhaustion': 0.1, 'tags': ['is_fire']},
     'brine': {'effects': 'drowning', 'exhaustion': 0.0, 'tags': ['bypasses_armor']},
     'blast': {'effects': 'hurt', 'exhaustion': 0.1, 'tags': ['is_explosion', 'bypasses_cooldown']},
+    'chill': {'effects': 'freezing', 'exhaustion': 0.0, 'tags': ['bypasses_armor', 'no_knockback', 'is_freezing']},
+    'fang': {'effects': 'hurt', 'exhaustion': 0.1, 'tags': []},
     'bleed': {'effects': 'hurt', 'exhaustion': 0.0, 'tags': ['bypasses_armor', 'bypasses_cooldown', 'no_knockback']},
     'thunderclap': {'effects': 'hurt', 'exhaustion': 0.1, 'tags': ['bypasses_cooldown', 'no_knockback']},
     'eclipse': {'effects': 'hurt', 'exhaustion': 0.0, 'tags': [
@@ -27,14 +29,32 @@ DAMAGE = {
 }
 # Too great to be held still or lifted.
 UNYIELDING = ['minecraft:ender_dragon', 'minecraft:wither', 'minecraft:elder_guardian', 'minecraft:warden', {'id': '#c:bosses', 'required': False},
-              *(f'wizardingcraft:{name}' for name in ('maren_oake', 'ysolde_gannet', 'tobiah_fenn'))]
+              *(f'wizardingcraft:{name}' for name in ('maren_oake', 'ysolde_gannet', 'tobiah_fenn', 'wrecker', 'saltwyrm', 'saltwyrm_segment'))]
 
 # What can be put out and lit again without being broken.
 LAMPS = [*(f'minecraft:{name}' for name in ('torch', 'wall_torch', 'soul_torch', 'soul_wall_torch', 'lantern', 'soul_lantern', 'jack_o_lantern')),
          '#minecraft:candles', '#minecraft:candle_cakes', 'wizardingcraft:brass_lamp', 'wizardingcraft:brass_brazier']
 
 # Made of darkness, so that lamplight burns them.
-LIGHT_SHY = [{'id': 'wizardingcraft:snuffer', 'required': False}]
+LIGHT_SHY = ['wizardingcraft:snuffer']
+
+# What the game itself wants to know about creatures.
+KINDS = {
+    'arthropod': ['netcaster'],
+    'can_breathe_under_water': ['netcaster', 'saltwyrm', 'snuffer'],
+    'fall_damage_immune': ['snuffer', 'saltwyrm', 'post_puffin'],
+    'freeze_immune_entity_types': ['snuffer', 'saltwyrm'],
+}
+
+# What creatures leave behind: name, least, most, one more for each level of Looting, and how likely.
+DROPS = {
+    'snuffer': [('fogthread', 1, 2, 1, 1.0), ('glim', 0, 3, 1, 1.0)],
+    'wrecker': [('glim', 8, 16, 3, 1.0), ('lesson_page', 1, 1, 0, 1.0), ('lesson_page:eclipse_lance', 1, 1, 0, 0.25)],
+    'post_puffin': [('minecraft:feather', 0, 2, 1, 1.0)],
+    'galehorn': [('minecraft:mutton', 1, 3, 1, 1.0), ('minecraft:feather', 0, 2, 1, 1.0)],
+    'netcaster': [('minecraft:string', 1, 3, 1, 1.0), ('minecraft:prismarine_crystals', 0, 1, 1, 1.0), ('glim', 0, 2, 1, 1.0)],
+    'saltwyrm': [('saltwyrm_fang', 1, 2, 1, 1.0), ('glim', 20, 40, 5, 1.0), ('star_splinter', 1, 1, 0, 1.0), ('lesson_page', 1, 1, 0, 1.0)],
+}
 
 
 def _each_house(kind):
@@ -79,9 +99,35 @@ def write(out):
             followers.setdefault(rule, []).append(name)
     for rule, names in followers.items():
         tag(f'damage_type/{rule}', names)
+    for name, drops in DROPS.items():
+        out.data(f'wizardingcraft/loot_table/entities/{name}', {
+            'type': 'minecraft:entity', 'random_sequence': f'{ID}entities/{name}', 'pools': [_left_behind(*drop) for drop in drops]})
+    for kind, names in KINDS.items():
+        tag(f'entity_type/{kind}', names)
     out.data('wizardingcraft/tags/block/lamps', {'replace': False, 'values': LAMPS})
     out.data('wizardingcraft/tags/entity_type/unyielding', {'replace': False, 'values': UNYIELDING})
     out.data('wizardingcraft/tags/entity_type/light_shy', {'replace': False, 'values': LIGHT_SHY})
+
+
+def _left_behind(item, low, high, more, chance):
+    name, _, lesson = item.removeprefix('minecraft:').partition(':')
+    entry = {'type': 'minecraft:item', 'name': ('minecraft:' if item.startswith('minecraft:') else ID) + name}
+    functions = []
+    if high > 1 or low != high:
+        functions.append({'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': low, 'max': high}})
+    if more:
+        functions.append({'function': 'minecraft:enchanted_count_increase', 'enchantment': 'minecraft:looting',
+                          'count': {'type': 'minecraft:uniform', 'min': 0, 'max': more}})
+    if lesson:
+        functions.append({'function': 'minecraft:set_components', 'components': {ID + 'lesson': ID + lesson}})
+    elif name == 'lesson_page':
+        functions.append({'function': ID + 'random_lesson'})
+    if functions:
+        entry['functions'] = functions
+    pool = {'rolls': 1, 'entries': [entry]}
+    if chance < 1.0:
+        pool['conditions'] = [{'condition': 'minecraft:random_chance', 'chance': chance}]
+    return pool
 
 
 def _drops(name, slab, only=None):

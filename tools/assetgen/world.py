@@ -15,12 +15,15 @@ def write(out):
     out.data('wizardingcraft/worldgen/biome/skerry', _biome(
         {'sky_color': '#6FBBF5', 'fog_color': '#CDE9F6', 'water_color': '#2BA0D8', 'water_fog_color': '#0C4C70', 'grass_color': '#79C552', 'foliage_color': '#62B048'},
         'minecraft:music.overworld.cherry_grove', 0.8,
-        {'water_creature': [_flock('dolphin', 2, 1, 2), _flock('squid', 2, 1, 3)],
+        {'creature': [_flock(ID + 'post_puffin', 10, 2, 4)],
+         'water_creature': [_flock('dolphin', 2, 1, 2), _flock('squid', 2, 1, 3)],
          'water_ambient': [_flock('cod', 10, 3, 6), _flock('salmon', 5, 1, 4), _flock('tropical_fish', 8, 4, 8)]}))
     out.data('wizardingcraft/worldgen/biome/gnarlwood', _biome(
         {'sky_color': '#8FA6B0', 'fog_color': '#8E9F94', 'water_color': '#3F7F78', 'water_fog_color': '#16302C', 'grass_color': '#6C7F3E', 'foliage_color': '#596F34',
          'particle': {'options': {'type': 'minecraft:spore_blossom_air'}, 'probability': 0.004}},
-        'minecraft:music.overworld.old_growth_taiga', 0.7, {'ambient': [_flock('bat', 10, 2, 4)]}))
+        'minecraft:music.overworld.old_growth_taiga', 0.7,
+        {'monster': [_flock(ID + 'netcaster', 20, 1, 3), _flock(ID + 'snuffer', 8, 1, 1), _flock(ID + 'wrecker', 1, 1, 1)],
+         'creature': [_flock(ID + 'galehorn', 10, 2, 3)], 'ambient': [_flock('bat', 10, 2, 4)]}))
 
     for name, pools in CHESTS.items():
         out.data(f'wizardingcraft/loot_table/chests/{name}', {
@@ -45,7 +48,7 @@ def _biome(effects, music, temperature, spawners):
 
 
 def _flock(name, weight, low, high):
-    return {'type': f'minecraft:{name}', 'weight': weight, 'minCount': low, 'maxCount': high}
+    return {'type': name if ':' in name else f'minecraft:{name}', 'weight': weight, 'minCount': low, 'maxCount': high}
 
 
 # A page with this item name teaches some lesson, chosen when the chest is opened.
