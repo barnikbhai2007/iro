@@ -25,16 +25,17 @@ and [Fabric API](https://modrinth.com/mod/fabric-api) 0.104 or newer in your `mo
 
 ## Redraw the art
 
-Every texture and the language file are made by a script. The results are already in the repository, so
-you only need this after changing the script. It takes about 15 seconds.
+Every texture, model, blockstate, block drop and text is made by a script. The results are already in the
+repository, so you only need this after changing the script. It takes a few seconds.
 
 ```sh
 python3 -m pip install -r tools/requirements.txt
 python3 tools/generate_assets.py
 ```
 
-It owns the `textures`, `models`, `blockstates` and `lang` folders inside
-`src/main/resources/assets/wizardingcraft`. Files placed there by hand are deleted on the next run.
+It owns the `textures`, `models`, `blockstates`, `geometry` and `lang` folders inside
+`src/main/resources/assets/wizardingcraft`, and the loot tables and tags inside `src/main/resources/data`.
+Files placed there by hand are deleted on the next run.
 
 ## Settings
 
@@ -55,7 +56,7 @@ Lightning Flashes*. Both are in the Accessibility settings.
 ## Progress
 
 - [x] **Phase 1.** Project setup, config, networking, saved player data, effects engine
-- [ ] **Phase 2.** Asset generator: textures, 3D models, icons, menus, language file
+- [x] **Phase 2.** Asset generator: textures, 3D models, icons, menus, texts. All decorative blocks
 - [ ] **Phase 3.** Wands, mana, spell wheel, spells 1 to 10
 - [ ] **Phase 4.** Spells 11 to 20, spell clashes, training dummy
 - [ ] **Phase 5.** Brooms and Galeball, with bots for solo matches

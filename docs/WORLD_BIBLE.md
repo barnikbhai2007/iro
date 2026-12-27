@@ -13,16 +13,21 @@ Students keep the lamps lit, and the things that hunt in the dark want them out.
 rope and driftwood. Warm lamplight against teal and violet skies. Silhouettes are round and
 nautical: domes, buoys, bells, sails and spirals.
 
+**The style.** Low poly and simple, in Minecraft's own manner. Icons and signs are 16x16, House
+crests 32x32. Models are made of few boxes, set at 22.5 or 45 degrees where something slants.
+Every material has six tones of one clean, bright hue, with a dark line of that hue around it and
+never pure black. Only bare light (glows and shafts) is smooth. Everything else is pixels.
+
 ## The four Houses
 
 Full names are *House Kiln*, *House Briar*, *House Comet* and *House Tide*.
 
-| House | Mascot | Base | Shadow | Metal | Highlight | Perk |
+| House | Mascot | Cloth | Shadow | Light | Trim | Perk |
 |---|---|---|---|---|---|---|
-| **Kiln** | fire salamander climbing out of the flames | `#C4552D` | `#6E2A1A` | `#E08A4F` | `#FFD3A1` | +15% spell damage, +2 hearts below 50% health |
-| **Briar** | hare in a ring of thorns | `#5E7A2F` | `#2F4019` | `#B65C9E` | `#F0C2E4` | +20% potion duration, shorter *Thresher* cooldown |
-| **Comet** | moon moth flying up to a star | `#5A3E9B` | `#2C1D55` | `#D8CFAE` | `#FFF9E0` | +30 max mana, +20% mana regeneration |
-| **Tide** | sea turtle riding a wave | `#148A8A` | `#0A4549` | `#CFE9E4` | `#F4FFFC` | +25% defence, immune to poison and hunger |
+| **Kiln** | fire salamander | `#FA8A1E` orange | `#A63D06` | `#FFB454` | `#4A4A54` charcoal | +15% spell damage, +2 hearts below 50% health |
+| **Briar** | hare | `#66C92F` green | `#2B6E14` | `#9BE45C` | `#F4EDD3` cream | +20% potion duration, shorter *Thresher* cooldown |
+| **Comet** | moon moth | `#9259EE` purple | `#4A2196` | `#B88DFC` | `#F9C93B` gold | +30 max mana, +20% mana regeneration |
+| **Tide** | sea turtle | `#38A6F5` blue | `#1152A3` | `#7FCFFF` | `#EAF5FC` white | +25% defence, immune to poison and hunger |
 
 **Joining a House.** The *Kindling Lantern* asks five questions. When the last is answered
 its flame takes the colour of the House that fits you.
@@ -34,27 +39,29 @@ glowing water as points come in.
 
 | Material | Hex | Used for |
 |---|---|---|
-| Driftwood | `#A8937A` | Driftwood wand, Sandpiper broom |
-| Ashwood | `#CDB891` | Ashwood wand, Stormpetrel broom |
-| Blackthorn | `#4E3440` | Blackthorn wand |
-| Whalebone | `#E8DFC9` | Lodestar wand, Peregrine broom |
-| Heather straw | `#B5895E` | Broom tails |
-| Limewash | `#D9D1C0` | Academy walls |
-| Salt-worn brick | `#B3A892` | Academy accents |
-| Pale mortar | `#EFE9DB` | Joints and trim |
-| Verdigris | `#4F9D8A` | Roofs and gutters |
-| Lamp brass | `#C79A3E` | Fittings, bells, coins |
+| Driftwood | `#C09F70` | Driftwood wand, Sandpiper broom |
+| Ashwood | `#DCC587` | Ashwood wand, Stormpetrel broom |
+| Blackthorn | `#5C3E27` | Blackthorn wand |
+| Whalebone | `#EAE7D6` | Lodestar wand, Peregrine broom |
+| Heather straw | `#E2BD4A` | Broom tails |
+| Limewash | `#DDD8CB` | Academy walls |
+| Salt-worn brick | `#A8ACAB` | Foundations and accents |
+| Harbour slate | `#64768C` | Floors and lower roofs |
+| Deck timber | `#AC8242` | Floors, tables, piers |
+| Verdigris | `#5CB696` | Roofs, gutters, goal masts |
+| Brass | `#F5C132` | Fittings, bells, coins |
+| Sea-glass | `#4AE3CC` | Windows, floats, wand light |
 
-Outlines are always a dark, saturated shift of the local hue. Pure black is never used.
+`tools/assetgen/color.py` holds all six tones of each one.
 
 ## Wands
 
 | Id | Name | Silhouette | Bonus | Mana | Cooldown | Velocity |
 |---|---|---|---|---|---|---|
-| `driftwood_wand` | Driftwood & Storm-Petrel Plume | bleached double twist, rope-wound grip | +20% *Lantern Whale* and *Unhand* power | 1.0x | 1.0x | 1.1x |
-| `ashwood_wand` | Ashwood & Moonhare Whisker | straight, two silver ferrules, crescent pommel | faster wards, *Mirrorward* lasts +2 s | 0.9x | 0.85x | 1.0x |
-| `blackthorn_wand` | Blackthorn & Ember Coal | crooked, four thorn spurs, caged coal pommel | +25% combat and elemental damage | 1.1x | 1.0x | 1.2x |
-| `lodestar_wand` | The Lodestar | whalebone spiral on a brass core, star splinter floating off the tip | brightest effects, advantage in clashes | 0.75x | 0.7x | 1.35x |
+| `driftwood_wand` | Driftwood & Storm-Petrel Plume | bleached stepped rod, rope grip, a dangling feather | +20% *Lantern Whale* and *Unhand* power | 1.0x | 1.0x | 1.1x |
+| `ashwood_wand` | Ashwood & Moonhare Whisker | straight and pale, silver rings, crescent pommel, moonstone tip | faster wards, *Mirrorward* lasts +2 s | 0.9x | 0.85x | 1.0x |
+| `blackthorn_wand` | Blackthorn & Ember Coal | dark and crooked, thorn spurs, a live coal at the end | +25% combat and elemental damage | 1.1x | 1.0x | 1.2x |
+| `lodestar_wand` | The Lodestar | whalebone and gold, a fallen star floating between four gold claws | brightest effects, advantage in clashes | 0.75x | 0.7x | 1.35x |
 
 The **Wandwright's Box** opens with a gold swirl and a chime, and holds one wand chosen for you.
 
@@ -116,7 +123,7 @@ losing. Clicking faster, or holding the Lodestar, pushes it. The loser is thrown
 
 | Id | Name | Silhouette | Speed | Accel | Turn | Boost |
 |---|---|---|---|---|---|---|
-| `sandpiper_broom` | Sandpiper | short driftwood shaft, blunt tail | 16 b/s | 0.8 | fast | 1.3x |
+| `sandpiper_broom` | Sandpiper | short driftwood shaft, blunt straw tail | 16 b/s | 0.8 | fast | 1.3x |
 | `stormpetrel_broom` | Stormpetrel | swept ashwood shaft, forked tail | 23 b/s | 1.1 | sharp | 1.45x |
 | `peregrine_broom` | Peregrine | whalebone spine, folded-wing tail, brass footrests | 31 b/s | 1.5 | razor sharp | 1.6x, comet trail |
 
@@ -170,13 +177,18 @@ Keepers: **Maren Oake**, wandwright. **Captain Ysolde Gannet**, brooms and match
 ## Artifacts
 
 - **Fogweave Mantle.** A cloak of woven fog. Hides you, your armour and what you hold.
-- **Soundings Chart.** A round brass-rimmed sea chart. Every two seconds it sends out a ripple,
+- **Soundings Chart.** A brass-framed sea chart with an island on it. Every two seconds it sends out a ripple,
   and each living thing within 80 blocks answers with a named echo.
 - **Ebbglass.** A tide-glass on a chain. Turn it and the water runs upward, returning your
   position, health and mana to where they were 5 seconds ago. 30 s cooldown.
 - **Moonsalt and Tidewells.** Scatter moonsalt into a tidewell and the pool lights up
   silver-blue. Step in and choose any well you have found.
 - **Glimjar.** A stoppered jar. Uncork it to draw in nearby lights, and again to pour them out.
+
+## Lesson pages
+
+A *Lesson Page* teaches one spell to whoever reads it. Its sigil is stamped on the page. Maren Oake
+sells them, and they turn up in the chests of the Skerry.
 
 ## Creatures
 

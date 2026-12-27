@@ -240,7 +240,7 @@ def _furniture(b):
 
 def _houses(b):
     for house in HOUSES:
-        b.facing(f'{house}_shield', props.house_shield, house, poses=MOUNTED)
+        b.facing(f'{house}_shield', props.house_shield, house, poses=MOUNTED, flat_light=True)
         b.facing(f'{house}_armchair', props.armchair, house)
         b.facing(f'{house}_awning', props.awning, house)
         column = f'{house}_tide_column'
@@ -293,4 +293,4 @@ def _sport(b):
         b.out.mesh(name, fixtures.gate, (radius, name == 'crown_gate'))
         b.out.json(f'models/block/{name}', {'textures': {'particle': ID + 'galeball_mast'}})
         b.state(name, {'': {'model': ID + name}})
-        b.out.model(f'item/{name}', props.small_gate, (name,), MOUNTED, True)
+        b.out.model(f'item/{name}', props.small_gate, (name,), MOUNTED, True, flat_light=True)

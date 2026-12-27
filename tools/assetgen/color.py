@@ -1,6 +1,4 @@
 """Colours. Bright, clean and few: every material gets six tones of one hue, dark line first."""
-import colorsys
-
 import numpy as np
 
 
@@ -10,48 +8,11 @@ def rgb(value):
     return np.array([int(value[i:i + 2], 16) / 255 for i in (0, 2, 4)])
 
 
-def hex_of(color):
-    return '#' + ''.join(f'{int(round(float(np.clip(c, 0, 1)) * 255)):02X}' for c in color)
-
-
-def mix(a, b, t):
-    a, b = (rgb(c) if isinstance(c, str) else np.asarray(c) for c in (a, b))
-    return a + (b - a) * t
-
-
-def shift(color, hue=0.0, saturation=1.0, value=1.0):
-    """Turns the hue by a share of the circle and scales saturation and brightness."""
-    h, s, v = colorsys.rgb_to_hsv(*(rgb(color) if isinstance(color, str) else np.clip(color, 0, 1)))
-    return np.array(colorsys.hsv_to_rgb((h + hue) % 1.0, min(1.0, s * saturation), min(1.0, v * value)))
-
-
-def _towards(color, target, amount):
-    """Moves a hue the short way round towards another, for warm lights and cool shadows."""
-    h, s, v = colorsys.rgb_to_hsv(*np.clip(color, 0, 1))
-    away = ((target - h + 0.5) % 1.0) - 0.5
-    return np.array(colorsys.hsv_to_rgb((h + np.clip(away, -amount, amount)) % 1.0, s, v))
-
-
 class Ramp:
     """Tones of one material from its outline up to its brightest highlight."""
 
     def __init__(self, *stops):
         self.stops = np.array([rgb(s) if isinstance(s, str) else s for s in stops])
-
-    @classmethod
-    def around(cls, base, contrast=1.0, warm=0.12, cool=0.70):
-        """Builds a ramp from one colour. Shadows drift to a cool hue and highlights to a warm one."""
-        base = rgb(base) if isinstance(base, str) else base
-        tones = []
-        for step, (value, saturation) in enumerate(((0.26, 1.35), (0.44, 1.28), (0.70, 1.12), (1.0, 1.0), (1.22, 0.86), (1.45, 0.62))):
-            value = 1 + (value - 1) * contrast
-            color = shift(base, 0, saturation, 1)
-            color = _towards(color, cool if step < 3 else warm, abs(step - 3) * 0.018)
-            grown = color * value
-            # Once a channel is full, more light shows as a paler colour.
-            over = max(0.0, grown.max() - 1.0)
-            tones.append(np.clip(grown + over * 0.5, 0, 1))
-        return cls(*tones)
 
     def at(self, t):
         """Colour for a brightness of 0 to 1. Takes arrays."""

@@ -19,28 +19,37 @@ iro/
 │   ├── PHASES.md                               P1  what each phase has to deliver
 │   └── SHOWCASE_CHECKLIST.md                   P8  shot list and in-game test checklist
 ├── tools/
-│   ├── generate_assets.py                      P1  writes every texture, model, blockstate and en_us.json
+│   ├── generate_assets.py                      P1  writes every texture, model, blockstate, loot table and text
 │   ├── requirements.txt                        P1  numpy and Pillow
 │   └── assetgen/
-│       ├── output.py, noise.py                 P1  saves files, seamless noise
-│       ├── fx.py                               P1  paints the effect textures
-│       ├── lang.py                             P1  every text in the game
-│       └── models, icons, sigils, crests, menus                                           P2
+│       ├── output.py, noise.py                 P1  saves files in parallel, seamless noise
+│       ├── color.py                            P2  the palette: six tones per material
+│       ├── sprites.py, icons.py, sigils.py     P2  pixel art: item icons, spell sigils, crests
+│       ├── surfaces.py                         P2  16x16 building textures, the tideglass picture
+│       ├── model.py, material.py               P2  boxes to models, with baked and shaded textures
+│       ├── wands.py, gear.py, displays.py      P2  wands, brooms, artifacts and how they are held
+│       ├── props.py, fixtures.py, blocks.py    P2  furniture, banners and gates, all blockstates
+│       ├── menus.py                            P2  parchment, spell wheel, HUD, chart, mod icon
+│       ├── fx.py                               P1  the effect textures
+│       ├── data.py                             P2  drops and block tags
+│       └── lang.py                             P1  every text in the game
 │
 ├── src/main/resources/
 │   ├── fabric.mod.json                         P1
 │   ├── wizardingcraft.mixins.json              P1  common mixins, first ones arrive in P3
 │   ├── assets/wizardingcraft/
 │   │   ├── lang/en_us.json                     P1  generated
-│   │   ├── textures/fx/                        P1  generated, high-resolution effect art
-│   │   ├── icon.png                            P2
+│   │   ├── textures/fx/                        P1  generated effect art
+│   │   ├── icon.png                            P2  generated
 │   │   ├── blockstates/  models/  textures/    P2  generated
-│   │   └── sounds.json                         P2  generated
+│   │   └── geometry/                           P2  generated, shapes for things that move
+│   ├── data/minecraft/tags/                    P2  generated
 │   └── data/wizardingcraft/
+│       ├── loot_table/blocks/                  P2  generated
 │       ├── tags/                               P3
 │       ├── dimension/  dimension_type/         P6  the Skerry realm
 │       ├── worldgen/biome/                     P6
-│       ├── loot_table/                         P6
+│       ├── loot_table/chests/                  P6
 │       └── recipe/  advancement/               P8
 │
 ├── src/main/java/com/wizardingcraft/
@@ -66,7 +75,7 @@ iro/
 │   │       ├── SpellVfxPayload.java            P1  server → client
 │   │       └── MatchHudPayload.java            P1  server → client
 │   ├── house/
-│   │   ├── House.java                     P1  the four Houses and their colours
+│   │   ├── House.java                          P1  the four Houses and their colours
 │   │   ├── HousePointsState.java               P1  saved world-wide points
 │   │   └── HousePerks.java                     P6
 │   ├── sorting/
@@ -85,8 +94,10 @@ iro/
 │   │   ├── effect/                             P3  spells 1-10, one class each
 │   │   │                                       P4  spells 11-20, one class each
 │   │   └── clash/SpellClash.java, SpellClashManager.java                                  P4
-│   ├── registry/                               P3  items, entities, components
-│   │                                           P4  status effects, P6 blocks, P8 creative tab
+│   ├── registry/
+│   │   ├── ModBlocks.java                      P2  every block and its item
+│   │   ├── ModBlockEntities.java, ModEntities.java                                        P2
+│   │   └── ...                                 P3  items, components, P4 status effects, P8 creative tab
 │   ├── item/
 │   │   ├── WandItem.java, WandKind.java, WandwrightBoxItem.java                           P3
 │   │   ├── BroomItem.java, CinderItem.java, StormPaddleItem.java                          P5
@@ -97,6 +108,7 @@ iro/
 │   ├── entity/
 │   │   ├── spell/                              P3  bolts, Mirrorward, Safe Harbor, Wicklight
 │   │   │                                       P4  Lantern Whale, crescents, Eclipse Lance
+│   │   ├── SeatEntity.java                     P2  holds whoever sits on a bench or chair
 │   │   ├── OldFigureheadEntity.java            P4  training dummy
 │   │   ├── galeball/                           P5  Cinder, Thunderhead, Straystar, bot flyers
 │   │   ├── npc/                                P6  Maren Oake, Captain Ysolde Gannet, brewing master
@@ -107,13 +119,21 @@ iro/
 │   │   └── BroomEntity.java, BroomKind.java, BroomCalling.java                            P5
 │   ├── galeball/
 │   │   ├── MatchPhase.java, MatchAnnouncement.java                                        P1
+│   │   ├── GateKind.java                       P2  the three gates, their size and worth
 │   │   ├── GaleballMatch.java, MatchManager.java, GaleballField.java, Gate.java           P5
 │   │   └── ai/                                 P5  Runner, Gatekeeper and Stargazer pilots
 │   ├── travel/
 │   │   ├── Tidewell.java, TidewellNetwork.java, TidewellTravelService.java                P1
 │   │   └── TidegatePortal.java                 P6
-│   ├── block/                                  P6  glass floats, tideglass, braziers, banners,
-│   │   │                                           House doors, Tide-Columns, lectern, telescope
+│   ├── block/
+│   │   ├── PropBlock.java, FacingPropBlock.java, Support.java, Shapes.java                P2
+│   │   ├── RunBlock.java, RunPart.java         P2  tables and benches that join into one
+│   │   ├── BenchBlock.java, ArmchairBlock.java, Sittable.java                             P2
+│   │   ├── GlassFloatBlock.java, BrazierBlock.java, BrassLampBlock.java, TideglassBlock.java  P2
+│   │   ├── HouseBannerBlock.java, ShipBellBlock.java, HarborCrateBlock.java               P2
+│   │   ├── HeatherBlock.java, FeastPlatterBlock.java, GaleballMastBlock.java, GateBlock.java  P2
+│   │   ├── entity/                             P2  what floats, banners and gates need to be drawn
+│   │   ├── ...                                 P6  House doors, Tide-Columns, lectern, telescope
 │   │   └── brewing/                            P7  Magical Cauldron, tidewell basin
 │   ├── brewing/                                P7  cauldron recipes and the five brews
 │   ├── world/
@@ -151,8 +171,14 @@ iro/
 │   ├── hud/MatchHud.java, ThrowArcPreview.java                                            P5
 │   ├── screen/KindlingScreen.java              P6
 │   ├── screen/TravelChartScreen.java, SoundingsChartOverlay.java                          P7
-│   └── render/                                 P3-P7  entity models and renderers, per phase
+│   └── render/
+│       ├── WizardRenderers.java                P2  layers and renderers of all blocks and entities
+│       ├── model/                              P2  block and item models with glowing and glass parts
+│       ├── mesh/                               P2  our own shapes, made of parts that can be posed
+│       ├── block/                              P2  floats that bob, banners that wave, goal gates
+│       └── ...                                 P3-P7  creatures, keepers and flyers, per phase
 │
 ├── src/test/java/com/wizardingcraft/           P1  config, save format, packets, quiz, spell table
-└── src/gametest/java/com/wizardingcraft/       P1  the same systems on a real server, in a real world
+└── src/gametest/java/com/wizardingcraft/       P1  the same systems and the blocks in a real world, and
+                                                    a check that nothing lacks a picture, model, name or drop
 ```

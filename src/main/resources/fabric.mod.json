@@ -8,6 +8,7 @@
     "barnikbhai2007"
   ],
   "license": "All-Rights-Reserved",
+  "icon": "assets/wizardingcraft/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [

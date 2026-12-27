@@ -17,18 +17,20 @@ Gradle project, entrypoints, config file, all eight packets, saved player data, 
 
 ## Phase 2: art
 
-`tools/generate_assets.py` draws all textures, models, blockstates and the language file.
+`tools/generate_assets.py` draws all textures, models, blockstates, loot tables, tags and the language file,
+low poly and in Minecraft's own simple style.
 
-- Hero items are sculpted from many cuboids with angled parts, never flat sprites: four wands, three
+- Hero items are built from several boxes with slanted parts, never flat sprites: four wands, three
   brooms, the Straystar, the Cinder, the Storm Paddle, the Kindling Lantern and the artifacts.
 - Wands point forward along the crosshair in first and third person.
 - Blocks: glass float (light 14, no gravity, flickering flame), goal mast with octagonal gates in three
-  sizes, House banners and shields with 32x32 crests, cauldron with animated liquid, lectern, pedestal,
-  academy building blocks.
-- 16x16 item icons, 32x32 spell sigils and crests: light from the top left, three tones, dark saturated
-  outlines and no pure black.
-- GUI art: parchment with gold corner filigree for the spell wheel, the Kindling, the Soundings Chart and
+  sizes, waving House banners, shields with 32x32 crests, furniture that joins up and can be sat on,
+  academy building blocks, and the living tideglass vault.
+- 16x16 item icons and spell sigils, 32x32 crests: light from the top left, few clean tones, a dark line of
+  the same hue and no pure black.
+- GUI art: parchment with gold corners for the spell wheel, the Kindling, the Soundings Chart and
   tidewell travel. Mana bar, active-spell badge and match scoreboard.
+- Creatures, keepers and worn robes are modelled in the phase that animates them.
 
 ## Phase 3: wands and spells 1 to 10
 

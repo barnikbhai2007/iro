@@ -1,5 +1,6 @@
 {
   "credit": "Made by tools/generate_assets.py",
+  "gui_light": "front",
   "texture_size": [
     64,
     32

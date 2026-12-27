@@ -62,15 +62,17 @@ def vignette():
     return light(smoothstep(0.42, 1.16, edge) ** 1.5)
 
 
-def flare(size=32):
-    """A star of light: four long rays, four short ones and a solid middle."""
+def flare(size=64):
+    """A star of light: four long rays, four short ones and a solid middle. The rays thin out and dim towards their ends."""
     x, y = middle(size)
     r = np.hypot(x, y)
-    out = np.select([r < 3.2, r < 5.2, r < 7.4], [1.0, 0.6, 0.25], 0.0)
+    out = np.select([r < 5, r < 7.6, r < 10.5], [1.0, 0.6, 0.25], 0.0)
     slant_x, slant_y = (x + y) * math.sqrt(0.5), (x - y) * math.sqrt(0.5)
-    for along, across, reach, wide in ((x, y, 16, 3.0), (y, x, 16, 3.0), (slant_x, slant_y, 9, 2.2), (slant_y, slant_x, 9, 2.2)):
-        thin = wide * np.clip(1 - np.abs(along) / reach, 0, 1)
-        out = np.maximum(out, np.select([np.abs(across) < thin * 0.6, np.abs(across) < thin], [1.0, 0.5], 0.0))
+    for along, across, reach, wide in ((x, y, 32, 3.6), (y, x, 32, 3.6), (slant_x, slant_y, 18, 2.8), (slant_y, slant_x, 18, 2.8)):
+        out_there = np.abs(along) / reach
+        thin = np.maximum(wide * (1 - out_there), 0.75) * (out_there < 1)
+        dim = np.select([out_there < 0.42, out_there < 0.62, out_there < 0.82], [1.0, 0.75, 0.5], 0.25)
+        out = np.maximum(out, dim * np.select([np.abs(across) < thin * 0.6, np.abs(across) < thin], [1.0, 0.5], 0.0))
     return light(out)
 
 
