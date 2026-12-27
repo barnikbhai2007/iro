@@ -1,0 +1,30 @@
+{
+  "parent": "wizardingcraft:snuffer",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:glim"
+    },
+    "frame": "goal",
+    "title": {
+      "translate": "advancements.wizardingcraft.wrecker.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.wrecker.description"
+    }
+  },
+  "criteria": {
+    "wrecker": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "wizardingcraft:wrecker"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wrecker"
+    ]
+  ]
+}

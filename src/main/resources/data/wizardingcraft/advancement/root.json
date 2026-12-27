@@ -1,0 +1,67 @@
+{
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:driftwood_wand"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancements.wizardingcraft.root.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.root.description"
+    },
+    "background": "wizardingcraft:textures/block/saltworn_bricks_0.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_driftwood_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:driftwood_wand"
+          }
+        ]
+      }
+    },
+    "has_ashwood_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:ashwood_wand"
+          }
+        ]
+      }
+    },
+    "has_blackthorn_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:blackthorn_wand"
+          }
+        ]
+      }
+    },
+    "has_lodestar_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:lodestar_wand"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_driftwood_wand",
+      "has_ashwood_wand",
+      "has_blackthorn_wand",
+      "has_lodestar_wand"
+    ]
+  ]
+}

@@ -1,6 +1,7 @@
 package com.wizardingcraft.spell.clash;
 
 import com.wizardingcraft.WizardingCraft;
+import com.wizardingcraft.advancement.Deed;
 import com.wizardingcraft.entity.spell.SpellBoltEntity;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.spell.HeldSpells;
@@ -185,6 +186,7 @@ public final class SpellClash {
             return;
         }
         Side loser = winner == home ? away : home;
+        Deed.WON_CLASH.by(winner.duelist);
         Vec3d middle = loser.duelist.getBoundingBox().getCenter();
         Vec3d toWinner = winner.duelist.getBoundingBox().getCenter().subtract(middle);
         // In front of the loser instead of around them, so that they get to see it.

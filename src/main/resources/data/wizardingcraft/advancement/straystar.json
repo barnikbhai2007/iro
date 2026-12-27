@@ -1,0 +1,28 @@
+{
+  "parent": "wizardingcraft:broom",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:straystar"
+    },
+    "frame": "goal",
+    "title": {
+      "translate": "advancements.wizardingcraft.straystar.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.straystar.description"
+    }
+  },
+  "criteria": {
+    "caught_straystar": {
+      "trigger": "wizardingcraft:deed",
+      "conditions": {
+        "deed": "caught_straystar"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "caught_straystar"
+    ]
+  ]
+}

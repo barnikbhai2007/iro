@@ -1,0 +1,28 @@
+{
+  "parent": "wizardingcraft:skerry",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:post_puffin_spawn_egg"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancements.wizardingcraft.post.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.post.description"
+    }
+  },
+  "criteria": {
+    "puffin_delivered": {
+      "trigger": "wizardingcraft:deed",
+      "conditions": {
+        "deed": "puffin_delivered"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "puffin_delivered"
+    ]
+  ]
+}

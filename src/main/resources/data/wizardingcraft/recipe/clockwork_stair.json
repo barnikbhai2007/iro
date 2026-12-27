@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LPL",
+    "PCP",
+    "LPL"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:clock"
+    },
+    "P": {
+      "item": "wizardingcraft:brass_plating"
+    },
+    "L": {
+      "item": "wizardingcraft:limewash_brick_stairs"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:clockwork_stair",
+    "count": 1
+  }
+}

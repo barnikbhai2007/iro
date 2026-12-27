@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TTT",
+    "TBT",
+    "TTT"
+  ],
+  "key": {
+    "T": {
+      "item": "wizardingcraft:mown_turf"
+    },
+    "B": {
+      "item": "minecraft:bone_meal"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:pale_mown_turf",
+    "count": 8
+  }
+}

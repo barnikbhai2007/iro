@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "wizardingcraft:peregrine_broom"
+      }
+    },
+    "has_what_it_takes": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:stormpetrel_broom"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_what_it_takes"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "wizardingcraft:peregrine_broom"
+    ]
+  }
+}

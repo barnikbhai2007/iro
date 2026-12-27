@@ -1,0 +1,28 @@
+{
+  "parent": "wizardingcraft:first_lesson",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:cormorant_lectern"
+    },
+    "frame": "challenge",
+    "title": {
+      "translate": "advancements.wizardingcraft.every_spell.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.every_spell.description"
+    }
+  },
+  "criteria": {
+    "knows_every_spell": {
+      "trigger": "wizardingcraft:deed",
+      "conditions": {
+        "deed": "knows_every_spell"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "knows_every_spell"
+    ]
+  ]
+}

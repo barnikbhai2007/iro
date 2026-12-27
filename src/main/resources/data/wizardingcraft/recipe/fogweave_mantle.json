@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "F F",
+    "FSF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "wizardingcraft:fogthread"
+    },
+    "S": {
+      "item": "wizardingcraft:star_splinter"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:fogweave_mantle",
+    "count": 1
+  }
+}

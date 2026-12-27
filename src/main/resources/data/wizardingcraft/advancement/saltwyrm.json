@@ -1,0 +1,30 @@
+{
+  "parent": "wizardingcraft:wrecker",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:saltwyrm_fang"
+    },
+    "frame": "challenge",
+    "title": {
+      "translate": "advancements.wizardingcraft.saltwyrm.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.saltwyrm.description"
+    }
+  },
+  "criteria": {
+    "saltwyrm": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "wizardingcraft:saltwyrm"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "saltwyrm"
+    ]
+  ]
+}

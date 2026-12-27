@@ -1,0 +1,28 @@
+{
+  "parent": "wizardingcraft:root",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:magical_cauldron"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancements.wizardingcraft.brew.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.brew.description"
+    }
+  },
+  "criteria": {
+    "brewed": {
+      "trigger": "wizardingcraft:deed",
+      "conditions": {
+        "deed": "brewed"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "brewed"
+    ]
+  ]
+}

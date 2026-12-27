@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "P",
+    "P",
+    "P"
+  ],
+  "key": {
+    "P": {
+      "item": "wizardingcraft:brass_plating"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:galeball_mast",
+    "count": 4
+  }
+}

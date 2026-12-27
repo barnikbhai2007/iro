@@ -109,7 +109,7 @@ public final class ResourceTests implements FabricGameTest {
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void everyModelFindsItsPicturesAndParents(TestContext context) {
         List<String> faults = new ArrayList<>();
-        for (String file : files("models", ".json")) {
+        for (String file : files(ASSETS + "models", ".json")) {
             JsonObject model = json(file);
             if (model.has("parent")) {
                 ours(model.get("parent").getAsString()).ifPresent(id -> need(faults, "models/" + id + ".json"));
@@ -122,7 +122,7 @@ public final class ResourceTests implements FabricGameTest {
                 }
             }
         }
-        for (String file : files("geometry", ".json")) {
+        for (String file : files(ASSETS + "geometry", ".json")) {
             String name = file.substring(file.lastIndexOf('/') + 1).replace(".json", "");
             need(faults, "textures/entity/" + name + ".png");
         }
@@ -192,17 +192,17 @@ public final class ResourceTests implements FabricGameTest {
         return FabricLoader.getInstance().getModContainer(WizardingCraft.MOD_ID).flatMap(mod -> mod.findPath(file));
     }
 
-    private static List<String> files(String folder, String ending) {
-        Path root = find(ASSETS + folder).orElseThrow();
+    static List<String> files(String folder, String ending) {
+        Path root = find(folder).orElseThrow();
         try (Stream<Path> all = Files.walk(root)) {
             return all.filter(path -> path.toString().endsWith(ending))
-                    .map(path -> ASSETS + folder + "/" + root.relativize(path).toString().replace('\\', '/')).toList();
+                    .map(path -> folder + "/" + root.relativize(path).toString().replace('\\', '/')).toList();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
     }
 
-    private static JsonObject json(String file) {
+    static JsonObject json(String file) {
         try {
             return JsonParser.parseString(Files.readString(find(file).orElseThrow())).getAsJsonObject();
         } catch (IOException e) {
@@ -210,7 +210,7 @@ public final class ResourceTests implements FabricGameTest {
         }
     }
 
-    private static void report(TestContext context, List<String> faults) {
+    static void report(TestContext context, List<String> faults) {
         if (faults.isEmpty()) {
             context.complete();
         } else {

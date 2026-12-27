@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GCG",
+    "C C",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "wizardingcraft:galeball_mast"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:middle_gate",
+    "count": 1
+  }
+}

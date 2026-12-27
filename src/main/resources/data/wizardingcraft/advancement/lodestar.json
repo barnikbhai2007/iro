@@ -1,0 +1,32 @@
+{
+  "parent": "wizardingcraft:saltwyrm",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:lodestar_wand"
+    },
+    "frame": "challenge",
+    "title": {
+      "translate": "advancements.wizardingcraft.lodestar.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.lodestar.description"
+    }
+  },
+  "criteria": {
+    "has_lodestar_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:lodestar_wand"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_lodestar_wand"
+    ]
+  ]
+}

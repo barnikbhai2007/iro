@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "wizardingcraft:limewash_bricks"
+  },
+  "result": {
+    "id": "wizardingcraft:carved_limewash",
+    "count": 1
+  }
+}

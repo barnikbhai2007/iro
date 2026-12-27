@@ -1,0 +1,30 @@
+{
+  "parent": "wizardingcraft:skerry",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:brass_lamp"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancements.wizardingcraft.snuffer.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.snuffer.description"
+    }
+  },
+  "criteria": {
+    "snuffer": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "wizardingcraft:snuffer"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "snuffer"
+    ]
+  ]
+}

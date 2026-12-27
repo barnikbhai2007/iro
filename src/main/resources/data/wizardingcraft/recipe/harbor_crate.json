@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PKP",
+    "K K",
+    "PKP"
+  ],
+  "key": {
+    "P": {
+      "item": "wizardingcraft:deck_planks"
+    },
+    "K": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:harbor_crate",
+    "count": 1
+  }
+}

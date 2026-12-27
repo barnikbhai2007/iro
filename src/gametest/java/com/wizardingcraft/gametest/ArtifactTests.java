@@ -67,13 +67,16 @@ public class ArtifactTests implements FabricGameTest {
             useItem(player);
             context.assertTrue(player.getEquippedStack(EquipmentSlot.CHEST).isOf(ModItems.FOGWEAVE_MANTLE), "using the mantle should put it on");
             context.assertTrue(FogweaveMantleItem.hides(player) && player.isInvisible(), "the wearer should be hidden");
+            // Players of tests do not tick by themselves, and that is when the game looks what somebody has put on.
+            player.playerTick();
         });
-        context.runAtTick(20, () -> {
-            context.assertTrue(husk.getTarget() == null && !husk.canTarget(player), "the husk should have lost the player");
+        context.runAtTick(6, () -> context.addInstantFinalTask(() -> {
+            // It may well have found a player of the test next door by now.
+            context.assertTrue(husk.getTarget() != player && !husk.canTarget(player), "the husk should have lost the player");
             player.equipStack(EquipmentSlot.CHEST, ItemStack.EMPTY);
             context.assertTrue(!player.isInvisible() && husk.canTarget(player), "without the mantle everybody sees the player");
-            SpellRange.finish(context, player);
-        });
+            TestPlayers.leave(player);
+        }));
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 300)

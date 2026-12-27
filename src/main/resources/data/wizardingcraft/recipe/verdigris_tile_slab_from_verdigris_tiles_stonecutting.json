@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "wizardingcraft:verdigris_tiles"
+  },
+  "result": {
+    "id": "wizardingcraft:verdigris_tile_slab",
+    "count": 2
+  }
+}

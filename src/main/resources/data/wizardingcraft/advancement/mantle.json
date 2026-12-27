@@ -1,0 +1,32 @@
+{
+  "parent": "wizardingcraft:skerry",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:fogweave_mantle"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancements.wizardingcraft.mantle.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.mantle.description"
+    }
+  },
+  "criteria": {
+    "has_fogweave_mantle": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:fogweave_mantle"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_fogweave_mantle"
+    ]
+  ]
+}

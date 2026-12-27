@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "wizardingcraft:verdigris_tiles"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:verdigris_tile_slab",
+    "count": 6
+  }
+}

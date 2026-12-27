@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "wizardingcraft:comet_shield"
+      }
+    },
+    "has_what_it_takes": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:purple_dye"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_what_it_takes"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "wizardingcraft:comet_shield"
+    ]
+  }
+}

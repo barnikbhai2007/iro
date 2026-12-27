@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "K K"
+  ],
+  "key": {
+    "P": {
+      "item": "wizardingcraft:deck_planks"
+    },
+    "K": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:hall_bench",
+    "count": 2
+  }
+}

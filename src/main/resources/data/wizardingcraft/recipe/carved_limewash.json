@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "S",
+    "S"
+  ],
+  "key": {
+    "S": {
+      "item": "wizardingcraft:limewash_brick_slab"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:carved_limewash",
+    "count": 1
+  }
+}

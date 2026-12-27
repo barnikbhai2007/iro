@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "wizardingcraft:leaded_seaglass"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:leaded_seaglass_pane",
+    "count": 16
+  }
+}

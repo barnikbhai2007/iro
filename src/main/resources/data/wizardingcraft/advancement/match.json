@@ -1,0 +1,28 @@
+{
+  "parent": "wizardingcraft:broom",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:storm_paddle"
+    },
+    "frame": "goal",
+    "title": {
+      "translate": "advancements.wizardingcraft.match.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.match.description"
+    }
+  },
+  "criteria": {
+    "won_match": {
+      "trigger": "wizardingcraft:deed",
+      "conditions": {
+        "deed": "won_match"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "won_match"
+    ]
+  ]
+}

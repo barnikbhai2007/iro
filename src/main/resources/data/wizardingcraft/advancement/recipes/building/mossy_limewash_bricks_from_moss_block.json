@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "wizardingcraft:mossy_limewash_bricks_from_moss_block"
+      }
+    },
+    "has_what_it_takes": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:limewash_bricks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_what_it_takes"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "wizardingcraft:mossy_limewash_bricks_from_moss_block"
+    ]
+  }
+}

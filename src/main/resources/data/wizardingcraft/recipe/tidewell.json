@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BSB",
+    "BWB",
+    "BBB"
+  ],
+  "key": {
+    "S": {
+      "item": "wizardingcraft:star_splinter"
+    },
+    "W": {
+      "item": "minecraft:water_bucket"
+    },
+    "B": {
+      "item": "wizardingcraft:saltworn_bricks"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:tidewell",
+    "count": 1
+  }
+}

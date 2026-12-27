@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B  ",
+    "BB ",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "wizardingcraft:deck_planks"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:deck_stairs",
+    "count": 4
+  }
+}

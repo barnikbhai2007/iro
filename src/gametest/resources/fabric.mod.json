@@ -24,7 +24,9 @@
       "com.wizardingcraft.gametest.LootTests",
       "com.wizardingcraft.gametest.SkerrywickServiceTests",
       "com.wizardingcraft.gametest.BlockTests",
-      "com.wizardingcraft.gametest.ResourceTests"
+      "com.wizardingcraft.gametest.ResourceTests",
+      "com.wizardingcraft.gametest.SurvivalTests",
+      "com.wizardingcraft.gametest.ShowcaseTests"
     ]
   },
   "mixins": [

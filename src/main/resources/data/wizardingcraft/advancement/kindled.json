@@ -1,0 +1,28 @@
+{
+  "parent": "wizardingcraft:skerry",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:kindling_lantern"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancements.wizardingcraft.kindled.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.kindled.description"
+    }
+  },
+  "criteria": {
+    "kindled": {
+      "trigger": "wizardingcraft:deed",
+      "conditions": {
+        "deed": "kindled"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "kindled"
+    ]
+  ]
+}

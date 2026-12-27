@@ -1,5 +1,6 @@
 package com.wizardingcraft.item;
 
+import com.wizardingcraft.advancement.Deed;
 import com.wizardingcraft.data.WizardDataManager;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.registry.ModComponents;
@@ -67,6 +68,7 @@ public class LessonPageItem extends Item {
                 return TypedActionResult.fail(page);
             }
             WizardDataManager.update(player, data -> data.withSpellLearned(spell.id()).withSelectedSpell(spell.id()));
+            Deed.LEARNED_SPELL.by(player);
             player.incrementStat(Stats.USED.getOrCreateStat(this));
             page.decrementUnlessCreative(1, player);
             celebrate(player, spell);

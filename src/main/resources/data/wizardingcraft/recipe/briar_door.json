@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wizardingcraft:door",
+  "pattern": [
+    "PDP",
+    "PPP",
+    "PPP"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:lime_dye"
+    },
+    "P": {
+      "item": "wizardingcraft:deck_planks"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:briar_door",
+    "count": 1
+  }
+}

@@ -1,10 +1,12 @@
 package com.wizardingcraft.data;
 
 import com.wizardingcraft.WizardingCraft;
-import com.wizardingcraft.network.payload.SyncWizardDataPayload;
+import com.wizardingcraft.advancement.Deed;
 import com.wizardingcraft.house.HousePointsState;
 import com.wizardingcraft.mana.ManaEngine;
 import com.wizardingcraft.mana.ManaFlow;
+import com.wizardingcraft.network.payload.SyncWizardDataPayload;
+import com.wizardingcraft.spell.SpellCatalog;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -66,6 +68,9 @@ public final class WizardDataManager {
         if (!after.equals(before)) {
             player.setAttached(WizardAttachments.WIZARD_DATA, after);
             DIRTY.add(player.getUuid());
+            if (after.knownSpells().size() > before.knownSpells().size() && after.knownSpells().containsAll(SpellCatalog.allIds())) {
+                Deed.KNOWS_EVERY_SPELL.by(player);
+            }
         }
         return after;
     }

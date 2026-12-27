@@ -1,5 +1,6 @@
 package com.wizardingcraft.sorting;
 
+import com.wizardingcraft.advancement.Deed;
 import com.wizardingcraft.data.WizardDataManager;
 import com.wizardingcraft.house.House;
 import com.wizardingcraft.house.HousePerks;
@@ -72,6 +73,7 @@ public final class SortingService {
     public static void joinHouse(ServerPlayerEntity player, House house) {
         WizardDataManager.update(player, data -> data.withHouse(house));
         HousePerks.refresh(player);
+        Deed.KINDLED.by(player);
 
         player.networkHandler.sendPacket(new TitleFadeS2CPacket(6, 80, 24));
         player.networkHandler.sendPacket(new SubtitleS2CPacket(

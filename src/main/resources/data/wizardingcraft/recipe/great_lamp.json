@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GLG",
+    "CCC"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:sea_lantern"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:great_lamp",
+    "count": 1
+  }
+}

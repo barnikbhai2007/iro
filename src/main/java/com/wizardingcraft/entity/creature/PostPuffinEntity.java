@@ -1,5 +1,6 @@
 package com.wizardingcraft.entity.creature;
 
+import com.wizardingcraft.advancement.Deed;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.post.PostAddress;
 import com.wizardingcraft.post.PuffinPost;
@@ -286,6 +287,9 @@ public class PostPuffinEntity extends TameableShoulderEntity implements Fluttere
             finish();
             CALL.playOn(this);
         } else {
+            if (from.person()) {
+                Deed.PUFFIN_DELIVERED.by(world.getServer().getPlayerManager().getPlayer(from.id()));
+            }
             takeOff(ItemStack.EMPTY, from, from);
         }
     }

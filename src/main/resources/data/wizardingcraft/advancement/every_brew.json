@@ -1,0 +1,84 @@
+{
+  "parent": "wizardingcraft:brew",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:fairwind_cordial"
+    },
+    "frame": "goal",
+    "title": {
+      "translate": "advancements.wizardingcraft.every_brew.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.every_brew.description"
+    }
+  },
+  "criteria": {
+    "has_kelpmend_tonic": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:kelpmend_tonic"
+          }
+        ]
+      }
+    },
+    "has_fairwind_cordial": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:fairwind_cordial"
+          }
+        ]
+      }
+    },
+    "has_mummers_draught": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:mummers_draught"
+          }
+        ]
+      }
+    },
+    "has_calmwater_philtre": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:calmwater_philtre"
+          }
+        ]
+      }
+    },
+    "has_lullwater": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:lullwater"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_kelpmend_tonic"
+    ],
+    [
+      "has_fairwind_cordial"
+    ],
+    [
+      "has_mummers_draught"
+    ],
+    [
+      "has_calmwater_philtre"
+    ],
+    [
+      "has_lullwater"
+    ]
+  ]
+}

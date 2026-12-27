@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  S",
+    " F ",
+    "L  "
+  ],
+  "key": {
+    "S": {
+      "item": "wizardingcraft:star_splinter"
+    },
+    "F": {
+      "item": "minecraft:rabbit_hide"
+    },
+    "L": {
+      "item": "minecraft:stripped_birch_log"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:ashwood_wand",
+    "count": 1
+  }
+}

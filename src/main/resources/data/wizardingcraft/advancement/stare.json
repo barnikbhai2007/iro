@@ -1,0 +1,28 @@
+{
+  "parent": "wizardingcraft:wrecker",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:tideglass"
+    },
+    "frame": "goal",
+    "title": {
+      "translate": "advancements.wizardingcraft.stare.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.stare.description"
+    }
+  },
+  "criteria": {
+    "mirrored_stare": {
+      "trigger": "wizardingcraft:deed",
+      "conditions": {
+        "deed": "mirrored_stare"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mirrored_stare"
+    ]
+  ]
+}

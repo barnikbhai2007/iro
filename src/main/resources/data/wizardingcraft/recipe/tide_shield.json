@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "wizardingcraft:shield",
+  "pattern": [
+    "DPD",
+    "PPP",
+    " P "
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:light_blue_dye"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:tide_shield",
+    "count": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "wizardingcraft:leggings",
+  "pattern": [
+    "WWW",
+    "WSW",
+    "W W"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:purple_wool"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:comet_leggings",
+    "count": 1
+  }
+}

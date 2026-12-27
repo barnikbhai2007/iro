@@ -1,0 +1,28 @@
+{
+  "parent": "wizardingcraft:root",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:lesson_page"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancements.wizardingcraft.first_lesson.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.first_lesson.description"
+    }
+  },
+  "criteria": {
+    "learned_spell": {
+      "trigger": "wizardingcraft:deed",
+      "conditions": {
+        "deed": "learned_spell"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "learned_spell"
+    ]
+  ]
+}

@@ -30,7 +30,10 @@ public final class WizCommand {
                 .then(TravelCommand.branch())
                 .then(HouseCommand.kindleBranch())
                 .then(HouseCommand.branch())
-                .then(GaleballCommand.branch())));
+                .then(GaleballCommand.branch())
+                .then(ShowcaseCommand.kitBranch())
+                .then(ShowcaseCommand.bossBranch())
+                .then(ShowcaseCommand.cinematicBranch())));
     }
 
     private static int spawn(ServerCommandSource source, Site site) throws CommandSyntaxException {

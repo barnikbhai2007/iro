@@ -29,6 +29,7 @@ import com.wizardingcraft.client.vfx.FloatingTexts;
 import com.wizardingcraft.client.vfx.LastLightSky;
 import com.wizardingcraft.client.vfx.ScreenFlash;
 import com.wizardingcraft.client.vfx.ScreenGloom;
+import com.wizardingcraft.client.vfx.SkyGlide;
 import com.wizardingcraft.client.vfx.SpellVfxDirector;
 import com.wizardingcraft.client.vfx.TransientLights;
 import com.wizardingcraft.client.vfx.WandTip;
@@ -87,6 +88,7 @@ public final class WizardingCraftClient implements ClientModInitializer {
         BallWatch.tick(client);
         CrowdRenderer.tick(client.world);
         LastLightSky.tick();
+        SkyGlide.tick(client.world);
         MatchHud.tick();
         ActiveSpellHud.tick();
         ClashHud.tick();
@@ -114,6 +116,7 @@ public final class WizardingCraftClient implements ClientModInitializer {
         BallWatch.reset();
         CrowdRenderer.reset();
         LastLightSky.reset();
+        SkyGlide.reset();
         MatchHud.reset();
         ActiveSpellHud.reset();
         ClashHud.reset();

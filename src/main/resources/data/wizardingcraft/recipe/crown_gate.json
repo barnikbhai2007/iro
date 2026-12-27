@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GSG",
+    "C C",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "wizardingcraft:galeball_mast"
+    },
+    "S": {
+      "item": "wizardingcraft:star_splinter"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:crown_gate",
+    "count": 1
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "wizardingcraft:root",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:blackthorn_wand"
+    },
+    "frame": "goal",
+    "title": {
+      "translate": "advancements.wizardingcraft.clash.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.clash.description"
+    }
+  },
+  "criteria": {
+    "won_clash": {
+      "trigger": "wizardingcraft:deed",
+      "conditions": {
+        "deed": "won_clash"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "won_clash"
+    ]
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "FSF",
+    "GBG",
+    "FSF"
+  ],
+  "key": {
+    "B": {
+      "item": "wizardingcraft:stormpetrel_broom"
+    },
+    "S": {
+      "item": "wizardingcraft:star_splinter"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "F": {
+      "item": "minecraft:feather"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:peregrine_broom",
+    "count": 1
+  }
+}

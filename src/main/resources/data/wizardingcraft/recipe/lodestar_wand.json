@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SNS",
+    "DAB",
+    "SFS"
+  ],
+  "key": {
+    "F": {
+      "item": "wizardingcraft:saltwyrm_fang"
+    },
+    "N": {
+      "item": "minecraft:nether_star"
+    },
+    "S": {
+      "item": "wizardingcraft:star_splinter"
+    },
+    "D": {
+      "item": "wizardingcraft:driftwood_wand"
+    },
+    "A": {
+      "item": "wizardingcraft:ashwood_wand"
+    },
+    "B": {
+      "item": "wizardingcraft:blackthorn_wand"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:lodestar_wand",
+    "count": 1
+  }
+}

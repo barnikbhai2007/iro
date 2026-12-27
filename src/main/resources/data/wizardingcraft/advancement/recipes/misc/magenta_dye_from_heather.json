@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "wizardingcraft:magenta_dye_from_heather"
+      }
+    },
+    "has_what_it_takes": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:heather"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_what_it_takes"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "wizardingcraft:magenta_dye_from_heather"
+    ]
+  }
+}

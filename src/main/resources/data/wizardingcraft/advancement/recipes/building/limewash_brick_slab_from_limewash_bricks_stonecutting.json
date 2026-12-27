@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "wizardingcraft:limewash_brick_slab_from_limewash_bricks_stonecutting"
+      }
+    },
+    "has_what_it_takes": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:limewash_bricks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_what_it_takes"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "wizardingcraft:limewash_brick_slab_from_limewash_bricks_stonecutting"
+    ]
+  }
+}

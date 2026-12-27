@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  K",
+    "HK ",
+    "HH "
+  ],
+  "key": {
+    "H": {
+      "item": "wizardingcraft:heather_straw"
+    },
+    "K": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:sandpiper_broom",
+    "count": 1
+  }
+}

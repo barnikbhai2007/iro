@@ -110,6 +110,31 @@ QUESTIONS = [
     ]),
 ]
 
+# The title and the text of every advancement.
+ADVANCEMENTS = {
+    'root': ('Wizarding Craft', 'Hold a wand of your own'),
+    'first_lesson': ('Do Try This at Home', 'Learn a spell from a lesson page'),
+    'every_spell': ('Top of the Class', 'Know all twenty spells'),
+    'clash': ('After You. No, After You', 'Win a spell clash'),
+    'brew': ('Stir Until It Glows', 'Finish a brew in a Magical Cauldron'),
+    'every_brew': ('A Full Stillroom Shelf', 'Get hold of all five brews'),
+    'broom': ('Feet Off the Ground', 'Ride a broom'),
+    'match': ('Home Before the Horn', 'Win a Galeball match'),
+    'straystar': ('Quick Hands', 'Catch the Straystar in a match'),
+    'skerry': ('Mind the Tide', 'Reach the Skerry'),
+    'kindled': ('It Knows Where You Belong', 'Let the Kindling Lantern choose your House'),
+    'tidewell': ('In at One End, Out at the Other', 'Travel by tidewell'),
+    'mantle': ('Who Said That?', 'Get hold of a Fogweave Mantle'),
+    'every_artifact': ('Deep Pockets', 'Own the Fogweave Mantle, the Soundings Chart, an Ebbglass, a Glimjar and some Moonsalt'),
+    'galehorn': ('Manners Make the Galehorn', 'Bow to a Galehorn and win its trust'),
+    'post': ('Signed, Sealed, Slightly Damp', 'Have a puffin deliver a parcel for you'),
+    'snuffer': ('Lights Back On', 'Defeat a Snuffer'),
+    'wrecker': ('Out of the Fog', 'Defeat a Wrecker in a duel'),
+    'stare': ('A Taste of Its Own Gaze', "Throw a Saltwyrm's stare back at it"),
+    'saltwyrm': ('Worth Its Salt', 'Defeat a Saltwyrm'),
+    'lodestar': ('Three Become One', 'Make or find the Lodestar'),
+}
+
 MESSAGES = {
     'cast.refused.no_wand': 'You need a wand in hand to cast %s',
     'cast.refused.not_learned': "You haven't learned %s yet",
@@ -224,6 +249,23 @@ MESSAGES = {
     'place.field': 'Galeball Field',
     'place.gnarlwood': 'Gnarlwood Ring',
     'clash.push': 'Click fast!',
+    'command.kit.showcase': '%s has everything for a showcase, and knows all twenty spells',
+    'command.kit.seeker': '%s is dressed for a Galeball match',
+    'command.boss.wrecker': 'A Wrecker steps out of the fog',
+    'command.boss.snuffers': 'The lights are going out',
+    'command.boss.saltwyrm': 'Something is coming closer, under the ground',
+    'command.boss.dismissed': '%s of them are gone again',
+    'command.boss.nobody': 'There was nobody to send away',
+    'command.boss.peaceful': 'They stay away in peaceful worlds. %s',
+    'command.boss.peaceful.change': '[Make it normal]',
+    'command.boss.harmless': 'In your game mode they leave you alone. %s',
+    'command.boss.harmless.change': '[Fight in survival]',
+    'command.click': 'Click to run %s',
+    'command.cinematic.golden_hour': 'The sun is going down, and stays there',
+    'command.cinematic.starry_night': 'The stars are coming out, and stay there',
+    'command.cinematic.storm': 'A storm is coming up, and it stays',
+    'command.cinematic.end': 'Time and weather go on as before',
+    'command.cinematic.nothing': 'Time and weather already go their own way',
     'command.galeball.no_field': 'There is no Galeball field near. %s',
     'command.galeball.no_field.build': '[Raise one here]',
     'command.galeball.no_field.build.hint': 'Click to run /wiz spawn field',
@@ -505,6 +547,9 @@ def write(out):
     for key, text in MESSAGES.items():
         kind, name = key.split('.', 1)
         add(kind, name, text)
+    for name, (title, text) in ADVANCEMENTS.items():
+        add('advancements', f'{name}.title', title)
+        add('advancements', f'{name}.description', text)
     for number, (question, answers) in enumerate(QUESTIONS, 1):
         add('kindling', f'question.{number}', question)
         for letter, answer in enumerate(answers, 1):

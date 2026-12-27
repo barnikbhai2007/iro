@@ -1,0 +1,30 @@
+{
+  "parent": "wizardingcraft:skerry",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:heather"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancements.wizardingcraft.galehorn.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.galehorn.description"
+    }
+  },
+  "criteria": {
+    "galehorn": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": {
+          "type": "wizardingcraft:galehorn"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "galehorn"
+    ]
+  ]
+}

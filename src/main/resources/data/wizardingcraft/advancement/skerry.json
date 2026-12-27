@@ -1,0 +1,28 @@
+{
+  "parent": "wizardingcraft:root",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:ferry_token"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancements.wizardingcraft.skerry.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.skerry.description"
+    }
+  },
+  "criteria": {
+    "arrives": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "wizardingcraft:skerrywick"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "arrives"
+    ]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "wizardingcraft:tide_column",
+  "pattern": [
+    "CDC",
+    "GSG",
+    "CGC"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:light_blue_dye"
+    },
+    "S": {
+      "item": "wizardingcraft:star_splinter"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:tide_tide_column",
+    "count": 1
+  }
+}

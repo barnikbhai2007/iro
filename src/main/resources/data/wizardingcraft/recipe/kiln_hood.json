@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "wizardingcraft:hood",
+  "pattern": [
+    "WWW",
+    "WSW"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:orange_wool"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:kiln_hood",
+    "count": 1
+  }
+}

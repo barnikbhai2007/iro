@@ -20,10 +20,12 @@ import com.wizardingcraft.registry.ModAttributes;
 import com.wizardingcraft.registry.ModBlockEntities;
 import com.wizardingcraft.registry.ModBlocks;
 import com.wizardingcraft.registry.ModComponents;
+import com.wizardingcraft.registry.ModCriteria;
 import com.wizardingcraft.registry.ModEntities;
 import com.wizardingcraft.registry.ModItems;
 import com.wizardingcraft.registry.ModLoot;
 import com.wizardingcraft.registry.ModStatusEffects;
+import com.wizardingcraft.showcase.CinematicSky;
 import com.wizardingcraft.sorting.SortingService;
 import com.wizardingcraft.spell.HeldSpells;
 import com.wizardingcraft.spell.SpellTimers;
@@ -57,6 +59,7 @@ public final class WizardingCraft implements ModInitializer {
         ModEntities.register();
         ModItems.register();
         ModLoot.register();
+        ModCriteria.register();
         WizardAttachments.register();
         WizardingNetworking.registerPayloadTypes();
         WizardingNetworking.registerServerReceivers();
@@ -82,6 +85,7 @@ public final class WizardingCraft implements ModInitializer {
         PuffinPost.registerLifecycle();
         TidewellTravelService.registerLifecycle();
         SkerryRealm.registerLifecycle();
+        CinematicSky.registerLifecycle();
         WizCommand.register();
 
         LOGGER.info("The lamps of Skerrywick are lit");

@@ -1,5 +1,6 @@
 package com.wizardingcraft.travel;
 
+import com.wizardingcraft.advancement.Deed;
 import com.wizardingcraft.block.TidewellBlock;
 import com.wizardingcraft.data.WizardData;
 import com.wizardingcraft.data.WizardDataManager;
@@ -116,6 +117,7 @@ public final class TidewellTravelService {
         player.teleport(world, arrival.x, arrival.y, arrival.z, destination.facing(), 0.0F);
         player.fallDistance = 0.0F;
         splash(world, arrival);
+        Deed.TRAVELLED_BY_WELL.by(player);
     }
 
     private static boolean isAtOpenWell(ServerPlayerEntity player, TidewellNetwork network) {

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GSG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "wizardingcraft:leaded_seaglass"
+    },
+    "S": {
+      "item": "wizardingcraft:star_splinter"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:tideglass",
+    "count": 8
+  }
+}

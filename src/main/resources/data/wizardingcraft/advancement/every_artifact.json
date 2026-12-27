@@ -1,0 +1,84 @@
+{
+  "parent": "wizardingcraft:mantle",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:soundings_chart"
+    },
+    "frame": "goal",
+    "title": {
+      "translate": "advancements.wizardingcraft.every_artifact.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.every_artifact.description"
+    }
+  },
+  "criteria": {
+    "has_fogweave_mantle": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:fogweave_mantle"
+          }
+        ]
+      }
+    },
+    "has_soundings_chart": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:soundings_chart"
+          }
+        ]
+      }
+    },
+    "has_ebbglass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:ebbglass"
+          }
+        ]
+      }
+    },
+    "has_glimjar": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:glimjar"
+          }
+        ]
+      }
+    },
+    "has_moonsalt": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "wizardingcraft:moonsalt"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_fogweave_mantle"
+    ],
+    [
+      "has_soundings_chart"
+    ],
+    [
+      "has_ebbglass"
+    ],
+    [
+      "has_glimjar"
+    ],
+    [
+      "has_moonsalt"
+    ]
+  ]
+}

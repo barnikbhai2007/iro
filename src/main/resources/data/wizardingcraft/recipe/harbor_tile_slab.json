@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "wizardingcraft:harbor_tiles"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:harbor_tile_slab",
+    "count": 6
+  }
+}

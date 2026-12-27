@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "CLC"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:lectern"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:cormorant_lectern",
+    "count": 1
+  }
+}

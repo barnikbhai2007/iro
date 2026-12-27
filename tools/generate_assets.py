@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes every texture, model, blockstate, language file, loot table and tag of Wizarding Craft.
+"""Makes every texture, model, blockstate, language file, loot table, recipe, advancement and tag of Wizarding Craft.
 
     python3 -m pip install -r tools/requirements.txt
     python3 tools/generate_assets.py
@@ -8,17 +8,18 @@ The results go straight into src/main/resources. Running it again gives the same
 byte, so only real changes show up in git.
 
 To redo only some parts, name them: effects, menus, items, creatures, keepers, beasts, skins,
-blocks, words, data, world.
+blocks, words, data, world, recipes, advancements.
 
     python3 tools/generate_assets.py items blocks
 """
 import argparse
 import time
 
-from assetgen import beasts, blocks, creatures, data, fx, items, keepers, lang, menus, skins, world
+from assetgen import advancements, beasts, blocks, creatures, data, fx, items, keepers, lang, menus, recipes, skins, world
 from assetgen.output import Output
 
-PARTS = {'effects': fx, 'menus': menus, 'items': items, 'creatures': creatures, 'keepers': keepers, 'beasts': beasts, 'skins': skins, 'blocks': blocks, 'words': lang, 'data': data, 'world': world}
+PARTS = {'effects': fx, 'menus': menus, 'items': items, 'creatures': creatures, 'keepers': keepers, 'beasts': beasts, 'skins': skins, 'blocks': blocks,
+         'words': lang, 'data': data, 'world': world, 'recipes': recipes, 'advancements': advancements}
 
 
 def main():

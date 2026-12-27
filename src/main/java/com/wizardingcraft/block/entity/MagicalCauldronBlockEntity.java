@@ -1,7 +1,8 @@
 package com.wizardingcraft.block.entity;
 
-import com.wizardingcraft.block.MagicalCauldronBlock;
+import com.wizardingcraft.advancement.Deed;
 import com.wizardingcraft.block.MagicalCauldronBlock.Contents;
+import com.wizardingcraft.block.MagicalCauldronBlock;
 import com.wizardingcraft.brewing.Brew;
 import com.wizardingcraft.brewing.BrewPart;
 import com.wizardingcraft.network.payload.FloatingTextPayload;
@@ -184,6 +185,7 @@ public class MagicalCauldronBlockEntity extends BlockEntity {
             tell(stirrer, describe());
         } else if (++stirs >= STIRS) {
             finish(world, made.get());
+            Deed.BREWED.by(stirrer);
         }
         changed();
     }

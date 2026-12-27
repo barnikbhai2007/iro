@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CSC",
+    "CKC"
+  ],
+  "key": {
+    "K": {
+      "item": "minecraft:cauldron"
+    },
+    "S": {
+      "item": "wizardingcraft:star_splinter"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:magical_cauldron",
+    "count": 1
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "wizardingcraft:root",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:sandpiper_broom"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancements.wizardingcraft.broom.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.broom.description"
+    }
+  },
+  "criteria": {
+    "rides": {
+      "trigger": "minecraft:started_riding",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "vehicle": {
+                "type": "wizardingcraft:broom"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "rides"
+    ]
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wizardingcraft:door",
+  "pattern": [
+    "PDP",
+    "PPP",
+    "PPP"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:purple_dye"
+    },
+    "P": {
+      "item": "wizardingcraft:deck_planks"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:comet_door",
+    "count": 1
+  }
+}

@@ -1,5 +1,6 @@
 package com.wizardingcraft.entity.creature;
 
+import com.wizardingcraft.advancement.Deed;
 import com.wizardingcraft.item.artifact.FogweaveMantleItem;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.registry.ModDamageTypes;
@@ -125,7 +126,8 @@ public class SaltwyrmEntity extends HostileEntity {
     private static final int DAZED_TICKS = 80;
     private static final float DAZED_WEAKNESS = 1.6F;
 
-    private static final double DEPTH = 3.6;
+    /** So far below the ground it burrows. */
+    public static final double DEPTH = 3.6;
     private static final int LONGEST_BURROW = 70;
     private static final double LEAP_SPEED = 1.15;
     private static final double LEAP_REACH = 2.8;
@@ -506,6 +508,7 @@ public class SaltwyrmEntity extends HostileEntity {
     private void seeItself(ServerWorld world, ServerPlayerEntity player) {
         MIRRORED.playOn(this);
         turn(Mood.DAZED);
+        Deed.MIRRORED_STARE.by(player);
         SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.BEAM, player.getEyePos()).target(eyes()).colors(AMBER, SALT).intensity(0.7F).ticks(14).build());
         SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.BURST, eyes()).colors(SALT, 0xFFFFFF).intensity(1.6F).ticks(18).build());
         SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.STARS, VfxPoint.on(this, 2.0)).colors(0xFFD84D, 0xFFF6C8)

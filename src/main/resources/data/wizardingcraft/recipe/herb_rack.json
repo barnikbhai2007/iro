@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "KKK",
+    "HFH"
+  ],
+  "key": {
+    "H": {
+      "item": "wizardingcraft:heather"
+    },
+    "F": {
+      "item": "minecraft:fern"
+    },
+    "K": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:herb_rack",
+    "count": 1
+  }
+}

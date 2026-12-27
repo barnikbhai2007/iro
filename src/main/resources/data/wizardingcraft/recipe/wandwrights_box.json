@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "PSP",
+    "PPP"
+  ],
+  "key": {
+    "S": {
+      "item": "wizardingcraft:star_splinter"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:wandwrights_box",
+    "count": 1
+  }
+}

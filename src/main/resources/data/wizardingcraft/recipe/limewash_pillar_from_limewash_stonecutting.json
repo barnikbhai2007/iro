@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "wizardingcraft:limewash"
+  },
+  "result": {
+    "id": "wizardingcraft:limewash_pillar",
+    "count": 1
+  }
+}

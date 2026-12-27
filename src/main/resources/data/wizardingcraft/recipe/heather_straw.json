@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HHH"
+  ],
+  "key": {
+    "H": {
+      "item": "wizardingcraft:heather"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:heather_straw",
+    "count": 3
+  }
+}

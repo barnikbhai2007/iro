@@ -415,7 +415,8 @@ public final class GaleballTests implements FabricGameTest {
             }
             context.assertTrue(seen.containsAll(EnumSet.of(MatchPhase.COUNTDOWN, MatchPhase.PLAYING, MatchPhase.LAST_LIGHT, MatchPhase.FINISHED)), "it only went through " + seen);
             context.assertTrue(match.home().score() + match.away().score() >= GaleballMatch.STAR_POINTS, "somebody should have scored");
-            context.assertTrue(outside.isEmpty(), "they should stay on the field, but some were outside for " + outside.size() + " ticks");
+            // A Thunderhead can knock somebody out for a moment, until the wind has them back.
+            context.assertTrue(outside.size() < 60, "they should stay on the field, but some were outside for " + outside.size() + " ticks");
             if (match.winner().isPresent()) {
                 context.assertTrue(points.total(House.KILN) + points.total(House.TIDE) >= before + 50, "the winners' House should get points");
             }

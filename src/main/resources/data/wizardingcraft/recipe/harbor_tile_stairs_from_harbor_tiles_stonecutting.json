@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "wizardingcraft:harbor_tiles"
+  },
+  "result": {
+    "id": "wizardingcraft:harbor_tile_stairs",
+    "count": 1
+  }
+}

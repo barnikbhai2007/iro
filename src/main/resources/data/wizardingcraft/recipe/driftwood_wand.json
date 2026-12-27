@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  S",
+    " F ",
+    "L  "
+  ],
+  "key": {
+    "S": {
+      "item": "wizardingcraft:star_splinter"
+    },
+    "F": {
+      "item": "minecraft:feather"
+    },
+    "L": {
+      "item": "minecraft:stripped_oak_log"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:driftwood_wand",
+    "count": 1
+  }
+}

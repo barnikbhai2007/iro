@@ -1,6 +1,7 @@
 package com.wizardingcraft.galeball;
 
 import com.wizardingcraft.WizardingCraft;
+import com.wizardingcraft.advancement.Deed;
 import com.wizardingcraft.block.BrazierBlock;
 import com.wizardingcraft.broom.BroomCalling;
 import com.wizardingcraft.broom.BroomEntity;
@@ -608,6 +609,7 @@ public final class GaleballMatch {
         }
         Team team = member.team();
         team.add(STAR_POINTS);
+        Deed.CAUGHT_STRAYSTAR.by(seeker);
         starIsGone = true;
         star = null;
         SpellVfx.broadcast(world, new FloatingTextPayload(seeker.getPos().add(0.0, 3.4, 0.0), Text.literal("+" + STAR_POINTS), Text.empty(), 0xFFE27A, 3.6F, 60));
@@ -673,6 +675,11 @@ public final class GaleballMatch {
         if (winner.isPresent()) {
             House house = winner.get().house();
             HousePointsState.add(world.getServer(), house, HOUSE_POINTS);
+            members.forEach((who, member) -> {
+                if (member.team() == winner.get()) {
+                    Deed.WON_MATCH.by(world.getEntity(who));
+                }
+            });
             crowd.cheer(house, 160);
             crowd.fireworks(house, 32, 7);
             SpellTimers.after(world, EMBLEM_AFTER, () -> crowd.emblem(house));

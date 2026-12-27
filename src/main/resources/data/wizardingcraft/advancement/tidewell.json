@@ -1,0 +1,28 @@
+{
+  "parent": "wizardingcraft:skerry",
+  "display": {
+    "icon": {
+      "id": "wizardingcraft:moonsalt"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancements.wizardingcraft.tidewell.title"
+    },
+    "description": {
+      "translate": "advancements.wizardingcraft.tidewell.description"
+    }
+  },
+  "criteria": {
+    "travelled_by_well": {
+      "trigger": "wizardingcraft:deed",
+      "conditions": {
+        "deed": "travelled_by_well"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "travelled_by_well"
+    ]
+  ]
+}

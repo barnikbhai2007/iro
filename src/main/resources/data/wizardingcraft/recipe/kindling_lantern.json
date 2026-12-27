@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CSC",
+    "CLC",
+    "CCC"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:lantern"
+    },
+    "S": {
+      "item": "wizardingcraft:star_splinter"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "id": "wizardingcraft:kindling_lantern",
+    "count": 1
+  }
+}
