@@ -25,7 +25,7 @@ public final class EmblemFx extends RocketFx {
     private static final float FALLS_FROM = 112.0F;
     private static final double GRAVITY = 0.011;
     /** Share of the room between two dots that a dot fills. */
-    private static final double FILLS = 0.4;
+    private static final double FILLS = 0.41;
 
     private final List<EmblemPixels> dots;
     /** When each dot sets out and when it lets go, in ticks later than the first, and how it drifts then. */
@@ -87,7 +87,7 @@ public final class EmblemFx extends RocketFx {
             // It turns to whoever looks at it, so that nobody has to read it from behind.
             right = new Vec3d(toEye.z, 0.0, -toEye.x).normalize();
         }
-        double half = size / 16.0 * FILLS;
+        double half = size / 8.0 * FILLS;
         float gone = Ease.smooth(FALLS_FROM + 14.0F, LASTS, since);
         canvas.sprite(FxTexture.GLOW, Blend.GLOW, middle, size * 1.7, 0.0, Ease.deep(primary), 0.3F * Ease.clamp(since / GATHERS) * (1.0F - gone));
         for (int i = 0; i < dots.size(); i++) {

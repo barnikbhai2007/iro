@@ -27,7 +27,6 @@ public final class FireworkFx extends RocketFx {
     private static final double GOLDEN_ANGLE = Math.PI * (3.0 - Math.sqrt(5.0));
     /** Blocks that everything has fallen after t ticks, over t squared. */
     private static final double FALLS = 0.0034;
-    private static final int GOLD = 0xFFD36B;
 
     private final Flower flower;
     private final Vec3d[] ways;
@@ -82,7 +81,7 @@ public final class FireworkFx extends RocketFx {
         }
         if (since > 8 && since < LASTS - 6) {
             // The ends crackle.
-            Look glitter = Look.of(Shape.SPARKLE, Blend.GLOW).colors(0xFFFFFF, flower == Flower.WILLOW ? GOLD : secondary)
+            Look glitter = Look.of(Shape.SPARKLE, Blend.GLOW).colors(0xFFFFFF, secondary)
                     .size(0.26, 0.05).life(6, 16).gravity(0.006F).twinkles();
             for (int i = FxStage.count(3.0); i > 0; i--) {
                 glitter.spawn(placeOf(FxStage.random().nextInt(ways.length), since), FxStage.randomDirection().multiply(0.03));
@@ -103,14 +102,15 @@ public final class FireworkFx extends RocketFx {
                 continue;
             }
             float shimmer = t < 0.4F ? 1.0F : 0.6F + 0.4F * MathHelper.sin(since * 1.9F + ray * 2.7F + seed);
-            int color = isInner ? secondary : flower == Flower.WILLOW ? Ease.mix(primary, GOLD, Ease.smooth(0.1F, 0.4F, t)) : primary;
+            int color = isInner ? secondary : flower == Flower.WILLOW ? Ease.mix(primary, secondary, 0.6F * Ease.smooth(0.15F, 0.6F, t)) : primary;
             Vec3d head = placeOf(ray, since);
             Vec3d tail = placeOf(ray, Math.max(0.0, since - lag));
             double width = size * 0.017 * (isInner ? 0.8 : 1.0);
-            int bright = Ease.mix(Ease.hot(color), color, Ease.clamp(since / 8.0F));
-            canvas.streak(FxTexture.SPARK, Blend.BODY, tail, head, width * 1.2, bright, left);
-            canvas.streak(FxTexture.SPARK, Blend.GLOW, tail, head, width * 2.2, Ease.deep(color), left * 0.8F);
-            canvas.sprite(FxTexture.FLARE, Blend.GLOW, head, size * 0.075 * shimmer, ray, bright, left * shimmer);
+            int bright = Ease.mix(Ease.hot(color), color, Ease.clamp(since / 5.0F));
+            canvas.streak(FxTexture.PLAIN, Blend.BODY, tail, head, width * 0.8, bright, left);
+            canvas.streak(FxTexture.SPARK, Blend.GLOW, tail, head, width * 2.4, Ease.deep(color), left * 0.35F);
+            canvas.sprite(FxTexture.PLAIN, Blend.BODY, head, size * 0.02 * (0.6F + 0.4F * shimmer), Math.PI / 4.0 + ray, Ease.mix(color, 0xFFFFFF, 0.3F), left);
+            canvas.sprite(FxTexture.GLOW, Blend.GLOW, head, size * 0.07 * shimmer, 0.0, Ease.deep(color), left * shimmer * 0.7F);
         }
     }
 }

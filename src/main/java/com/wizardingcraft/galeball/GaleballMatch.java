@@ -37,7 +37,6 @@ import net.minecraft.server.world.ChunkTicketType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -60,7 +59,9 @@ public final class GaleballMatch {
     public static final int COUNTDOWN_TICKS = 100;
     public static final int LAST_LIGHT_TICKS = 600;
     public static final int STAR_POINTS = 50;
-    private static final int FINALE_TICKS = 220;
+    private static final int FINALE_TICKS = 280;
+    /** The winners' animal goes up into the sky when their banner has been read. */
+    private static final int EMBLEM_AFTER = 86;
     /** What the winners' House gets. */
     private static final int HOUSE_POINTS = 50;
     private static final int THUNDERHEADS = 2;
@@ -184,11 +185,7 @@ public final class GaleballMatch {
     /** Fills the teams up with computer players, takes everybody to their places and starts to count down. */
     void begin() {
         for (ServerPlayerEntity player : List.copyOf(world.getPlayers(this::has))) {
-            Member member = members.get(player.getUuid());
-            bringToStart(player, member);
-            player.sendMessage(Text.translatable("message.wizardingcraft.galeball.you_are", member.position().displayName(),
-                    member.team().house().displayName()).formatted(Formatting.GOLD), false);
-            player.sendMessage(Text.translatable("message.wizardingcraft.galeball.how." + member.position().asString()).formatted(Formatting.GRAY), false);
+            bringToStart(player, members.get(player.getUuid()));
         }
         List<Integer> faces = new ArrayList<>();
         for (int face = 0; face < FlyerEntity.FACES; face++) {
@@ -327,6 +324,11 @@ public final class GaleballMatch {
         return present.stream().filter(body -> body != asks && areMates(asks, body) == mates).toList();
     }
 
+    /** Everybody who is on the field. */
+    public List<LivingEntity> everybody() {
+        return present;
+    }
+
     /** The Cinder while it flies free. */
     public Optional<CinderEntity> cinder() {
         return Optional.ofNullable(cinder).filter(ball -> !ball.isRemoved());
@@ -415,7 +417,7 @@ public final class GaleballMatch {
         toss();
         crowd.horn(1.0F);
         crowd.cheer(home.house(), 40);
-        tellScore(Optional.of(new MatchAnnouncement(MatchAnnouncement.Kind.KICKOFF, Optional.empty(), 0)));
+        tellScore(Optional.of(MatchAnnouncement.of(MatchAnnouncement.Kind.KICKOFF)));
     }
 
     private void play() {
@@ -571,12 +573,10 @@ public final class GaleballMatch {
         crowd.horn(1.1F);
         crowd.cheer(house, 70);
         crowd.fireworks(house, 3 + gate.kind().ordinal() * 2, 7);
-        tellScore(Optional.of(new MatchAnnouncement(MatchAnnouncement.Kind.GOAL, Optional.of(house), points)));
-        if (scorer != null && world.getEntity(scorer) instanceof LivingEntity body) {
-            Text name = body.getDisplayName();
-            boolean own = member(body).filter(member -> member.team() != team).isPresent();
-            tellPlayers(Text.translatable("message.wizardingcraft.galeball." + (own ? "own_goal" : "goal"), name, house.displayName(), points));
-        }
+        boolean isOwnGoal = scorer != null && members.containsKey(scorer) && members.get(scorer).team() != team;
+        Entity body = scorer == null ? null : world.getEntity(scorer);
+        tellScore(Optional.of(MatchAnnouncement.of(isOwnGoal ? MatchAnnouncement.Kind.OWN_GOAL : MatchAnnouncement.Kind.GOAL, house, points,
+                body == null ? "" : body.getName().getString())));
     }
 
     // The Straystar.
@@ -593,7 +593,7 @@ public final class GaleballMatch {
         world.spawnEntity(star);
         SIGHTED.playAt(world, star.middle());
         SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.BURST, star.middle()).colors(0xFFD24A, 0xFFF7D6).intensity(2.2F).ticks(16).build());
-        tellScore(Optional.of(new MatchAnnouncement(MatchAnnouncement.Kind.STRAYSTAR_SIGHTED, Optional.empty(), 0)));
+        tellScore(Optional.of(MatchAnnouncement.of(MatchAnnouncement.Kind.STRAYSTAR_SIGHTED)));
     }
 
     /**
@@ -613,8 +613,7 @@ public final class GaleballMatch {
         SpellVfx.broadcast(world, new FloatingTextPayload(seeker.getPos().add(0.0, 3.4, 0.0), Text.literal("+" + STAR_POINTS), Text.empty(), 0xFFE27A, 3.6F, 60));
         crowd.cheer(team.house(), 90);
         crowd.fireworks(team.house(), 8, 6);
-        tellPlayers(Text.translatable("message.wizardingcraft.galeball.star", seeker.getDisplayName(), team.house().displayName(), STAR_POINTS));
-        tellScore(Optional.of(new MatchAnnouncement(MatchAnnouncement.Kind.STRAYSTAR_CAUGHT, Optional.of(team.house()), STAR_POINTS)));
+        tellScore(Optional.of(MatchAnnouncement.of(MatchAnnouncement.Kind.STRAYSTAR_CAUGHT, team.house(), STAR_POINTS, seeker.getName().getString())));
         beginLastLight();
         return true;
     }
@@ -630,7 +629,7 @@ public final class GaleballMatch {
         DUSK.playAt(world, field.at(0.0, 10.0, 0.0));
         crowd.horn(0.7F);
         dim(true);
-        tellScore(Optional.of(new MatchAnnouncement(MatchAnnouncement.Kind.LAST_LIGHT, Optional.empty(), 0)));
+        tellScore(Optional.of(MatchAnnouncement.of(MatchAnnouncement.Kind.LAST_LIGHT)));
     }
 
     /** Puts the lights around the field out, or lights them again, in a wave that starts in the middle. */
@@ -675,15 +674,15 @@ public final class GaleballMatch {
             House house = winner.get().house();
             HousePointsState.add(world.getServer(), house, HOUSE_POINTS);
             crowd.cheer(house, 160);
-            crowd.fireworks(house, 26, 7);
-            SpellTimers.after(world, 24, () -> crowd.emblem(house));
-            tellScore(Optional.of(new MatchAnnouncement(MatchAnnouncement.Kind.VICTORY, Optional.of(house), HOUSE_POINTS)));
+            crowd.fireworks(house, 32, 7);
+            SpellTimers.after(world, EMBLEM_AFTER, () -> crowd.emblem(house));
+            tellScore(Optional.of(MatchAnnouncement.of(MatchAnnouncement.Kind.VICTORY, house, HOUSE_POINTS, "")));
             tellPlayers(Text.translatable("message.wizardingcraft.galeball.victory", house.displayName(), home.score(), away.score(), HOUSE_POINTS));
         } else {
             crowd.cheer(home.house(), 80);
             crowd.fireworks(home.house(), 8, 14);
             crowd.fireworks(away.house(), 8, 14);
-            tellScore(Optional.of(new MatchAnnouncement(MatchAnnouncement.Kind.DRAW, Optional.empty(), 0)));
+            tellScore(Optional.of(MatchAnnouncement.of(MatchAnnouncement.Kind.DRAW)));
             tellPlayers(Text.translatable("message.wizardingcraft.galeball.draw", home.score(), away.score()));
         }
     }
@@ -760,7 +759,7 @@ public final class GaleballMatch {
     }
 
     private MatchHudPayload.Side sideFor(ServerPlayerEntity viewer, Team team) {
-        return new MatchHudPayload.Side(team.house(), team.score(), member(viewer).filter(member -> member.team() == team).isPresent());
+        return new MatchHudPayload.Side(team.house(), team.score(), member(viewer).filter(member -> member.team() == team).map(Member::position));
     }
 
     private float closenessOfStar(ServerPlayerEntity viewer) {

@@ -17,9 +17,10 @@ final class StargazerPilot extends Pilot {
     private static final double CAREFUL = 13.0;
     private static final int GRAB_REST = 13;
     /** Their hand gets surer the longer they hunt. */
-    private static final double FIRST_LUCK = 0.05;
-    private static final double LUCK_PER_TICK = 0.00016;
-    private static final double MOST_LUCK = 0.38;
+    private static final double LUCK_PER_TICK = 0.00012;
+    private static final double MOST_LUCK = 0.3;
+    /** At first they only find out how it moves. That leaves a player some time to get there first. */
+    private static final int WARMS_UP = 260;
 
     private int hunting;
     private int grabRest;
@@ -43,7 +44,7 @@ final class StargazerPilot extends Pilot {
         if (grabRest == 0 && star.isWithinReach(me)) {
             grabRest = GRAB_REST;
             me.swingHand(Hand.MAIN_HAND);
-            if (me.getRandom().nextDouble() < Math.min(MOST_LUCK, FIRST_LUCK + hunting * LUCK_PER_TICK)) {
+            if (me.getRandom().nextDouble() < Math.min(MOST_LUCK, (hunting - WARMS_UP) * LUCK_PER_TICK)) {
                 star.catchBy(me);
             }
         }

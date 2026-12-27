@@ -4,10 +4,13 @@ import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.client.state.ClientMatchState;
 import com.wizardingcraft.client.vfx.engine.Ease;
 import com.wizardingcraft.galeball.GaleballMatch;
+import com.wizardingcraft.galeball.GateKind;
 import com.wizardingcraft.galeball.MatchAnnouncement;
 import com.wizardingcraft.galeball.MatchPhase;
+import com.wizardingcraft.galeball.Position;
 import com.wizardingcraft.house.House;
 import com.wizardingcraft.network.payload.MatchHudPayload.Side;
+import com.wizardingcraft.registry.ModBlocks;
 import com.wizardingcraft.registry.ModItems;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -15,12 +18,14 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -67,6 +72,24 @@ public final class MatchHud {
     private static final int DUSK_COLOR = 0xB8391C;
     private static final int DRAW_COLOR = 0x65729A;
 
+    private static final float ARMS_ASIDE = 92.0F;
+    private static final float NAMES_BELOW = 41.0F;
+    private static final float ADVICE_BELOW = 21.0F;
+    private static final float ADVICE_APART = 19.0F;
+    private static final int ADVICE_PICTURE = 20;
+
+    /** What to do about one of the things on the field. */
+    private record Advice(ItemConvertible picture, Text words) {
+        private static Advice of(ItemConvertible picture, String key) {
+            return new Advice(picture, Text.translatable("galeball.wizardingcraft.advice." + key));
+        }
+    }
+
+    private static final List<Advice> ADVICE = List.of(
+            Advice.of(ModItems.CINDER, "throw"), Advice.of(ModItems.STORM_PADDLE, "bat"), Advice.of(ModItems.STRAYSTAR, "catch"));
+    private static final List<Advice> KEEPER_ADVICE = List.of(
+            Advice.of(ModBlocks.GATES.get(GateKind.LOW), "guard"), Advice.of(ModItems.CINDER, "pass"), Advice.of(ModItems.STORM_PADDLE, "bat"));
+
     private static final int GAUGE_PIPS = 6;
     private static final float GAUGE_TOP = HEIGHT + 13.0F;
 
@@ -81,6 +104,10 @@ public final class MatchHud {
     public static void tick() {
         previouslyShown = shown;
         shown += ((ClientMatchState.isActive() ? 1.0F : 0.0F) - shown) * SLIDES;
+        if (ClientMatchState.phase() == MatchPhase.COUNTDOWN && ClientMatchState.place().isPresent()) {
+            // The game has just told them how to get off the broom, right where the advice is.
+            MinecraftClient.getInstance().inGameHud.setOverlayMessage(Text.empty(), false);
+        }
         watchScore(0, ClientMatchState.home().score());
         watchScore(1, ClientMatchState.away().score());
         if (ClientMatchState.isOnBeat()) {
@@ -218,7 +245,7 @@ public final class MatchHud {
 
     private static void drawBanner(DrawContext context, TextRenderer text, MatchAnnouncement banner, float tickDelta) {
         float age = ClientMatchState.bannerAge(tickDelta);
-        float left = ClientMatchState.bannerTicks() - age;
+        float left = ClientMatchState.bannerEnds() - age;
         float open = Math.min(Ease.outBack(age / UNROLL_TICKS), Ease.clamp(left / UNROLL_TICKS));
         if (open <= 0.0F) {
             return;
@@ -266,7 +293,7 @@ public final class MatchHud {
             case STRAYSTAR_SIGHTED, STRAYSTAR_CAUGHT -> STAR_COLOR;
             case LAST_LIGHT -> DUSK_COLOR;
             case DRAW -> DRAW_COLOR;
-            case KICKOFF, GOAL, VICTORY -> NEUTRAL;
+            case KICKOFF, GOAL, OWN_GOAL, VICTORY -> NEUTRAL;
         });
     }
 
@@ -277,7 +304,9 @@ public final class MatchHud {
 
     private static Optional<Text> lineBelow(MatchAnnouncement banner) {
         return switch (banner.kind()) {
-            case GOAL, STRAYSTAR_CAUGHT -> Optional.of(Text.translatable("galeball.wizardingcraft.banner.points", banner.points()));
+            case GOAL, STRAYSTAR_CAUGHT -> Optional.of(banner.by().isBlank() ? Text.translatable("galeball.wizardingcraft.banner.points", banner.points())
+                    : Text.translatable("galeball.wizardingcraft.banner.points_by", banner.points(), banner.by()));
+            case OWN_GOAL -> Optional.of(Text.translatable("galeball.wizardingcraft.banner.own_goal_by", banner.points(), banner.by()));
             case STRAYSTAR_SIGHTED -> Optional.of(Text.translatable("galeball.wizardingcraft.banner.catch"));
             case LAST_LIGHT -> Optional.of(Text.translatable("galeball.wizardingcraft.banner.double"));
             case VICTORY -> Optional.of(Text.translatable("galeball.wizardingcraft.banner.house_points", banner.points()));
@@ -292,18 +321,18 @@ public final class MatchHud {
         int seconds = ClientMatchState.secondsRemaining();
         float age = GaleballMatch.COUNTDOWN_TICKS - seconds * 20.0F + since;
         float middle = context.getScaledWindowWidth() / 2.0F;
-        float height = context.getScaledWindowHeight() * 0.4F;
+        float height = Math.max(HEIGHT + TOP + 44.0F, context.getScaledWindowHeight() * 0.36F);
         MatrixStack matrices = context.getMatrices();
 
         float arrived = Ease.outBack(age / 14.0F);
         for (int index = 0; index < 2; index++) {
             House house = (index == 0 ? ClientMatchState.home() : ClientMatchState.away()).house();
             float side = index == 0 ? -1.0F : 1.0F;
-            float x = middle + side * MathHelper.lerp(arrived, middle + 60.0F, 84.0F);
+            float x = middle + side * MathHelper.lerp(arrived, middle + 60.0F, ARMS_ASIDE);
             drawArms(context, house, x, height, 2.0F);
             Text name = house.shortName();
             matrices.push();
-            matrices.translate(x, height + 42.0F, 10.0F);
+            matrices.translate(x, height + NAMES_BELOW, 10.0F);
             matrices.scale(1.5F, 1.5F, 1.0F);
             context.drawTextWithShadow(text, name, -text.getWidth(name) / 2, -4, 0xFF000000 | house.lightColor());
             matrices.pop();
@@ -318,7 +347,30 @@ public final class MatchHud {
             context.drawTextWithShadow(text, number, -text.getWidth(number) / 2, -4, 0xFF000000 | Ease.mix(GOLD, WHITE, strike * 1.4F));
             matrices.pop();
         }
-        drawPlate(context, text, GET_READY, middle, height + 42.0F, 1.0F, GOLD);
+        Optional<Position> place = ClientMatchState.place();
+        drawPlate(context, text, place.<Text>map(position -> Text.translatable("galeball.wizardingcraft.you_are", position.displayName())).orElse(GET_READY),
+                middle, height + NAMES_BELOW, 1.0F, GOLD);
+        place.ifPresent(position -> drawAdvice(context, text, position, middle, height + NAMES_BELOW + ADVICE_BELOW, age));
+    }
+
+    /** One line for each of the balls, with its picture in front: what to do about it. */
+    private static void drawAdvice(DrawContext context, TextRenderer text, Position position, float middle, float top, float age) {
+        List<Advice> lines = position == Position.GATEKEEPER ? KEEPER_ADVICE : ADVICE;
+        int width = lines.stream().mapToInt(line -> text.getWidth(line.words())).max().orElse(0) + ADVICE_PICTURE + 12;
+        MatrixStack matrices = context.getMatrices();
+        for (int i = 0; i < lines.size(); i++) {
+            float open = Ease.outBack((age - 12.0F - 5.0F * i) / 7.0F);
+            if (open <= 0.0F) {
+                continue;
+            }
+            matrices.push();
+            matrices.translate(middle, top + i * ADVICE_APART, 10.0F);
+            matrices.scale(open, open, 1.0F);
+            context.drawGuiTexture(RIBBON, -width / 2, -9, width, 18);
+            context.drawTextWithShadow(text, lines.get(i).words(), -width / 2 + ADVICE_PICTURE + 6, -4, WHITE);
+            context.drawItem(new ItemStack(lines.get(i).picture()), -width / 2 + 4, -8);
+            matrices.pop();
+        }
     }
 
     private static void drawArms(DrawContext context, House house, float x, float y, float size) {

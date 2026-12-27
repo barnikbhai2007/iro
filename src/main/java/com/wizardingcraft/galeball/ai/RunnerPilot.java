@@ -31,7 +31,8 @@ final class RunnerPilot extends Pilot {
     private static final double SHOT_SPEED = 1.45;
     private static final double PRESSED = 5.5;
 
-    private static final double GRABS_FROM = 2.7;
+    private static final double GRABS_FROM = 3.0;
+    private static final double BESIDE = 2.2;
     private static final float GRAB_LUCK = 0.3F;
     private static final int GRAB_REST = 38;
 
@@ -232,7 +233,11 @@ final class RunnerPilot extends Pilot {
         }
         boolean isClosest = game.all(team(game), Position.RUNNER).stream().noneMatch(mate -> mate != me && bodyOf(mate).distanceTo(theirs) < distance);
         if (isClosest) {
-            Vec3d lead = theirs.add(BallEntity.speedOf(carrier).multiply(Math.min(14.0, distance / SPRINT)));
+            // Beside them, on the side it comes from, and not right into them.
+            Vec3d run = BallEntity.speedOf(carrier);
+            Vec3d across = new Vec3d(-run.z, 0.0, run.x);
+            Vec3d aside = across.lengthSquared() < 1.0E-4 ? bodyOf(me).subtract(theirs) : across.multiply(across.dotProduct(bodyOf(me).subtract(theirs)) < 0.0 ? -1.0 : 1.0);
+            Vec3d lead = theirs.add(run.multiply(Math.min(14.0, distance / SPRINT))).add(aside.normalize().multiply(BESIDE));
             return Steering.race(game.field(), broom, Steering.within(game.field(), lead), grabRest > GRAB_REST / 2 ? CRUISE * 0.8 : SPRINT);
         }
         Vec3d gates = game.field().at(team(game).end() * (GaleballField.MAST - 8.0), 14.0, 0.0);

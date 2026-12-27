@@ -3,6 +3,7 @@ package com.wizardingcraft.network.payload;
 import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.galeball.MatchAnnouncement;
 import com.wizardingcraft.galeball.MatchPhase;
+import com.wizardingcraft.galeball.Position;
 import com.wizardingcraft.house.House;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.RegistryByteBuf;
@@ -41,14 +42,19 @@ public record MatchHudPayload(
     /**
      * One team and its score.
      *
-     * @param isYours whether the player who hears of it plays in this team
+     * @param place what the player who hears of it does in this team, if they play in it
      */
-    public record Side(House house, int score, boolean isYours) {
+    public record Side(House house, int score, Optional<Position> place) {
         public static final PacketCodec<ByteBuf, Side> PACKET_CODEC = PacketCodec.tuple(
                 House.PACKET_CODEC, Side::house,
                 PacketCodecs.VAR_INT, Side::score,
-                PacketCodecs.BOOL, Side::isYours,
+                PacketCodecs.optional(Position.PACKET_CODEC), Side::place,
                 Side::new);
+
+        /** Whether the player who hears of it plays in this team. */
+        public boolean isYours() {
+            return place.isPresent();
+        }
     }
 
     public MatchHudPayload {

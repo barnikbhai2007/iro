@@ -192,7 +192,7 @@ public class StraystarEntity extends BallEntity {
         ServerWorld world = (ServerWorld) getWorld();
         Vec3d at = middle();
         CAUGHT.playAt(world, at);
-        SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.BURST, at).colors(0xFFD24A, 0xFFF7D6).intensity(2.6F).ticks(18).build());
+        SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.BURST, at).colors(0xFFD24A, 0xFFF7D6).intensity(1.5F).ticks(16).build());
         SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.SHOCKWAVE, at).colors(0xFFC23A, 0xFFF7D6).intensity(6.0F).ticks(18).build());
         SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.LIGHT, at).intensity(1.0F).ticks(30).build());
         if (game == null && seeker instanceof ServerPlayerEntity player) {

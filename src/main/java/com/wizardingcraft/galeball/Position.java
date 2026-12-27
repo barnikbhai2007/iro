@@ -1,7 +1,11 @@
 package com.wizardingcraft.galeball;
 
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.text.Text;
 import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.function.ValueLists;
 import net.minecraft.util.math.Vec3d;
 
 /** What somebody does in a team. Whoever comes first takes the first position that is still open. */
@@ -12,6 +16,9 @@ public enum Position implements StringIdentifiable {
     RUNNER("runner", 2),
     /** Hovers in front of the gates. */
     GATEKEEPER("gatekeeper", 1);
+
+    public static final PacketCodec<ByteBuf, Position> PACKET_CODEC = PacketCodecs.indexed(
+            ValueLists.createIdToValueFunction(Position::ordinal, values(), ValueLists.OutOfBoundsHandling.ZERO), Position::ordinal);
 
     private final String id;
     private final int perTeam;

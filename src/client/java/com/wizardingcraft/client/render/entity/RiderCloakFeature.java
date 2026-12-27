@@ -18,6 +18,8 @@ import java.util.function.Function;
 /** A short cloak in House colours. It hangs from the shoulders, and streams out behind whoever flies. */
 public final class RiderCloakFeature<T extends LivingEntity, M extends BipedEntityModel<T>> extends FeatureRenderer<T, M> {
     private static final String SHAPE = "rider_cloak";
+    private static final String[] CLOTH = {"yoke", "upper", "middle", "lower"};
+    private static final String[] TRIM = {"collar", "hem"};
     /** From the origin of a model to the soles of its feet, in blocks. */
     private static final float FEET = 1.501F;
     /** How much of the way from the back to straight behind the wind lifts the cloth. */
@@ -39,12 +41,12 @@ public final class RiderCloakFeature<T extends LivingEntity, M extends BipedEnti
         }
         House house = houseOf.apply(wearer);
         Mesh cloak = Meshes.get(SHAPE).rest();
-        int cloth = 0xFF000000 | house.baseColor();
-        int trim = 0xFF000000 | house.trimColor();
-        cloak.part("yoke").tint = cloth;
-        // The trim lies on the cloth, so its colour is divided by the one that it will be multiplied with.
-        cloak.part("collar").tint = over(trim, cloth);
-        cloak.part("hem").tint = over(trim, cloth);
+        for (String part : CLOTH) {
+            cloak.part(part).dye = 0xFF000000 | house.baseColor();
+        }
+        for (String part : TRIM) {
+            cloak.part(part).dye = 0xFF000000 | house.trimColor();
+        }
         blow(cloak, wearer, tickDelta, animationProgress);
 
         matrices.push();
@@ -53,14 +55,6 @@ public final class RiderCloakFeature<T extends LivingEntity, M extends BipedEnti
         matrices.scale(-1.0F, -1.0F, 1.0F);
         cloak.draw(matrices, layers, light, OverlayTexture.DEFAULT_UV, 0xFFFFFFFF);
         matrices.pop();
-    }
-
-    private static int over(int wanted, int under) {
-        int mixed = 0xFF;
-        for (int shift = 16; shift >= 0; shift -= 8) {
-            mixed = mixed << 8 | Math.min(255, (wanted >> shift & 0xFF) * 255 / Math.max(1, under >> shift & 0xFF));
-        }
-        return mixed;
     }
 
     private static void blow(Mesh cloak, LivingEntity wearer, float tickDelta, float time) {

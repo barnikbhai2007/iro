@@ -15,19 +15,28 @@ import java.util.Optional;
 /** Where the balls are, as far as this client can see. Of each kind it watches the closest one. */
 public final class BallWatch {
     private static final double BELOW_MIDDLE = 0.2;
+    /** For so many ticks nobody can take back what they have just thrown. */
+    private static final int LETS_GO = 14;
 
     private static @Nullable CinderEntity cinder;
     private static @Nullable LivingEntity carrier;
     private static @Nullable StraystarEntity star;
+    private static boolean hadCinder;
+    private static int lettingGo;
 
     private BallWatch() {
     }
 
     public static void tick(MinecraftClient client) {
-        reset();
+        cinder = null;
+        carrier = null;
+        star = null;
         if (client.world == null || client.player == null) {
             return;
         }
+        boolean hasCinder = Carrying.has(client.player);
+        lettingGo = hadCinder && !hasCinder ? LETS_GO : Math.max(0, lettingGo - 1);
+        hadCinder = hasCinder;
         double closestCinder = Double.MAX_VALUE;
         double closestStar = Double.MAX_VALUE;
         for (Entity entity : client.world.getEntities()) {
@@ -55,6 +64,11 @@ public final class BallWatch {
         return Optional.ofNullable(cinder).filter(free -> !free.isRemoved());
     }
 
+    /** Whether the player had the Cinder a moment ago. */
+    public static boolean hasJustLetGo() {
+        return lettingGo > 0;
+    }
+
     /** Whoever holds the Cinder in their hand. */
     public static Optional<LivingEntity> carrier() {
         return Optional.ofNullable(carrier).filter(body -> !body.isRemoved());
@@ -78,5 +92,7 @@ public final class BallWatch {
         cinder = null;
         carrier = null;
         star = null;
+        hadCinder = false;
+        lettingGo = 0;
     }
 }

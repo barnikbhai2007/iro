@@ -19,6 +19,8 @@ import net.minecraft.util.math.RotationAxis;
 public final class BallRenderer<T extends BallEntity> extends EntityRenderer<T> {
     /** So that it does not only roll head over heels. */
     private static final float ALSO_SPINS = 0.35F;
+    private static final int FRESH = 3;
+    private static final double TOO_CLOSE = 2.6;
 
     private final ItemRenderer items;
     private final ItemStack stack;
@@ -37,6 +39,10 @@ public final class BallRenderer<T extends BallEntity> extends EntityRenderer<T> 
 
     @Override
     public void render(T ball, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider layers, int light) {
+        if (ball.age < FRESH && dispatcher.camera.getPos().squaredDistanceTo(ball.getPos()) < TOO_CLOSE * TOO_CLOSE) {
+            // It has only just left the hand of whoever is watching, and would fill the whole screen.
+            return;
+        }
         float rolled = ball.rolled(tickDelta);
         matrices.push();
         matrices.translate(0.0F, ball.getHeight() / 2.0F, 0.0F);

@@ -127,7 +127,7 @@ final class Crowd {
         Vec3d to = from.add(inwards.multiply(2.0 + random.nextDouble() * 9.0))
                 .add((random.nextDouble() - 0.5) * 9.0, 11.0 + random.nextDouble() * 9.0, (random.nextDouble() - 0.5) * 9.0);
         int rise = 18 + random.nextInt(6);
-        int second = random.nextBoolean() ? house.lightColor() : house.trimColor();
+        int second = random.nextBoolean() || !shines(house.trimColor()) ? house.lightColor() : house.trimColor();
         SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.FIREWORK, from).target(to).colors(house.baseColor(), second)
                 .intensity(5.0F + random.nextFloat() * 3.5F).ticks(rise).build());
         play(SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, from, LOUD * 0.7F, 0.85F + random.nextFloat() * 0.3F);
@@ -136,6 +136,11 @@ final class Crowd {
             play(SoundEvents.ENTITY_GENERIC_EXPLODE.value(), to, LOUD * 0.35F, 1.5F);
         });
         SpellTimers.after(world, rise + 9, () -> play(SoundEvents.ENTITY_FIREWORK_ROCKET_TWINKLE, to, LOUD * 0.8F, 0.9F + random.nextFloat() * 0.3F));
+    }
+
+    /** Whether sparks of a colour can be seen at all. */
+    private static boolean shines(int rgb) {
+        return (rgb >> 16 & 0xFF) + (rgb >> 8 & 0xFF) + (rgb & 0xFF) > 380;
     }
 
     /** One big rocket from the middle of the field that draws the animal of a House into the sky. */

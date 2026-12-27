@@ -4,6 +4,7 @@ import com.wizardingcraft.broom.BroomInput;
 import com.wizardingcraft.data.WizardData;
 import com.wizardingcraft.galeball.MatchAnnouncement;
 import com.wizardingcraft.galeball.MatchPhase;
+import com.wizardingcraft.galeball.Position;
 import com.wizardingcraft.house.House;
 import com.wizardingcraft.mana.ManaFlow;
 import com.wizardingcraft.network.payload.BroomControlPayload;
@@ -106,9 +107,9 @@ class PayloadCodecTest {
         roundTrip(FloatingTextPayload.CODEC, new FloatingTextPayload(Vec3d.ZERO, Text.literal("+6"), Text.empty(), 0xFFFFFF, 1.0F, 20));
         for (MatchPhase phase : MatchPhase.values()) {
             roundTrip(MatchHudPayload.CODEC, new MatchHudPayload(phase,
-                    new MatchHudPayload.Side(House.KILN, 45, true), new MatchHudPayload.Side(House.TIDE, 130, false),
+                    new MatchHudPayload.Side(House.KILN, 45, Optional.of(Position.GATEKEEPER)), new MatchHudPayload.Side(House.TIDE, 130, Optional.empty()),
                     2_400, 0.75F,
-                    Optional.of(new MatchAnnouncement(MatchAnnouncement.Kind.GOAL, Optional.of(House.TIDE), 20))));
+                    Optional.of(new MatchAnnouncement(MatchAnnouncement.Kind.GOAL, Optional.of(House.TIDE), 20, "Coral Tidewell"))));
         }
     }
 

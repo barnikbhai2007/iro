@@ -76,6 +76,11 @@ def adjusted(base, **changes):
     return {**base, **changes}
 
 
+# The head of the paddle is so big that it has to stay further out of the way.
+PADDLE = adjusted(TOOL, firstperson_righthand=pose((0, -90, -20), (1.7, 2.2, 0.4), 0.34),
+                  firstperson_lefthand=pose((0, 90, 20), (1.7, 2.2, 0.4), 0.34))
+
+
 def framed(model, poses, fill=0.94, largest=1.2):
     """Scales and centres a model so that it fills an inventory slot and an item frame."""
     poses = dict(poses)

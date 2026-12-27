@@ -9,8 +9,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.random.Random;
@@ -116,7 +114,6 @@ public final class Matches {
         Box around = field.get().surroundings();
         List<ServerPlayerEntity> players = world.getPlayers(player -> player == ringer
                 || !player.isSpectator() && player.isAlive() && around.contains(player.getPos()));
-        players.forEach(player -> player.sendMessage(Text.translatable("message.wizardingcraft.galeball.rings").formatted(Formatting.GOLD), false));
         if (players.size() == 1) {
             startSolo(ringer, field.get(), Optional.empty());
         } else {

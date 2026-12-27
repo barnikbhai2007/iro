@@ -35,7 +35,7 @@ public final class BallReach {
             return Optional.empty();
         }
         Optional<Entity> star = BallWatch.star().filter(shy -> shy.middle().distanceTo(player.getEyePos()) <= STAR).map(shy -> shy);
-        if (star.isPresent() || Carrying.has(player)) {
+        if (star.isPresent() || Carrying.has(player) || BallWatch.hasJustLetGo()) {
             return star;
         }
         Optional<Entity> free = BallWatch.cinder().filter(ball -> isInFront(player, ball, Reaching.FREE_BALL)).map(ball -> ball);

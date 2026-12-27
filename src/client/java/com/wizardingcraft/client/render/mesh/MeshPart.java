@@ -46,6 +46,8 @@ public final class MeshPart {
     public boolean visible = true;
     /** Multiplies its colours and those of its children, as ARGB. */
     public int tint = WHITE;
+    /** Multiplies its own colours alone. What hangs on it keeps its own. */
+    public int dye = WHITE;
 
     MeshPart(String name, Vector3f pivot, Map<Surface, float[]> faces, List<MeshPart> children) {
         this.name = name;
@@ -73,6 +75,7 @@ public final class MeshPart {
         scale = 1.0F;
         visible = true;
         tint = WHITE;
+        dye = WHITE;
         children.forEach(MeshPart::reset);
     }
 
@@ -105,7 +108,8 @@ public final class MeshPart {
         applyTo(matrices);
         float[] quads = faces.get(surface);
         if (quads != null) {
-            draw(matrices.peek(), out, quads, surface == Surface.GLOW ? LightmapTextureManager.MAX_LIGHT_COORDINATE : light, overlay, tinted);
+            draw(matrices.peek(), out, quads, surface == Surface.GLOW ? LightmapTextureManager.MAX_LIGHT_COORDINATE : light, overlay,
+                    dye == WHITE ? tinted : ColorHelper.Argb.mixColor(tinted, dye));
         }
         for (MeshPart child : children) {
             child.draw(matrices, out, surface, light, overlay, tinted);

@@ -12,10 +12,8 @@ import java.util.function.LongSupplier;
  */
 public final class LastLightSky {
     private static final int DAY = 24000;
-    /** The sun has just gone, and the first stars are out. */
-    private static final int DUSK = 13200;
-    /** Between these it is dark enough already. */
-    private static final int NIGHTFALL = 12800;
+    /** The sun touches the horizon, and the first stars are out. After that it is dark enough by itself, until daybreak. */
+    private static final int DUSK = 12750;
     private static final int DAYBREAK = 23200;
     private static final float SETS_IN = 70.0F;
     private static final float RISES_IN = 50.0F;
@@ -40,7 +38,7 @@ public final class LastLightSky {
     /** How many ticks later than it is this client takes it to be. */
     public static long shift(long timeOfDay) {
         long hour = Math.floorMod(timeOfDay, DAY);
-        if (isOff || progress <= 0.0F || hour >= NIGHTFALL && hour <= DAYBREAK) {
+        if (isOff || progress <= 0.0F || hour >= DUSK && hour <= DAYBREAK) {
             return 0L;
         }
         return (long) (share() * Math.floorMod(DUSK - hour, DAY));

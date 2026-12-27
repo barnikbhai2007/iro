@@ -49,6 +49,9 @@ public final class CrowdRenderer {
     private static final float SETTLING = 8.0F;
     private static final int LIGHT_EVERY = 20;
 
+    /** What is made of the same cloth. */
+    private static final String[] ROBE = {"robe", "left_arm", "right_arm", "hat"};
+    private static final int EYES = 0xFF2A2430;
     private static final int[] SKIN = {0xF6D3B3, 0xE8B58C, 0xC98B5E, 0x9A6240, 0x6B4129};
     private static final int[] HAIR = {0x3A2618, 0x6E4524, 0xC98A3A, 0xE8C36A, 0xA83C1E, 0x2A2A33, 0xD9D4CC};
 
@@ -232,32 +235,24 @@ public final class CrowdRenderer {
     }
 
     private static void dress(Mesh mesh, Fan fan, House house, boolean hasArms, boolean isClose) {
-        int robe = 0xFF000000 | fan.robe;
         int trim = 0xFF000000 | house.trimColor();
-        mesh.part("robe").tint = robe;
-        mesh.part("scarf").tint = over(trim, robe);
-        mesh.part("head").tint = 0xFF000000 | fan.skin;
-        mesh.part("hair").tint = over(0xFF000000 | fan.hair, 0xFF000000 | fan.skin);
+        int robe = 0xFF000000 | fan.robe;
+        for (String part : ROBE) {
+            mesh.part(part).dye = robe;
+        }
+        mesh.part("scarf").dye = trim;
+        mesh.part("band").dye = trim;
+        mesh.part("head").dye = 0xFF000000 | fan.skin;
+        mesh.part("hair").dye = 0xFF000000 | fan.hair;
+        mesh.part("eyes").dye = EYES;
+        mesh.part("cloth").dye = fan.seed < 0.5F ? trim : 0xFF000000 | house.lightColor();
         mesh.part("hair").visible = !fan.wearsHat;
-        mesh.part("hat").tint = over(robe, 0xFF000000 | fan.skin);
         mesh.part("hat").visible = fan.wearsHat;
-        mesh.part("band").tint = over(trim, robe);
         mesh.part("band").visible = isClose;
-        mesh.part("eyes").tint = over(0xFF2A2430, 0xFF000000 | fan.skin);
         mesh.part("eyes").visible = isClose;
         mesh.part("left_arm").visible = hasArms;
         mesh.part("right_arm").visible = hasArms || fan.hasFlag;
         mesh.part("flag").visible = fan.hasFlag;
-        mesh.part("cloth").tint = over(fan.seed < 0.5F ? trim : 0xFF000000 | house.lightColor(), robe);
-    }
-
-    /** Parts are multiplied with the colour of what they hang on, so theirs is divided by it first. */
-    private static int over(int wanted, int under) {
-        int mixed = 0xFF;
-        for (int shift = 16; shift >= 0; shift -= 8) {
-            mixed = mixed << 8 | Math.min(255, (wanted >> shift & 0xFF) * 255 / Math.max(1, under >> shift & 0xFF));
-        }
-        return mixed;
     }
 
     private static void look(Mesh mesh, Fan fan, float yaw, Vec3d ball, float joy, float beat) {

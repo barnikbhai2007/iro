@@ -2,6 +2,7 @@ package com.wizardingcraft.entity.galeball;
 
 import com.wizardingcraft.broom.BroomEntity;
 import com.wizardingcraft.galeball.GaleballMatch;
+import com.wizardingcraft.galeball.MatchPhase;
 import com.wizardingcraft.galeball.Matches;
 import com.wizardingcraft.galeball.Position;
 import com.wizardingcraft.galeball.ai.Pilot;
@@ -11,6 +12,7 @@ import com.wizardingcraft.spell.SpellVfx;
 import com.wizardingcraft.spell.VfxType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -36,6 +38,9 @@ public class FlyerEntity extends MobEntity {
     private static final TrackedData<Byte> HOUSE = DataTracker.registerData(FlyerEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Byte> FACE = DataTracker.registerData(FlyerEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Byte> POSITION = DataTracker.registerData(FlyerEntity.class, TrackedDataHandlerRegistry.BYTE);
+
+    private static final double ELBOW_ROOM = 2.3;
+    private static final double GIVES_WAY = 0.16;
 
     private int match;
     private @Nullable Pilot pilot;
@@ -90,9 +95,26 @@ public class FlyerEntity extends MobEntity {
             leave();
         } else if (getVehicle() instanceof BroomEntity broom) {
             broom.steer(pilot.fly(game, broom));
+            if (game.phase() != MatchPhase.COUNTDOWN) {
+                keepApart(game, broom);
+            }
         } else {
             game.mount(this);
         }
+    }
+
+    /** Gives way to everybody who comes too close. */
+    private void keepApart(GaleballMatch game, BroomEntity broom) {
+        Vec3d here = getBoundingBox().getCenter();
+        Vec3d push = Vec3d.ZERO;
+        for (LivingEntity other : game.everybody()) {
+            Vec3d away = here.subtract(other.getBoundingBox().getCenter());
+            double distance = away.length();
+            if (other != this && distance > 1.0E-3 && distance < ELBOW_ROOM) {
+                push = push.add(away.multiply((ELBOW_ROOM - distance) / distance * GIVES_WAY));
+            }
+        }
+        broom.setVelocity(broom.getVelocity().add(push));
     }
 
     /** Turns the head to something. */

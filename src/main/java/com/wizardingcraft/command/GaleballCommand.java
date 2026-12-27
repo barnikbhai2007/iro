@@ -45,7 +45,7 @@ final class GaleballCommand {
     private static int startSolo(ServerCommandSource source, Optional<House> rival) throws CommandSyntaxException {
         ServerPlayerEntity player = source.getPlayerOrThrow();
         Optional<GaleballField> field = findFree(source, player);
-        field.ifPresent(free -> tellStart(source, Matches.startSolo(player, free, rival)));
+        field.ifPresent(free -> Matches.startSolo(player, free, rival));
         return field.isPresent() ? Command.SINGLE_SUCCESS : 0;
     }
 
@@ -55,7 +55,7 @@ final class GaleballCommand {
         field.ifPresent(free -> {
             List<ServerPlayerEntity> players = player.getServerWorld().getPlayers(other ->
                     !other.isSpectator() && other.isAlive() && free.center().isWithinDistance(other.getPos(), NEAR));
-            tellStart(source, Matches.startTogether(players, free));
+            Matches.startTogether(players, free);
         });
         return field.isPresent() ? Command.SINGLE_SUCCESS : 0;
     }
@@ -92,10 +92,5 @@ final class GaleballCommand {
         return Text.translatable(full).styled(style -> style.withColor(Formatting.GOLD)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.translatable(full + ".hint"))));
-    }
-
-    private static void tellStart(ServerCommandSource source, GaleballMatch match) {
-        source.sendFeedback(() -> Text.translatable("command.wizardingcraft.galeball.started",
-                match.home().house().displayName(), match.away().house().displayName()), true);
     }
 }

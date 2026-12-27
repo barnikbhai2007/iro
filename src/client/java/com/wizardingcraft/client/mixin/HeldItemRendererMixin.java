@@ -14,8 +14,10 @@ import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -28,6 +30,24 @@ abstract class HeldItemRendererMixin {
     private void wizardingcraft$beginHand(float tickDelta, MatrixStack matrices, VertexConsumerProvider.Immediate vertexConsumers,
                                           ClientPlayerEntity player, int light, CallbackInfo ci) {
         WandTip.beginFirstPerson(matrices.peek().getPositionMatrix());
+    }
+
+    @Shadow
+    public abstract void renderItem(LivingEntity entity, ItemStack stack, ModelTransformationMode mode, boolean leftHanded,
+                                    MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light);
+
+    /** The Cinder is a handful, so it is not held like other things. */
+    @Inject(method = "renderFirstPersonItem", at = @At("HEAD"), cancellable = true)
+    private void wizardingcraft$presentCinder(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand, float swingProgress, ItemStack item,
+                                              float equipProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
+        if (Carrying.isCinder(item) && !player.isUsingSpyglass()) {
+            ci.cancel();
+            matrices.push();
+            CarryPose.present(player, hand, equipProgress, swingProgress, tickDelta, matrices);
+            boolean leftHanded = (player.getMainArm() == Arm.LEFT) == (hand == Hand.MAIN_HAND);
+            renderItem(player, item, ModelTransformationMode.GROUND, leftHanded, matrices, vertexConsumers, light);
+            matrices.pop();
+        }
     }
 
     /** A free hand holds on to the broomstick, and is drawn there. */

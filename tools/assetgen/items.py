@@ -1,6 +1,6 @@
 """Every item that is not a block: sculpted wands, brooms and gear, and flat 16x16 icons."""
 from . import gear, icons, wands
-from .displays import BROOM, TOOL, TRINKET, WAND
+from .displays import BROOM, PADDLE, TOOL, TRINKET, WAND
 
 ID = 'wizardingcraft:item/'
 
@@ -17,7 +17,7 @@ def write(out):
     for name, build in gear.BROOMS.items():
         out.model(f'item/{name}', build, (), BROOM, True)
     for name, build in gear.TOOLS.items():
-        out.model(f'item/{name}', build, (), TOOL, True)
+        out.model(f'item/{name}', build, (), PADDLE if name == 'storm_paddle' else TOOL, True)
     for name, build in gear.TRINKETS.items():
         out.model(f'item/{name}', build, (), SPECIAL.get(name, TRINKET), True)
     for name, image in icons.every().items():
