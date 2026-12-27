@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "wizardingcraft:bolt"
+    "wizardingcraft:bolt",
+    "wizardingcraft:blast",
+    "wizardingcraft:bleed",
+    "wizardingcraft:eclipse"
   ]
 }

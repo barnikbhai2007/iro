@@ -7,6 +7,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,6 +63,16 @@ public final class GroundPatch {
 
     public Vec3d center() {
         return center;
+    }
+
+    /** The same spot on top of the ground, or null if there is none there. */
+    public @Nullable Vec3d settle(Vec3d spot) {
+        for (Tile tile : tiles) {
+            if (tile.x == MathHelper.floor(spot.x) && tile.z == MathHelper.floor(spot.z)) {
+                return new Vec3d(spot.x, tile.y, spot.z);
+            }
+        }
+        return null;
     }
 
     List<Tile> tiles() {

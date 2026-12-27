@@ -368,6 +368,63 @@ def blip(kind):
     return sprite(art, ramp, outline=True, size=11, K=ramp.stops[0])
 
 
+# ---------------------------------------------------------------- the spell clash
+
+CLASH_WIDTH = 176
+
+
+def clash_frame(width=CLASH_WIDTH + 8, height=17):
+    """The frame of the bar that shows who is winning. The code paints both colours into its dark middle."""
+    return picture(box(width, height, *GOLD_EDGE, fill=NAVY.stops[0], alpha=0.85, cut=2))
+
+
+def clash_knot(size=19):
+    """A four-pointed star, for the place where the two spells meet."""
+    y, x = np.abs(np.mgrid[0:size, 0:size] - size // 2)
+    reach = np.sqrt(x) + np.sqrt(y)
+    out = np.zeros((size, size, 4))
+    for edge, tone in ((3.75, BRASS.stops[0]), (3.0, STARLIGHT.stops[2]), (2.5, STARLIGHT.stops[3]), (1.8, STARLIGHT.stops[5])):
+        out[reach <= edge] = (*tone, 1)
+    return picture(out)
+
+
+# The right button is the one that casts.
+MOUSE = {
+    'mouse_up': '''
+        ..0000000..
+        .044303330.
+        04443033330
+        04433033330
+        04433033330
+        04433033330
+        00000000000
+        04433333330
+        04433333330
+        04333333330
+        04333333320
+        04333333320
+        03333333220
+        .033322220.
+        ..0000000..''',
+    'mouse_down': '''
+        ..0000000..
+        .04430dddc.
+        044430defda
+        044330cdeda
+        044330cddca
+        044330bccca
+        00000000000
+        04433333330
+        04433333330
+        04333333330
+        04333333320
+        04333333320
+        03333333220
+        .033322220.
+        ..0000000..''',
+}
+
+
 # ---------------------------------------------------------------- small signs
 
 SIGNS = {
@@ -475,6 +532,28 @@ def slices(width, height, border):
     return {'gui': {'scaling': {'type': 'nine_slice', 'width': width, 'height': height, 'border': border}}}
 
 
+# Status effects that look like the spell they come from.
+EFFECTS = {'stonestill': 'stonestill', 'rimebound': 'rimebind', 'tomfoolery': 'tomfoolery'}
+BLOOD = Ramp('#4A0712', '#7F1024', '#B01F3A', '#D93A55', '#F47C90', '#FFD3DA')
+DROP = '''
+    ................
+    ........3.......
+    .......43.......
+    .......433......
+    ......4433......
+    ......44333.....
+    .....444333.....
+    .....4433333....
+    ....45433333....
+    ....454333332...
+    ...4543333332...
+    ...4443333322...
+    ....433333222...
+    ....333332222...
+    ......322222....
+    ................'''
+
+
 def effect_icon(spell):
     """A spell's sigil in the size the game uses for its effect icons."""
     return ImageOps.expand(sigil(spell).convert('RGBA'), 1, (0, 0, 0, 0))
@@ -486,7 +565,9 @@ def write(out):
 
     for spell in SIGILS:
         add(f'sigil/{spell}', sigil, spell)
-    out.image('textures/mob_effect/stonestill', effect_icon, args=('stonestill',))
+    for effect, spell in EFFECTS.items():
+        out.image(f'textures/mob_effect/{effect}', effect_icon, args=(spell,))
+    out.image('textures/mob_effect/bleeding', ImageOps.expand(sprite(DROP, BLOOD, outline=True), 1, (0, 0, 0, 0)))
     for house in HOUSES:
         add(f'crest/{house}', crest, house)
         add(f'crest_small/{house}', small_crest, house)
@@ -506,6 +587,10 @@ def write(out):
     add('hud/team_plate', plate)
     add('hud/announcement', announcement)
     add('hud/announcement_trim', announcement_trim)
+    add('hud/clash_frame', clash_frame)
+    add('hud/clash_knot', clash_knot)
+    for name, art in MOUSE.items():
+        add(f'hud/{name}', sprite(art, SILVER, STARLIGHT, size=None))
     add('chart/disc', chart_disc)
     add('chart/ripple', ripple)
     for kind in BLIPS:

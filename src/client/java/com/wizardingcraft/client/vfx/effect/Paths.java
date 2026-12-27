@@ -6,14 +6,14 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 
 /** Lines for ribbons to follow. */
-final class Paths {
+public final class Paths {
     private static final double TAU = Math.PI * 2.0;
 
     private Paths() {
     }
 
     /** A straight line that sways a little, more in the middle than at the ends. */
-    static Vec3d[] waver(Vec3d from, Vec3d to, double sway, float time) {
+    public static Vec3d[] waver(Vec3d from, Vec3d to, double sway, float time) {
         double length = from.distanceTo(to);
         int points = MathHelper.clamp(MathHelper.ceil(length * 2.5), 4, 72);
         Basis around = Basis.facing(to.subtract(from));
@@ -29,7 +29,7 @@ final class Paths {
     }
 
     /** A strand wound around a straight line, tightest where it starts. */
-    static Vec3d[] coil(Vec3d from, Vec3d to, double radius, double turnsPerBlock, double startAngle) {
+    public static Vec3d[] coil(Vec3d from, Vec3d to, double radius, double turnsPerBlock, double startAngle) {
         double length = from.distanceTo(to);
         int points = MathHelper.clamp(MathHelper.ceil(length * 7.0), 6, 220);
         Basis around = Basis.facing(to.subtract(from));
@@ -44,13 +44,25 @@ final class Paths {
     }
 
     /** A point on the bend that leaves {@code from} towards {@code over} and arrives at {@code to}. */
-    static Vec3d bent(Vec3d from, Vec3d over, Vec3d to, double share) {
+    public static Vec3d bent(Vec3d from, Vec3d over, Vec3d to, double share) {
         double left = 1.0 - share;
         return from.multiply(left * left).add(over.multiply(2.0 * left * share)).add(to.multiply(share * share));
     }
 
+    /** The same path, moved sideways as seen from the eye, so that it can run along the edge of a ribbon. */
+    public static Vec3d[] beside(Vec3d[] path, Vec3d eye, double offset) {
+        Vec3d[] moved = new Vec3d[path.length];
+        for (int i = 0; i < path.length; i++) {
+            Vec3d along = path[Math.min(i + 1, path.length - 1)].subtract(path[Math.max(i - 1, 0)]);
+            Vec3d side = along.crossProduct(eye.subtract(path[i]));
+            double length = side.length();
+            moved[i] = length < 1.0E-7 ? path[i] : path[i].add(side.multiply(offset / length));
+        }
+        return moved;
+    }
+
     /** A bolt of lightning: a line broken in the middle again and again, by less each time. */
-    static Vec3d[] jagged(Random random, Vec3d from, Vec3d to, double jag) {
+    public static Vec3d[] jagged(Random random, Vec3d from, Vec3d to, double jag) {
         double length = from.distanceTo(to);
         int halvings = MathHelper.clamp(MathHelper.ceil(Math.log(Math.max(1.0, length / 0.32)) / Math.log(2.0)), 2, 6);
         int points = 1 << halvings;

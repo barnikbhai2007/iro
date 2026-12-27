@@ -124,6 +124,9 @@ def _building(b):
         b.flat(f'heather_{n}', 'cross', cross=f'heather_{n}')
     b.state('heather', {'': [turn('heather_0'), turn('heather_1')]})
     b.out.json('models/item/heather', {'parent': 'minecraft:item/generated', 'textures': {'layer0': ID + 'heather_0'}})
+    for cracks in range(4):
+        b.flat(f'rime_ice_{cracks}', 'cube_all', all=f'rime_ice_{cracks}')
+    b.state('rime_ice', {f'age={cracks}': {'model': f'{ID}rime_ice_{cracks}'} for cracks in range(4)})
 
 
 def _named(name, pictures):

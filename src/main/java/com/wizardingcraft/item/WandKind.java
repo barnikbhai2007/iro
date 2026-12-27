@@ -29,6 +29,8 @@ public enum WandKind {
     private static final float FIERCE_POWER = 1.25F;
     private static final float WARD_REST = 0.8F;
     private static final int EXTRA_WARD_TICKS = 40;
+    /** As many as a quick finger, so whoever holds it wins a clash without lifting one. */
+    private static final float LODESTAR_PUSHES = 8.0F;
 
     private final String id;
     private final float mana;
@@ -81,6 +83,10 @@ public enum WandKind {
 
     public float brilliance() {
         return brilliance;
+    }
+
+    public float clashPushes() {
+        return this == LODESTAR ? LODESTAR_PUSHES : 0.0F;
     }
 
     public int extraHoldTicks(SpellDefinition spell) {

@@ -3,6 +3,7 @@ package com.wizardingcraft.client.render.mesh;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.math.ColorHelper;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -26,6 +27,7 @@ public final class MeshPart {
     static final int QUAD = 3 + 4 * CORNER;
 
     private static final float UNIT = 1.0F / 16.0F;
+    private static final int WHITE = 0xFFFFFFFF;
 
     public final String name;
     private final Vector3f pivot;
@@ -42,6 +44,8 @@ public final class MeshPart {
     public float z;
     public float scale = 1.0F;
     public boolean visible = true;
+    /** Multiplies its colours and those of its children, as ARGB. */
+    public int tint = WHITE;
 
     MeshPart(String name, Vector3f pivot, Map<Surface, float[]> faces, List<MeshPart> children) {
         this.name = name;
@@ -68,6 +72,7 @@ public final class MeshPart {
         move(0.0F, 0.0F, 0.0F);
         scale = 1.0F;
         visible = true;
+        tint = WHITE;
         children.forEach(MeshPart::reset);
     }
 
@@ -95,14 +100,15 @@ public final class MeshPart {
         if (!visible) {
             return;
         }
+        int tinted = tint == WHITE ? color : ColorHelper.Argb.mixColor(color, tint);
         matrices.push();
         applyTo(matrices);
         float[] quads = faces.get(surface);
         if (quads != null) {
-            draw(matrices.peek(), out, quads, surface == Surface.GLOW ? LightmapTextureManager.MAX_LIGHT_COORDINATE : light, overlay, color);
+            draw(matrices.peek(), out, quads, surface == Surface.GLOW ? LightmapTextureManager.MAX_LIGHT_COORDINATE : light, overlay, tinted);
         }
         for (MeshPart child : children) {
-            child.draw(matrices, out, surface, light, overlay, color);
+            child.draw(matrices, out, surface, light, overlay, tinted);
         }
         matrices.pop();
     }

@@ -1,9 +1,12 @@
 package com.wizardingcraft.registry;
 
 import com.wizardingcraft.WizardingCraft;
+import com.wizardingcraft.entity.OldFigureheadEntity;
 import com.wizardingcraft.entity.SeatEntity;
+import com.wizardingcraft.entity.spell.LanternWhaleEntity;
 import com.wizardingcraft.entity.spell.SafeHarborEntity;
 import com.wizardingcraft.entity.spell.SpellBoltEntity;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
@@ -21,12 +24,20 @@ public final class ModEntities {
     public static final EntityType<SafeHarborEntity> SAFE_HARBOR = register("safe_harbor",
             EntityType.Builder.<SafeHarborEntity>create(SafeHarborEntity::new, SpawnGroup.MISC)
                     .dimensions(0.5F, 0.5F).maxTrackingRange(8).trackingTickInterval(40).disableSaving().disableSummon().makeFireImmune());
+    /** Told once where it goes, and then it swims there by itself on every client. */
+    public static final EntityType<LanternWhaleEntity> LANTERN_WHALE = register("lantern_whale",
+            EntityType.Builder.<LanternWhaleEntity>create(LanternWhaleEntity::new, SpawnGroup.MISC)
+                    .dimensions(1.0F, 1.0F).maxTrackingRange(8).trackingTickInterval(100).disableSaving().disableSummon().makeFireImmune());
+    public static final EntityType<OldFigureheadEntity> OLD_FIGUREHEAD = register("old_figurehead",
+            EntityType.Builder.<OldFigureheadEntity>create(OldFigureheadEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.75F, 2.1F).eyeHeight(1.75F).maxTrackingRange(10));
 
     private ModEntities() {
     }
 
     /** Loads this class, so everything above exists before the registries are frozen. */
     public static void register() {
+        FabricDefaultAttributeRegistry.register(OLD_FIGUREHEAD, OldFigureheadEntity.createAttributes());
         WizardingCraft.LOGGER.debug("Registered {} and all other entities", EntityType.getId(SEAT));
     }
 

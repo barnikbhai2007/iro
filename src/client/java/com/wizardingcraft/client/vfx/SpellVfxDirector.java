@@ -1,20 +1,33 @@
 package com.wizardingcraft.client.vfx;
 
+import com.wizardingcraft.client.hud.ClashHud;
 import com.wizardingcraft.client.render.entity.CastingPose;
+import com.wizardingcraft.client.vfx.effect.ArcFx;
 import com.wizardingcraft.client.vfx.effect.BandsFx;
 import com.wizardingcraft.client.vfx.effect.BeamFx;
-import com.wizardingcraft.client.vfx.effect.BoltFx;
+import com.wizardingcraft.client.vfx.effect.bolt.BoltFx;
 import com.wizardingcraft.client.vfx.effect.BurstFx;
 import com.wizardingcraft.client.vfx.effect.CastFx;
 import com.wizardingcraft.client.vfx.effect.ClashFx;
+import com.wizardingcraft.client.vfx.effect.ConfettiFx;
 import com.wizardingcraft.client.vfx.effect.DomeFx;
+import com.wizardingcraft.client.vfx.effect.DripsFx;
+import com.wizardingcraft.client.vfx.effect.EclipseFx;
 import com.wizardingcraft.client.vfx.effect.ExplosionFx;
 import com.wizardingcraft.client.vfx.effect.FizzleFx;
 import com.wizardingcraft.client.vfx.effect.FlameFanFx;
+import com.wizardingcraft.client.vfx.effect.FogFx;
+import com.wizardingcraft.client.vfx.effect.FrostFx;
+import com.wizardingcraft.client.vfx.effect.GustFx;
+import com.wizardingcraft.client.vfx.effect.HeartsFx;
 import com.wizardingcraft.client.vfx.effect.HelixFx;
+import com.wizardingcraft.client.vfx.effect.IceFx;
+import com.wizardingcraft.client.vfx.effect.MistFx;
 import com.wizardingcraft.client.vfx.effect.PaneFx;
+import com.wizardingcraft.client.vfx.effect.PartyHatFx;
 import com.wizardingcraft.client.vfx.effect.RuneCircleFx;
 import com.wizardingcraft.client.vfx.effect.ShockwaveFx;
+import com.wizardingcraft.client.vfx.effect.SilhouetteFx;
 import com.wizardingcraft.client.vfx.effect.SparksFx;
 import com.wizardingcraft.client.vfx.effect.SpellFx;
 import com.wizardingcraft.client.vfx.effect.StarsFx;
@@ -22,8 +35,10 @@ import com.wizardingcraft.client.vfx.effect.TetherFx;
 import com.wizardingcraft.client.vfx.effect.TollFx;
 import com.wizardingcraft.client.vfx.effect.UnlatchFx;
 import com.wizardingcraft.client.vfx.effect.WaterJetFx;
+import com.wizardingcraft.client.vfx.effect.WhaleFx;
 import com.wizardingcraft.client.vfx.effect.WickFx;
 import com.wizardingcraft.client.vfx.engine.FxStage;
+import com.wizardingcraft.entity.spell.LanternWhaleEntity;
 import com.wizardingcraft.entity.spell.SafeHarborEntity;
 import com.wizardingcraft.entity.spell.SpellBoltEntity;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
@@ -53,6 +68,7 @@ public final class SpellVfxDirector {
         switch (effect.type()) {
             case SHAKE -> CameraShake.start(effect.origin().pos(), effect.intensity(), effect.durationTicks());
             case FLASH -> ScreenFlash.start(effect.primaryColor(), effect.intensity(), effect.durationTicks());
+            case DIM -> ScreenGloom.start(effect.origin().pos(), effect.intensity(), effect.durationTicks());
             case LIGHT -> TransientLights.start(world, effect.origin().pos(), effect.intensity(), effect.durationTicks());
             case BEAM -> show(effect, new BeamFx(effect));
             case BURST -> show(effect, new BurstFx(effect));
@@ -60,7 +76,10 @@ public final class SpellVfxDirector {
             case SHOCKWAVE -> show(effect, new ShockwaveFx(effect));
             case RUNE_CIRCLE -> show(effect, new RuneCircleFx(effect));
             case HELIX -> show(effect, new HelixFx(effect));
-            case CLASH -> show(effect, new ClashFx(effect));
+            case CLASH -> {
+                ClashHud.accept(effect);
+                show(effect, new ClashFx(effect));
+            }
             case FLAME_FAN -> show(effect, new FlameFanFx(effect));
             case CAST -> show(effect, new CastFx(effect));
             case FIZZLE -> show(effect, new FizzleFx(effect));
@@ -73,6 +92,18 @@ public final class SpellVfxDirector {
             case BANDS -> show(effect, new BandsFx(effect));
             case WICK -> show(effect, new WickFx(effect));
             case SPARKS -> show(effect, new SparksFx(effect));
+            case MIST -> show(effect, new MistFx(effect));
+            case SILHOUETTE -> show(effect, new SilhouetteFx(effect));
+            case FOG -> show(effect, new FogFx(effect));
+            case ARC -> show(effect, new ArcFx(effect));
+            case GUST -> show(effect, new GustFx(effect));
+            case ICE -> show(effect, new IceFx(effect));
+            case FROST -> show(effect, new FrostFx(effect));
+            case HEARTS -> show(effect, new HeartsFx(effect));
+            case CONFETTI -> show(effect, new ConfettiFx(effect));
+            case PARTY_HAT -> show(effect, new PartyHatFx(effect));
+            case DRIPS -> show(effect, new DripsFx(effect));
+            case ECLIPSE -> show(effect, new EclipseFx(effect));
         }
     }
 
@@ -90,6 +121,9 @@ public final class SpellVfxDirector {
         } else {
             CastingPose.hold(effect.origin().entityId(), effect.durationTicks());
         }
+        if (effect.type() == VfxType.CLASH) {
+            CastingPose.hold(effect.target().entityId(), effect.durationTicks());
+        }
     }
 
     /** Some spells are entities, and their looks begin when those arrive. */
@@ -98,6 +132,8 @@ public final class SpellVfxDirector {
             FxStage.play(new BoltFx(bolt));
         } else if (entity instanceof SafeHarborEntity harbor) {
             FxStage.play(new DomeFx(harbor));
+        } else if (entity instanceof LanternWhaleEntity whale) {
+            FxStage.play(new WhaleFx(whale));
         }
     }
 

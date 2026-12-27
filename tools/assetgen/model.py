@@ -223,10 +223,8 @@ class Model:
         points = {(x, y, z): vec(at(x, y, z)) for x in (0, 1) for y in (0, 1) for z in (0, 1)}
         every = np.array(list(points.values()))
         middle = every.mean(0)
-        faces = []
+        faces, walls = [], []
         for name, (_, picks) in SIDES.items():
-            if name in skip:
-                continue
             c = [points[p] for p in picks]
             normal = np.cross(c[2] - c[0], c[1] - c[3])
             if np.linalg.norm(normal) < 1e-6:
@@ -234,10 +232,12 @@ class Model:
             normal = normal / np.linalg.norm(normal)
             if np.dot(normal, np.mean(c, 0) - middle) < 0:
                 normal = -normal
-            faces.append((name, c, normal, c[1] + c[2] - c[0] - c[3]))
+            walls.append((normal, c[0]))
+            if name not in skip:
+                faces.append((name, c, normal, c[1] + c[2] - c[0] - c[3]))
         lo, hi = every.min(0), every.max(0)
         matrix = turned(*turn) if isinstance(turn, tuple) else turn
-        return self._add(material, faces, middle, hi - lo, along, turn=matrix, origin=middle if about is None else vec(about))
+        return self._add(material, faces, middle, hi - lo, along, turn=matrix, origin=middle if about is None else vec(about), walls=walls)
 
     def sheet(self, corners, material, along=1):
         """Creatures only: a flat four-cornered sheet with a picture on both sides, for fins and cloth."""

@@ -1,7 +1,7 @@
 package com.wizardingcraft.effect;
 
 import com.wizardingcraft.registry.ModStatusEffects;
-import com.wizardingcraft.spell.SpellCatalog;
+import com.wizardingcraft.spell.SpellDefinition;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -12,26 +12,31 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.ParticleEffect;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * Still as stone: no walking, no jumping, no attacking. Creatures stop thinking too, which is done by
- * {@code LivingEntityMixin}. Gravity still applies.
+ * Held fast: no walking, no jumping, no attacking. Stonestill does this with bands of runes and Rimebind
+ * with ice. Creatures stop thinking too, which is done by {@code LivingEntityMixin}. Gravity still applies.
  */
-public class StonestillEffect extends StatusEffect {
+public class RestraintEffect extends StatusEffect {
     /** Movement that is left each tick, so that somebody caught in mid-stride stops at once but not dead. */
     private static final double SLIDE = 0.3;
 
-    public StonestillEffect() {
-        // The rune bands show it better than the usual swirls would.
-        super(StatusEffectCategory.HARMFUL, SpellCatalog.STONESTILL.primaryColor(), ParticleTypes.WHITE_ASH);
+    /** @param motes barely seen, because both spells have a look of their own */
+    public RestraintEffect(SpellDefinition spell, ParticleEffect motes) {
+        super(StatusEffectCategory.HARMFUL, spell.primaryColor(), motes);
     }
 
     public static boolean holds(LivingEntity entity) {
-        return entity.hasStatusEffect(ModStatusEffects.STONESTILL);
+        return entity.hasStatusEffect(ModStatusEffects.STONESTILL) || entity.hasStatusEffect(ModStatusEffects.RIMEBOUND);
+    }
+
+    /** Whether a creature has stopped thinking for itself, because it is held or because it is laughing too hard. */
+    public static boolean emptiesHead(LivingEntity entity) {
+        return holds(entity) || entity.hasStatusEffect(ModStatusEffects.TOMFOOLERY) && !(entity instanceof PlayerEntity);
     }
 
     @Override

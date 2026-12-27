@@ -2,6 +2,7 @@ package com.wizardingcraft.registry;
 
 import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.item.LessonPageItem;
+import com.wizardingcraft.item.OldFigureheadItem;
 import com.wizardingcraft.item.WandItem;
 import com.wizardingcraft.item.WandKind;
 import com.wizardingcraft.item.WandwrightBoxItem;
@@ -12,6 +13,7 @@ import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.text.Text;
@@ -28,6 +30,7 @@ public final class ModItems {
             new WandwrightBoxItem(new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON)));
     public static final Item LESSON_PAGE = register("lesson_page",
             new LessonPageItem(new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON)));
+    public static final Item OLD_FIGUREHEAD = register("old_figurehead", new OldFigureheadItem(new Item.Settings().maxCount(16)));
 
     public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, WizardingCraft.id("main"),
             FabricItemGroup.builder()
@@ -47,11 +50,12 @@ public final class ModItems {
     private static void fill(ItemGroup.Entries entries) {
         WANDS.values().forEach(entries::add);
         entries.add(WANDWRIGHTS_BOX);
+        entries.add(OLD_FIGUREHEAD);
         for (SpellDefinition spell : SpellCatalog.all()) {
             entries.add(LessonPageItem.teaching(spell));
         }
         for (Block block : Registries.BLOCK) {
-            if (WizardingCraft.MOD_ID.equals(Registries.BLOCK.getId(block).getNamespace()) && block != ModBlocks.WICKLIGHT) {
+            if (WizardingCraft.MOD_ID.equals(Registries.BLOCK.getId(block).getNamespace()) && block.asItem() != Items.AIR) {
                 entries.add(block);
             }
         }

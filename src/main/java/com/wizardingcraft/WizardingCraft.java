@@ -4,7 +4,7 @@ import com.wizardingcraft.config.ConfigManager;
 import com.wizardingcraft.config.WizardingConfig;
 import com.wizardingcraft.data.WizardAttachments;
 import com.wizardingcraft.data.WizardDataManager;
-import com.wizardingcraft.effect.StonestillEffect;
+import com.wizardingcraft.effect.RestraintEffect;
 import com.wizardingcraft.mana.ManaEngine;
 import com.wizardingcraft.network.WizardingNetworking;
 import com.wizardingcraft.registry.ModAttributes;
@@ -18,6 +18,7 @@ import com.wizardingcraft.registry.ModStatusEffects;
 import com.wizardingcraft.sorting.SortingService;
 import com.wizardingcraft.spell.HeldSpells;
 import com.wizardingcraft.spell.SpellTimers;
+import com.wizardingcraft.spell.clash.SpellClashes;
 import com.wizardingcraft.spell.effect.Wicklights;
 import com.wizardingcraft.travel.TidewellTravelService;
 import net.fabricmc.api.ModInitializer;
@@ -49,9 +50,10 @@ public final class WizardingCraft implements ModInitializer {
         WizardingNetworking.registerPayloadTypes();
         WizardingNetworking.registerServerReceivers();
 
-        StonestillEffect.registerRestraints();
+        RestraintEffect.registerRestraints();
         SpellTimers.registerLifecycle();
         HeldSpells.registerLifecycle();
+        SpellClashes.registerLifecycle();
         Wicklights.registerLifecycle();
         ManaEngine.registerLifecycle();
         // Last of those that change player data, so that what they change is sent in the same tick.

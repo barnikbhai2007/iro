@@ -1,6 +1,7 @@
 package com.wizardingcraft.client;
 
 import com.wizardingcraft.client.hud.ActiveSpellHud;
+import com.wizardingcraft.client.hud.ClashHud;
 import com.wizardingcraft.client.hud.SpellWheelHud;
 import com.wizardingcraft.client.input.SpellWheel;
 import com.wizardingcraft.client.input.WandInput;
@@ -12,7 +13,9 @@ import com.wizardingcraft.client.render.entity.FrozenPoses;
 import com.wizardingcraft.client.state.ClientMatchState;
 import com.wizardingcraft.client.state.ClientWizardState;
 import com.wizardingcraft.client.vfx.CameraShake;
+import com.wizardingcraft.client.vfx.FloatingTexts;
 import com.wizardingcraft.client.vfx.ScreenFlash;
+import com.wizardingcraft.client.vfx.ScreenGloom;
 import com.wizardingcraft.client.vfx.SpellVfxDirector;
 import com.wizardingcraft.client.vfx.TransientLights;
 import com.wizardingcraft.client.vfx.WandTip;
@@ -38,8 +41,11 @@ public final class WizardingCraftClient implements ClientModInitializer {
         WorldRenderEvents.AFTER_ENTITIES.register(WandTip::endEntities);
         WorldRenderEvents.AFTER_ENTITIES.register(Debris::render);
         WorldRenderEvents.LAST.register(FxStage::render);
+        WorldRenderEvents.LAST.register(FloatingTexts::render);
+        HudRenderCallback.EVENT.register(ScreenGloom::render);
         HudRenderCallback.EVENT.register(ScreenFlash::render);
         HudRenderCallback.EVENT.register(ActiveSpellHud::render);
+        HudRenderCallback.EVENT.register(ClashHud::render);
         HudRenderCallback.EVENT.register(SpellWheelHud::render);
         ClientEntityEvents.ENTITY_LOAD.register(SpellVfxDirector::onEntityLoad);
         ClientTickEvents.START_CLIENT_TICK.register(SpellWheel::tick);
@@ -57,12 +63,15 @@ public final class WizardingCraftClient implements ClientModInitializer {
         ClientWizardState.tick();
         ClientMatchState.tick();
         ActiveSpellHud.tick();
+        ClashHud.tick();
         CastingPose.tick();
         FxStage.tick(client.world);
         SpellVfxDirector.tick();
         TransientLights.tick(client.world);
         CameraShake.tick();
         ScreenFlash.tick();
+        ScreenGloom.tick();
+        FloatingTexts.tick();
     }
 
     /** Drops everything learned from the last server, so none of it leaks into this one. */
@@ -72,6 +81,7 @@ public final class WizardingCraftClient implements ClientModInitializer {
         ClientWizardState.reset();
         ClientMatchState.reset();
         ActiveSpellHud.reset();
+        ClashHud.reset();
         CastingPose.reset();
         FrozenPoses.reset();
         WandTip.reset();
@@ -80,5 +90,7 @@ public final class WizardingCraftClient implements ClientModInitializer {
         TransientLights.reset();
         CameraShake.reset();
         ScreenFlash.reset();
+        ScreenGloom.reset();
+        FloatingTexts.reset();
     }
 }

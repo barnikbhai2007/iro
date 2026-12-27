@@ -59,6 +59,11 @@ public class WandItem extends Item implements SpellFocus {
     }
 
     @Override
+    public float clashPushes(ItemStack stack) {
+        return kind.clashPushes();
+    }
+
+    @Override
     public int extraHoldTicks(ItemStack stack, SpellDefinition spell) {
         return kind.extraHoldTicks(spell);
     }

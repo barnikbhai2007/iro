@@ -180,6 +180,29 @@ def leaded_seaglass():
     return picture(np.where(bar[..., None], lead, pane))
 
 
+FROST = Ramp('#3C86C8', '#6DB2E8', '#97D0F8', '#BCE4FF', '#E2F5FF', '#FFFFFF')
+# Each picture shows one crack more than the last.
+CRACKS = (((3, 0), (4, 2), (4, 4), (6, 6), (6, 8), (8, 9), (9, 11)),
+          ((15, 5), (13, 6), (11, 6), (10, 8), (8, 9), (6, 10), (4, 12), (3, 14), (1, 15)),
+          ((8, 9), (10, 11), (12, 12), (13, 14), (14, 15), (6, 6), (8, 4), (9, 2), (11, 0), (4, 4), (2, 5), (0, 6)))
+
+
+def rime_ice(cracks):
+    """Clear ice with slanted glints, and up to three cracks."""
+    x, y = np.meshgrid(np.arange(16), np.arange(16))
+    tones = 2.5 + 0.5 * np.isin((x + y) % 16, (3, 4, 9)) + flecks(230, 0.25, 0.25)
+    alpha = np.full((16, 16), 0.72)
+    for crack in CRACKS[:cracks]:
+        for (x0, y0), (x1, y1) in zip(crack, crack[1:]):
+            steps = max(abs(x1 - x0), abs(y1 - y0), 1)
+            if steps > 3:
+                continue
+            for step in range(steps + 1):
+                u, v = round(x0 + (x1 - x0) * step / steps), round(y0 + (y1 - y0) * step / steps)
+                tones[v, u], alpha[v, u] = 5.0, 0.95
+    return shade(FROST, tones, alpha)
+
+
 HEATHERS = ('''
     ................
     ................
@@ -310,6 +333,8 @@ def still():
     made['mossy_saltworn_bricks'] = grown_over(saltworn_bricks(0), SALTWORN, 220)
     made['carved_limewash'] = sprite(CARVED, LIMEWASH)
     made['leaded_seaglass'] = leaded_seaglass()
+    for cracks in range(4):
+        made[f'rime_ice_{cracks}'] = rime_ice(cracks)
     return made
 
 

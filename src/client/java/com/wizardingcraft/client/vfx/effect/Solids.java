@@ -7,7 +7,10 @@ import com.wizardingcraft.client.vfx.engine.FxTexture;
 import net.minecraft.util.math.Vec3d;
 
 /** Simple solid shapes with flat sides, for magic that has a body. */
-final class Solids {
+public final class Solids {
+    /** Pairs of radius and height from pole to pole. */
+    private static final double[][] BALL = {{0.0, -1.0}, {0.707, -0.707}, {1.0, 0.0}, {0.707, 0.707}, {0.0, 1.0}};
+
     private Solids() {
     }
 
@@ -18,7 +21,7 @@ final class Solids {
      * @param axis    unit vector it stands along
      * @param profile pairs of radius and height, from one end to the other
      */
-    static void lathe(FxCanvas canvas, Blend blend, Vec3d foot, Vec3d axis, double[][] profile, double size, int sides, double turn,
+    public static void lathe(FxCanvas canvas, Blend blend, Vec3d foot, Vec3d axis, double[][] profile, double size, int sides, double turn,
                       int rgb, float alpha) {
         Basis around = Basis.facing(axis);
         for (int level = 1; level < profile.length; level++) {
@@ -40,7 +43,7 @@ final class Solids {
      *
      * @param share how much of the ring is there, 0 to 1. The rest is missing plates.
      */
-    static void runeBand(FxCanvas canvas, Vec3d middle, Vec3d axis, double radius, double halfHeight, int sides, double turn, float share,
+    public static void runeBand(FxCanvas canvas, Vec3d middle, Vec3d axis, double radius, double halfHeight, int sides, double turn, float share,
                          int plateRgb, float plateAlpha, int runeRgb, float runeAlpha) {
         Basis around = Basis.facing(axis);
         Vec3d half = axis.multiply(halfHeight);
@@ -65,8 +68,27 @@ final class Solids {
         }
     }
 
+    /** A ball with flat sides, turned around the given axis. */
+    public static void ball(FxCanvas canvas, Blend blend, Vec3d middle, Vec3d axis, double radius, double turn, int rgb, float alpha) {
+        lathe(canvas, blend, middle, axis, BALL, radius, 8, turn, rgb, alpha);
+    }
+
+    /** A box given by its middle and by the ways from there to its right, upper and front side. */
+    public static void box(FxCanvas canvas, Blend blend, Vec3d middle, Vec3d right, Vec3d up, Vec3d front, int rgb, float alpha) {
+        side(canvas, blend, middle.add(right), up, front, rgb, alpha);
+        side(canvas, blend, middle.subtract(right), up, front, rgb, alpha);
+        side(canvas, blend, middle.add(up), front, right, rgb, alpha);
+        side(canvas, blend, middle.subtract(up), front, right, rgb, alpha);
+        side(canvas, blend, middle.add(front), right, up, rgb, alpha);
+        side(canvas, blend, middle.subtract(front), right, up, rgb, alpha);
+    }
+
+    private static void side(FxCanvas canvas, Blend blend, Vec3d middle, Vec3d a, Vec3d b, int rgb, float alpha) {
+        canvas.facet(blend, middle.add(a).add(b), middle.add(a).subtract(b), middle.subtract(a).subtract(b), middle.subtract(a).add(b), rgb, alpha);
+    }
+
     /** A crystal: two pyramids base to base. Longer along its axis than across. */
-    static void crystal(FxCanvas canvas, Blend blend, Vec3d middle, Vec3d axis, double length, double width, double turn, int rgb, float alpha) {
+    public static void crystal(FxCanvas canvas, Blend blend, Vec3d middle, Vec3d axis, double length, double width, double turn, int rgb, float alpha) {
         lathe(canvas, blend, middle.subtract(axis.multiply(length)), axis, new double[][] {{0.0, 0.0}, {width, length * 0.7}, {0.0, length * 2.0}},
                 1.0, 4, turn, rgb, alpha);
     }

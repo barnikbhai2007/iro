@@ -14,6 +14,7 @@ import com.wizardingcraft.block.HarborCrateBlock;
 import com.wizardingcraft.block.HeatherBlock;
 import com.wizardingcraft.block.HouseBannerBlock;
 import com.wizardingcraft.block.PropBlock;
+import com.wizardingcraft.block.RimeIceBlock;
 import com.wizardingcraft.block.RunBlock;
 import com.wizardingcraft.block.ShipBellBlock;
 import com.wizardingcraft.block.Support;
@@ -97,6 +98,11 @@ public final class ModBlocks {
     public static final Block WICKLIGHT = Registry.register(Registries.BLOCK, WizardingCraft.id("wicklight"), new WicklightBlock(
             AbstractBlock.Settings.create().replaceable().strength(-1.0F, 3_600_000.0F).dropsNothing().nonOpaque().noCollision()
                     .luminance(state -> 15).pistonBehavior(PistonBehavior.DESTROY)));
+
+    /** Has no item either: it is only ever water for the time being. */
+    public static final Block RIME_ICE = Registry.register(Registries.BLOCK, WizardingCraft.id("rime_ice"), new RimeIceBlock(
+            AbstractBlock.Settings.create().mapColor(MapColor.PALE_PURPLE).slipperiness(0.8F).strength(0.5F).sounds(BlockSoundGroup.GLASS)
+                    .nonOpaque().allowsSpawning((state, world, pos, type) -> false).solidBlock((state, world, pos) -> false)));
 
     // Furniture.
     public static final Block HALL_TABLE = register("hall_table", new RunBlock(cuboid(0, 0, 1, 16, 16, 15), timber().nonOpaque()));

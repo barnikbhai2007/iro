@@ -2,6 +2,7 @@ package com.wizardingcraft.spell.effect;
 
 import com.wizardingcraft.block.BrazierBlock;
 import com.wizardingcraft.mixin.FurnaceAccessor;
+import com.wizardingcraft.registry.ModBlocks;
 import net.minecraft.block.AbstractCandleBlock;
 import net.minecraft.block.AbstractFurnaceBlock;
 import net.minecraft.block.Block;
@@ -38,7 +39,12 @@ public final class Kindling {
     }
 
     public static boolean canMelt(BlockState state) {
-        return state.isOf(Blocks.ICE) || state.isOf(Blocks.FROSTED_ICE) || state.isOf(Blocks.SNOW) || state.isOf(Blocks.SNOW_BLOCK);
+        return isIce(state) || state.isOf(Blocks.SNOW) || state.isOf(Blocks.SNOW_BLOCK);
+    }
+
+    /** Ice that is water when it is warm. */
+    private static boolean isIce(BlockState state) {
+        return state.isOf(Blocks.ICE) || state.isOf(Blocks.FROSTED_ICE) || state.isOf(ModBlocks.RIME_ICE);
     }
 
     public static boolean isAlight(BlockState state) {
@@ -81,7 +87,7 @@ public final class Kindling {
     }
 
     private static void melt(ServerWorld world, BlockPos pos, BlockState state) {
-        boolean turnsToWater = (state.isOf(Blocks.ICE) || state.isOf(Blocks.FROSTED_ICE)) && !world.getDimension().ultrawarm();
+        boolean turnsToWater = isIce(state) && !world.getDimension().ultrawarm();
         world.setBlockState(pos, turnsToWater ? Blocks.WATER.getDefaultState() : Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
         world.updateNeighbor(pos, state.getBlock(), pos);
         world.playSound(null, pos, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 0.25F, 1.7F);

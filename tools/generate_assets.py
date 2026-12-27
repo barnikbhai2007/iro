@@ -7,17 +7,17 @@
 The results go straight into src/main/resources. Running it again gives the same files, byte for
 byte, so only real changes show up in git.
 
-To redo only some parts, name them: effects, menus, items, blocks, words, data.
+To redo only some parts, name them: effects, menus, items, creatures, blocks, words, data.
 
     python3 tools/generate_assets.py items blocks
 """
 import argparse
 import time
 
-from assetgen import blocks, data, fx, items, lang, menus
+from assetgen import blocks, creatures, data, fx, items, lang, menus
 from assetgen.output import Output
 
-PARTS = {'effects': fx, 'menus': menus, 'items': items, 'blocks': blocks, 'words': lang, 'data': data}
+PARTS = {'effects': fx, 'menus': menus, 'items': items, 'creatures': creatures, 'blocks': blocks, 'words': lang, 'data': data}
 
 
 def main():

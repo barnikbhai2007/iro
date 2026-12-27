@@ -3,6 +3,8 @@ package com.wizardingcraft.client.render;
 import com.wizardingcraft.client.render.block.GateRenderer;
 import com.wizardingcraft.client.render.block.GlassFloatRenderer;
 import com.wizardingcraft.client.render.block.HouseBannerRenderer;
+import com.wizardingcraft.client.render.entity.LanternWhaleRenderer;
+import com.wizardingcraft.client.render.entity.OldFigureheadRenderer;
 import com.wizardingcraft.client.render.mesh.Meshes;
 import com.wizardingcraft.client.render.model.WizardModels;
 import com.wizardingcraft.item.LessonPageItem;
@@ -39,7 +41,8 @@ public final class WizardRenderers {
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.SHIELDS.values().toArray(Block[]::new));
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.ARMCHAIRS.values().toArray(Block[]::new));
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.AWNINGS.values().toArray(Block[]::new));
-        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModBlocks.LEADED_SEAGLASS, ModBlocks.LEADED_SEAGLASS_PANE);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModBlocks.LEADED_SEAGLASS, ModBlocks.LEADED_SEAGLASS_PANE,
+                ModBlocks.RIME_ICE);
 
         BlockEntityRendererFactories.register(ModBlockEntities.GLASS_FLOAT, GlassFloatRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.HOUSE_BANNER, HouseBannerRenderer::new);
@@ -49,6 +52,8 @@ public final class WizardRenderers {
         // Drawn by BoltFx and DomeFx, which start when these entities arrive.
         EntityRendererRegistry.register(ModEntities.SPELL_BOLT, EmptyEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.SAFE_HARBOR, EmptyEntityRenderer::new);
+        EntityRendererRegistry.register(ModEntities.LANTERN_WHALE, LanternWhaleRenderer::new);
+        EntityRendererRegistry.register(ModEntities.OLD_FIGUREHEAD, OldFigureheadRenderer::new);
 
         ColorProviderRegistry.ITEM.register(WizardRenderers::colorOfLesson, ModItems.LESSON_PAGE);
     }

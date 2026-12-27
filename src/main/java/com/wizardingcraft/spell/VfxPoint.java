@@ -39,7 +39,9 @@ public record VfxPoint(Vec3d pos, Pin pin, int entityId, float height) {
 
     /** The tip of the wand in this caster's hand. */
     public static VfxPoint wandOf(LivingEntity caster) {
-        return new VfxPoint(caster.getEyePos().add(caster.getRotationVector().multiply(WAND_REACH)), Pin.WAND, caster.getId(), 0.0F);
+        Vec3d tip = caster instanceof SpellDuelist duelist ? duelist.spellSource(1.0F)
+                : caster.getEyePos().add(caster.getRotationVector().multiply(WAND_REACH));
+        return new VfxPoint(tip, Pin.WAND, caster.getId(), 0.0F);
     }
 
     public enum Pin {

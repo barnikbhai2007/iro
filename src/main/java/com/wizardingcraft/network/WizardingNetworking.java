@@ -5,6 +5,7 @@ import com.wizardingcraft.data.WizardDataManager;
 import com.wizardingcraft.network.payload.BroomControlPayload;
 import com.wizardingcraft.network.payload.CastSpellPayload;
 import com.wizardingcraft.network.payload.FavoriteSpellPayload;
+import com.wizardingcraft.network.payload.FloatingTextPayload;
 import com.wizardingcraft.network.payload.MatchHudPayload;
 import com.wizardingcraft.network.payload.ReleaseSpellPayload;
 import com.wizardingcraft.network.payload.ScrollSpellPayload;
@@ -45,6 +46,7 @@ public final class WizardingNetworking {
         PayloadTypeRegistry<RegistryByteBuf> toClient = PayloadTypeRegistry.playS2C();
         toClient.register(SyncWizardDataPayload.ID, SyncWizardDataPayload.CODEC);
         toClient.register(SpellVfxPayload.ID, SpellVfxPayload.CODEC);
+        toClient.register(FloatingTextPayload.ID, FloatingTextPayload.CODEC);
         toClient.register(MatchHudPayload.ID, MatchHudPayload.CODEC);
     }
 

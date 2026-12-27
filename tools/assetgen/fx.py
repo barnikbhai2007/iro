@@ -197,6 +197,30 @@ def frost(size=64):
     return light(out)
 
 
+def hoarfrost(size=64):
+    """A round patch of frost on the ground: ferns that grow out from the middle over a thin white sheet."""
+    u, v = grid(size, size)
+    r, _, _, _ = polar(size)
+    ragged = r + 0.24 * perlin(u, v, 7, 7, 115)
+    out = np.select([ragged < 0.5, ragged < 0.8], [0.45, 0.25], 0.0)
+    rng = np.random.default_rng(116)
+
+    def stroke(x, y, angle, length, level):
+        for step in np.arange(0, length, 0.5):
+            px, py = int(x + math.cos(angle) * step), int(y + math.sin(angle) * step)
+            if 0 <= px < size and 0 <= py < size:
+                out[py, px] = max(out[py, px], level)
+
+    for arm in range(8):
+        angle, reach = (arm + 0.3 * rng.uniform(-1, 1)) * TAU / 8, size * rng.uniform(0.36, 0.48)
+        stroke(size / 2, size / 2, angle, reach, 1.0)
+        for share in (0.35, 0.55, 0.75):
+            for side in (-1, 1):
+                stroke(size / 2 + math.cos(angle) * reach * share, size / 2 + math.sin(angle) * reach * share, angle + side * TAU / 7,
+                       reach * 0.42 * (1.15 - share), 0.8)
+    return light(out * (r < 0.98))
+
+
 # ---------------------------------------------------------------- animation sheets, 4 x 4 frames
 
 def film(paint):
@@ -467,7 +491,7 @@ SMOOTH = {'glow', 'soft', 'shaft', 'vignette'}
 TEXTURES = {
     'glow': glow, 'soft': soft, 'flare': flare, 'spark': spark, 'shaft': shaft, 'curtain': curtain,
     'beam': beam, 'strand': strand, 'wisp': wisp, 'caustics': caustics, 'facets': facets,
-    'ring': ring, 'crescent': crescent, 'scorch': scorch, 'cracks': cracks, 'frost': frost,
+    'ring': ring, 'crescent': crescent, 'scorch': scorch, 'cracks': cracks, 'frost': frost, 'hoarfrost': hoarfrost,
     'smoke': smoke, 'fireball': fireball, 'flame': flame, 'shapes': shapes, 'vignette': vignette,
     'circle_outer': circle_outer, 'circle_compass': circle_compass, 'circle_ward': circle_ward,
     'circle_lock': circle_lock, 'circle_tide': circle_tide, 'circle_strike': circle_strike,

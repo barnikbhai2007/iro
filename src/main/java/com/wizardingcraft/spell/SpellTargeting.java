@@ -50,8 +50,14 @@ public final class SpellTargeting {
     /** Every creature within a cone that has a clear line to its tip. */
     public static List<LivingEntity> findInCone(Entity caster, Vec3d tip, Vec3d axis, double reach, double halfAngle,
                                                 Predicate<LivingEntity> wanted) {
+        return findInCone(caster, LivingEntity.class, tip, axis, reach, halfAngle, wanted);
+    }
+
+    /** Everything of one kind within a cone that has a clear line to its tip. */
+    public static <T extends Entity> List<T> findInCone(Entity caster, Class<T> kind, Vec3d tip, Vec3d axis, double reach, double halfAngle,
+                                                        Predicate<? super T> wanted) {
         Box area = new Box(tip, tip).expand(reach + 1.0);
-        return caster.getWorld().getEntitiesByClass(LivingEntity.class, area, target -> target != caster && !target.isSpectator()
+        return caster.getWorld().getEntitiesByClass(kind, area, target -> target != caster && !target.isSpectator()
                 && isInCone(nearestPoint(target.getBoundingBox(), tip, axis), tip, axis, reach, halfAngle)
                 && wanted.test(target) && isExposed(caster, tip, target));
     }

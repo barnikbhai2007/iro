@@ -13,6 +13,9 @@ public final class ModDamageTypes {
     public static final RegistryKey<DamageType> BOLT = of("bolt");
     public static final RegistryKey<DamageType> FLAME = of("flame");
     public static final RegistryKey<DamageType> BRINE = of("brine");
+    public static final RegistryKey<DamageType> BLAST = of("blast");
+    public static final RegistryKey<DamageType> BLEED = of("bleed");
+    public static final RegistryKey<DamageType> ECLIPSE = of("eclipse");
 
     private ModDamageTypes() {
     }
@@ -23,6 +26,11 @@ public final class ModDamageTypes {
      */
     public static DamageSource source(RegistryKey<DamageType> type, Entity source, @Nullable Entity attacker) {
         return source.getDamageSources().create(type, source, attacker);
+    }
+
+    /** Harm that comes from the victim's own condition, with nobody to blame. */
+    public static DamageSource of(Entity victim, RegistryKey<DamageType> type) {
+        return victim.getDamageSources().create(type);
     }
 
     private static RegistryKey<DamageType> of(String name) {

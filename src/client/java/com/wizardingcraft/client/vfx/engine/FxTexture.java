@@ -18,7 +18,7 @@ import java.util.Locale;
  * both as light sources.
  */
 public enum FxTexture {
-    SCORCH, CRACKS,
+    SCORCH, CRACKS, HOARFROST,
     SMOKE(4, 4), WISP, SOFT(true),
     CAUSTICS, FACETS, FROST, PLAIN, RUNES,
     CIRCLE_OUTER, CIRCLE_COMPASS, CIRCLE_WARD, CIRCLE_LOCK, CIRCLE_TIDE, CIRCLE_STRIKE,

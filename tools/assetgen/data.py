@@ -16,9 +16,16 @@ DAMAGE = {
     'bolt': {'effects': 'hurt', 'exhaustion': 0.1, 'tags': ['bypasses_armor', 'bypasses_cooldown']},
     'flame': {'effects': 'burning', 'exhaustion': 0.1, 'tags': ['is_fire']},
     'brine': {'effects': 'drowning', 'exhaustion': 0.0, 'tags': ['bypasses_armor']},
+    'blast': {'effects': 'hurt', 'exhaustion': 0.1, 'tags': ['is_explosion', 'bypasses_cooldown']},
+    'bleed': {'effects': 'hurt', 'exhaustion': 0.0, 'tags': ['bypasses_armor', 'bypasses_cooldown', 'no_knockback']},
+    'eclipse': {'effects': 'hurt', 'exhaustion': 0.0, 'tags': [
+        'bypasses_armor', 'bypasses_cooldown', 'bypasses_effects', 'bypasses_enchantments', 'bypasses_resistance', 'bypasses_shield']},
 }
 # Too great to be held still or lifted.
 UNYIELDING = ['minecraft:ender_dragon', 'minecraft:wither', 'minecraft:elder_guardian', 'minecraft:warden', {'id': '#c:bosses', 'required': False}]
+
+# Made of darkness, so that lamplight burns them.
+LIGHT_SHY = [{'id': 'wizardingcraft:snuffer', 'required': False}]
 
 
 def _each_house(kind):
@@ -41,6 +48,7 @@ def write(out):
     tag('block/mineable/pickaxe', pickaxe)
     tag('block/mineable/axe', axe)
     tag('block/impermeable', ['leaded_seaglass', 'tideglass'])
+    tag('block/ice', ['rime_ice'])
     tag('block/small_flowers', ['heather'])
     tag('item/small_flowers', ['heather'])
     for kind in ('block', 'item'):
@@ -59,6 +67,7 @@ def write(out):
     for rule, names in followers.items():
         tag(f'damage_type/{rule}', names)
     out.data('wizardingcraft/tags/entity_type/unyielding', {'replace': False, 'values': UNYIELDING})
+    out.data('wizardingcraft/tags/entity_type/light_shy', {'replace': False, 'values': LIGHT_SHY})
 
 
 def _drops(name, slab):

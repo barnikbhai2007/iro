@@ -50,7 +50,33 @@ public enum VfxType {
     /** The flame that hangs off a wand tip. */
     WICK,
     /** A handful of bright sparks thrown from the origin towards the target. Intensity is how many. */
-    SPARKS;
+    SPARKS,
+    /** Glowing mist drawn in towards a wand tip. Intensity runs from 0 to 1 as the spell gathers. */
+    MIST,
+    /** A person made of fog that stands at the origin and faces the target. */
+    SILHOUETTE,
+    /** Fog that folds in at the origin and opens again at the target. */
+    FOG,
+    /** A golden thread that arcs from the origin to the target. Intensity is how far its middle rises. */
+    ARC,
+    /** A blast of wind from the origin towards the target. Intensity is how many blocks it reaches. */
+    GUST,
+    /** Clear ice around the origin, as high as the target. Intensity is its radius. */
+    ICE,
+    /** Frost that creeps outward over the ground. Intensity is the radius in blocks. */
+    FROST,
+    /** Hearts that float up from around the origin. Intensity is how many. */
+    HEARTS,
+    /** Paper and streamers thrown from the origin towards the target. Intensity is how many blocks they reach. */
+    CONFETTI,
+    /** A pointed paper hat on the head of whoever the origin is pinned to. */
+    PARTY_HAT,
+    /** Drops that fall from the origin. Intensity is how many. */
+    DRIPS,
+    /** A black sun with a ring of white gold around it. Intensity is its radius in blocks. */
+    ECLIPSE,
+    /** Darkness that closes in from the edge of the screen. Intensity runs from 0 to 1. */
+    DIM;
 
     public static final PacketCodec<ByteBuf, VfxType> PACKET_CODEC = PacketCodecs.indexed(
             ValueLists.createIdToValueFunction(VfxType::ordinal, values(), ValueLists.OutOfBoundsHandling.ZERO),

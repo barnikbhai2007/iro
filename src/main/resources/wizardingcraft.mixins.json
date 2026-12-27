@@ -4,6 +4,7 @@
   "package": "com.wizardingcraft.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ArrowAccessor",
     "ContainerLockAccessor",
     "FurnaceAccessor",
     "LivingEntityMixin",

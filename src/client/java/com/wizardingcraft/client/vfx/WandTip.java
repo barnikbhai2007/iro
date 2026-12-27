@@ -2,6 +2,7 @@ package com.wizardingcraft.client.vfx;
 
 import com.wizardingcraft.item.WandItem;
 import com.wizardingcraft.item.WandKind;
+import com.wizardingcraft.spell.SpellDuelist;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
@@ -108,7 +109,11 @@ public final class WandTip {
         };
     }
 
+    /** Or wherever else its spells come from, if it casts them without a wand. */
     public static Vec3d of(Entity holder, float tickDelta) {
+        if (holder instanceof SpellDuelist duelist) {
+            return duelist.spellSource(tickDelta);
+        }
         double side = holder instanceof LivingEntity living && living.getMainArm() == Arm.LEFT ? -1.0 : 1.0;
         Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
         if (holder == camera.getFocusedEntity() && !camera.isThirdPerson()) {

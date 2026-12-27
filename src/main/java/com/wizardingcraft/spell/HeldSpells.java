@@ -3,7 +3,6 @@ package com.wizardingcraft.spell;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.Entity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.Vec3d;
@@ -71,6 +70,11 @@ public final class HeldSpells {
         }
     }
 
+    /** Something else has happened to the caster, and whatever they were holding is over. */
+    public static void interrupt(ServerPlayerEntity player) {
+        end(player, null);
+    }
+
     /**
      * Ends whatever this player is holding.
      *
@@ -92,6 +96,9 @@ public final class HeldSpells {
     }
 
     private static void tick(MinecraftServer server) {
+        if (!server.getTickManager().shouldTick()) {
+            return;
+        }
         for (Hold hold : List.copyOf(HOLDS.values())) {
             ServerPlayerEntity caster = hold.cast.caster();
             if (!canGoOn(hold)) {
@@ -107,11 +114,6 @@ public final class HeldSpells {
     }
 
     private static boolean canGoOn(Hold hold) {
-        ServerPlayerEntity caster = hold.cast.caster();
-        if (caster.isRemoved() || caster.isDisconnected() || SpellCastService.findHindrance(caster) != null) {
-            return false;
-        }
-        return ItemStack.areItemsAndComponentsEqual(SpellCastService.heldFocus(caster), hold.cast.focusStack())
-                && SpellCastService.manaOf(caster) >= upkeepPerTick(hold.cast);
+        return SpellCastService.canStillCast(hold.cast) && SpellCastService.manaOf(hold.cast.caster()) >= upkeepPerTick(hold.cast);
     }
 }

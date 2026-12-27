@@ -40,7 +40,7 @@ public final class SpellTimers {
     }
 
     private static void tick(MinecraftServer server) {
-        if (TIMERS.isEmpty()) {
+        if (TIMERS.isEmpty() || !server.getTickManager().shouldTick()) {
             return;
         }
         // An action may start another timer, so the list must not be walked while they run.

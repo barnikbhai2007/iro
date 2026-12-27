@@ -3,9 +3,10 @@ package com.wizardingcraft.spell;
 import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.data.WizardData;
 import com.wizardingcraft.data.WizardDataManager;
+import com.wizardingcraft.effect.RestraintEffect;
 import com.wizardingcraft.network.payload.CastSpellPayload;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
-import com.wizardingcraft.registry.ModStatusEffects;
+import com.wizardingcraft.spell.clash.SpellClashes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
@@ -35,6 +36,9 @@ public final class SpellCastService {
     public static void handlePress(ServerPlayerEntity player, CastSpellPayload request) {
         SpellDefinition spell = SpellCatalog.find(request.spell()).orElse(null);
         if (spell == null || !player.isAlive() || player.isSpectator()) {
+            return;
+        }
+        if (SpellClashes.push(player)) {
             return;
         }
         // A client that starts again without letting go has lost track of things.
@@ -131,7 +135,18 @@ public final class SpellCastService {
         if (!player.isAlive() || player.isSpectator() || !(heldFocus(player).getItem() instanceof SpellFocus)) {
             return CastRefusal.NO_WAND;
         }
-        return player.hasStatusEffect(ModStatusEffects.STONESTILL) ? CastRefusal.STILLED : null;
+        return RestraintEffect.holds(player) ? CastRefusal.STILLED : null;
+    }
+
+    /** Whether this player is there, on their feet, free to move and holding a wand. */
+    public static boolean isReady(ServerPlayerEntity player) {
+        return !player.isRemoved() && !player.isDisconnected() && findHindrance(player) == null;
+    }
+
+    /** Whether the rest of a spell can still happen, a moment after its beginning. */
+    public static boolean canStillCast(SpellCastContext cast) {
+        return isReady(cast.caster()) && !SpellClashes.isClashing(cast.caster())
+                && ItemStack.areItemsAndComponentsEqual(heldFocus(cast.caster()), cast.focusStack());
     }
 
     private static @Nullable CastRefusal findRefusal(ServerPlayerEntity player, SpellDefinition spell, ItemStack stack) {

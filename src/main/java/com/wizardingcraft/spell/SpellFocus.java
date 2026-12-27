@@ -21,6 +21,11 @@ public interface SpellFocus {
         return 1.0F;
     }
 
+    /** How often it pushes by itself when two spells clash, per second. The caster's own clicks come on top. */
+    default float clashPushes(ItemStack stack) {
+        return 0.0F;
+    }
+
     /** Ticks added to how long a spell can be held. */
     default int extraHoldTicks(ItemStack stack, SpellDefinition spell) {
         return 0;

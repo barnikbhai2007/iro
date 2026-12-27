@@ -68,6 +68,9 @@ DEATHS = {
     'bolt': ('%1$s was struck down by magic', '%1$s was struck down by %2$s', '%1$s was struck down by %2$s using %3$s'),
     'flame': ('%1$s stood too close to the hearth', '%1$s was roasted by %2$s', '%1$s was roasted by %2$s using %3$s'),
     'brine': ('%1$s was scalded by seawater', '%1$s was scalded by %2$s', '%1$s was scalded by %2$s using %3$s'),
+    'blast': ('%1$s was dashed against the shore', '%1$s was dashed to pieces by %2$s', '%1$s was dashed to pieces by %2$s using %3$s'),
+    'bleed': ('%1$s bled out after a fight with %2$s', '%1$s bled out', '%1$s bled out'),
+    'eclipse': ('%1$s went out like a light', '%1$s was put out by %2$s', '%1$s was put out by %2$s using %3$s'),
 }
 
 # The Kindling Lantern asks these. Each answer leans towards one House; which one is decided in code.
@@ -128,6 +131,17 @@ MESSAGES = {
     'attribute.max_mana': 'Max Mana',
     'attribute.mana_regeneration': 'Mana per Second',
     'effect.stonestill': 'Stonestill',
+    'effect.rimebound': 'Rimebound',
+    'effect.tomfoolery': 'Tomfoolery',
+    'effect.bleeding': 'Bleeding',
+    'clash.push': 'Click fast!',
+    'message.figurehead.still': 'The Old Figurehead stands still',
+    'message.figurehead.answers': 'The Old Figurehead shoots back what hits it',
+    'message.figurehead.duels': 'The Old Figurehead duels: its bolts meet yours',
+    'message.figurehead.total': 'Total %s',
+    'tooltip.old_figurehead.story': 'Has been hit by worse.',
+    'tooltip.old_figurehead.use': 'Use it with an empty hand: stand still, shoot back or duel',
+    'tooltip.old_figurehead.take': 'Sneak and hit it to take it down',
     'tooltip.spell.cost': '%s mana',
     'tooltip.spell.cost.held': '%s mana each second while held',
     'tooltip.spell.cost.then_held': '%s mana, then %s each second while held',
@@ -191,6 +205,7 @@ BLOCKS = {
     'tidewell': 'Tidewell',
     'tidegate_stone': 'Tidegate Stone',
     'tidegate_veil': 'Tidegate',
+    'rime_ice': 'Rime Ice',
     'galeball_mast': 'Galeball Mast',
     'low_gate': 'Low Gate',
     'middle_gate': 'Middle Gate',
@@ -207,6 +222,7 @@ ITEMS = {
     'wandwrights_box': "Wandwright's Box",
     'lesson_page': 'Lesson Page',
     'lesson_page.of': 'Lesson Page: %s',
+    'old_figurehead': 'Old Figurehead',
     'sandpiper_broom': 'Sandpiper',
     'stormpetrel_broom': 'Stormpetrel',
     'peregrine_broom': 'Peregrine',
@@ -235,6 +251,8 @@ ITEMS = {
 }
 
 HOUSE_CLOTHES = {'hood': 'Hood', 'robes': 'Robes', 'leggings': 'Leggings', 'boots': 'Boots', 'jersey': 'Match Jersey'}
+
+THINGS = {'old_figurehead': 'Old Figurehead'}
 
 CREATURES = {
     'snuffer': 'Snuffer',
@@ -266,6 +284,8 @@ def write(out):
         add('block', name, text)
     for name, text in ITEMS.items():
         add('item', name, text)
+    for name, text in THINGS.items():
+        add('entity', name, text)
     for name, text in CREATURES.items():
         add('entity', name, text)
         add('item', f'{name}_spawn_egg', f'{text} Spawn Egg')
