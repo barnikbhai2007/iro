@@ -132,6 +132,8 @@ public final class ModBlocks {
             AbstractBlock.Settings.create().mapColor(mapColor(house)).strength(0.8F).sounds(BlockSoundGroup.WOOL).nonOpaque().burnable()));
 
     // The match field.
+    public static final Block MOWN_TURF = register("mown_turf", new Block(turf()));
+    public static final Block PALE_MOWN_TURF = register("pale_mown_turf", new Block(turf().mapColor(MapColor.LIME)));
     public static final Block GALEBALL_MAST = register("galeball_mast", new GaleballMastBlock(verdigris().nonOpaque()));
     public static final Map<GateKind, Block> GATES = gates();
 
@@ -207,6 +209,10 @@ public final class ModBlocks {
 
     private static AbstractBlock.Settings brass() {
         return verdigris().mapColor(MapColor.GOLD);
+    }
+
+    private static AbstractBlock.Settings turf() {
+        return AbstractBlock.Settings.create().mapColor(MapColor.PALE_GREEN).strength(0.6F).sounds(BlockSoundGroup.GRASS);
     }
 
     private static AbstractBlock.Settings timber() {

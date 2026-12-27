@@ -3,10 +3,12 @@ package com.wizardingcraft.registry;
 import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.item.WandBond;
 import net.minecraft.component.ComponentType;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Uuids;
+import net.minecraft.util.dynamic.Codecs;
 
 import java.util.UUID;
 import java.util.function.UnaryOperator;
@@ -22,6 +24,9 @@ public final class ModComponents {
     /** Which broom this is, so that it still answers its rider after it has been in a bag. */
     public static final ComponentType<UUID> BROOM_ID = register("broom_id",
             type -> type.codec(Uuids.INT_STREAM_CODEC).packetCodec(Uuids.PACKET_CODEC));
+    /** The number of the match that a ball or a loaned paddle belongs to. It is gone once that is over. */
+    public static final ComponentType<Integer> MATCH = register("match",
+            type -> type.codec(Codecs.POSITIVE_INT).packetCodec(PacketCodecs.VAR_INT));
 
     private ModComponents() {
     }

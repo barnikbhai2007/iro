@@ -16,6 +16,7 @@ public final class ModDamageTypes {
     public static final RegistryKey<DamageType> BLAST = of("blast");
     public static final RegistryKey<DamageType> BLEED = of("bleed");
     public static final RegistryKey<DamageType> ECLIPSE = of("eclipse");
+    public static final RegistryKey<DamageType> THUNDERCLAP = of("thunderclap");
 
     private ModDamageTypes() {
     }

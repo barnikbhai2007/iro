@@ -20,6 +20,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -63,6 +64,7 @@ public class BroomEntity extends Entity implements BroomPilotable {
 
     private static final TrackedData<Byte> KIND = DataTracker.registerData(BroomEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Boolean> BOOSTING = DataTracker.registerData(BroomEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Boolean> HELD = DataTracker.registerData(BroomEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
     private static final SoundMix MOUNT = SoundMix.of(SoundEvents.ENTITY_HORSE_SADDLE, 0.6F, 1.25F)
             .and(SoundEvents.ENTITY_PHANTOM_FLAP, 0.7F, 1.4F)
@@ -108,6 +110,7 @@ public class BroomEntity extends Entity implements BroomPilotable {
     protected void initDataTracker(DataTracker.Builder builder) {
         builder.add(KIND, (byte) BroomKind.SANDPIPER.ordinal());
         builder.add(BOOSTING, false);
+        builder.add(HELD, false);
     }
 
     public BroomKind kind() {
@@ -125,6 +128,24 @@ public class BroomEntity extends Entity implements BroomPilotable {
 
     public boolean isLoaned() {
         return loaned;
+    }
+
+    /** Keeps it hovering on the spot, whatever its pilot wants, until it is let go. */
+    public void hold(boolean held) {
+        dataTracker.set(HELD, held);
+    }
+
+    public boolean isHeld() {
+        return dataTracker.get(HELD);
+    }
+
+    /** Puts it somewhere else, with whoever sits on it. A player's own client flies it, so that has to hear about it. */
+    public void place(Vec3d pos, float yaw) {
+        refreshPositionAndAngles(pos.x, pos.y, pos.z, yaw, 0.0F);
+        setVelocity(Vec3d.ZERO);
+        if (getControllingPassenger() instanceof ServerPlayerEntity pilot) {
+            pilot.networkHandler.sendPacket(new VehicleMoveS2CPacket(this));
+        }
     }
 
     int calls() {
@@ -225,6 +246,7 @@ public class BroomEntity extends Entity implements BroomPilotable {
         super.removePassenger(passenger);
         controls = BroomInput.NONE;
         dataTracker.set(BOOSTING, false);
+        dataTracker.set(HELD, false);
         calculateDimensions();
         if (getWorld() instanceof ServerWorld world && passenger instanceof LivingEntity rider && rider.isAlive() && !rider.isRemoved()) {
             letGo(world, rider);
@@ -362,7 +384,12 @@ public class BroomEntity extends Entity implements BroomPilotable {
     private void fly() {
         LivingEntity pilot = getControllingPassenger();
         if (pilot != null) {
-            BroomInput input = RestraintEffect.holds(pilot) ? new BroomInput(getPitch(), getYaw(), 0.0F, false, false) : controls;
+            BroomInput input = controls;
+            if (RestraintEffect.holds(pilot)) {
+                input = new BroomInput(getPitch(), getYaw(), 0.0F, false, false);
+            } else if (isHeld()) {
+                input = new BroomInput(0.0F, controls.yaw(), -1.0F, false, false);
+            }
             BroomFlight.Motion motion = BroomFlight.step(kind(), new BroomFlight.Motion(getVelocity(), getPitch(), getYaw()), input, control());
             setVelocity(motion.velocity());
             setPitch(motion.pitch());

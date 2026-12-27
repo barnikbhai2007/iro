@@ -76,15 +76,18 @@ public final class BroomCalling {
         if (player.hasVehicle()) {
             return null;
         }
-        Optional<UUID> bound = WizardDataManager.get(player).boundBroom();
-        BroomEntity broom = bound.map(id -> fetch(player, id)).orElse(null);
-        if (broom == null) {
-            broom = takeFromBag(player, bound);
-        }
+        BroomEntity broom = find(player);
         if (broom != null) {
             broom.setErrand(new BroomErrand(broom, player));
         }
         return broom;
+    }
+
+    /** A player's own broom, brought into their world from wherever it is, or out of their bag. */
+    public static @Nullable BroomEntity find(ServerPlayerEntity player) {
+        Optional<UUID> bound = WizardDataManager.get(player).boundBroom();
+        BroomEntity broom = bound.map(id -> fetch(player, id)).orElse(null);
+        return broom != null ? broom : takeFromBag(player, bound);
     }
 
     /** The broom itself if it is near, or else the same broom made anew somewhere in the sky ahead. */

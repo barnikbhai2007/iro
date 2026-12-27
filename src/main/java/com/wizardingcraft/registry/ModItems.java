@@ -2,9 +2,12 @@ package com.wizardingcraft.registry;
 
 import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.broom.BroomKind;
+import com.wizardingcraft.item.BallItem;
 import com.wizardingcraft.item.BroomItem;
+import com.wizardingcraft.item.CinderItem;
 import com.wizardingcraft.item.LessonPageItem;
 import com.wizardingcraft.item.OldFigureheadItem;
+import com.wizardingcraft.item.StormPaddleItem;
 import com.wizardingcraft.item.WandItem;
 import com.wizardingcraft.item.WandKind;
 import com.wizardingcraft.item.WandwrightBoxItem;
@@ -34,6 +37,11 @@ public final class ModItems {
             new LessonPageItem(new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON)));
     public static final Item OLD_FIGUREHEAD = register("old_figurehead", new OldFigureheadItem(new Item.Settings().maxCount(16)));
     public static final Map<BroomKind, BroomItem> BROOMS = brooms();
+    public static final Item CINDER = register("cinder", new CinderItem(new Item.Settings().maxCount(1).fireproof()));
+    public static final Item THUNDERHEAD = register("thunderhead", new BallItem<>(ModEntities.THUNDERHEAD, new Item.Settings().maxCount(16)));
+    public static final Item STRAYSTAR = register("straystar", new BallItem<>(ModEntities.STRAYSTAR, new Item.Settings().maxCount(16).rarity(Rarity.RARE)));
+    public static final Item STORM_PADDLE = register("storm_paddle", new StormPaddleItem(new Item.Settings().maxCount(1)
+            .attributeModifiers(StormPaddleItem.createAttributeModifiers())));
 
     public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, WizardingCraft.id("main"),
             FabricItemGroup.builder()
@@ -55,6 +63,10 @@ public final class ModItems {
         entries.add(WANDWRIGHTS_BOX);
         entries.add(OLD_FIGUREHEAD);
         BROOMS.values().forEach(entries::add);
+        entries.add(CINDER);
+        entries.add(THUNDERHEAD);
+        entries.add(STRAYSTAR);
+        entries.add(STORM_PADDLE);
         for (SpellDefinition spell : SpellCatalog.all()) {
             entries.add(LessonPageItem.teaching(spell));
         }

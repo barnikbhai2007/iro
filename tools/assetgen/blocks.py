@@ -21,6 +21,8 @@ CUBES = {
     'brass_plating': {'brass_plating': 1},
     'leaded_seaglass': {'leaded_seaglass': 1},
     'tideglass': {'tideglass': 1},
+    'mown_turf': {'mown_turf_0': 1, 'mown_turf_1': 1, 'mown_turf_2': 1},
+    'pale_mown_turf': {'pale_mown_turf_0': 1, 'pale_mown_turf_1': 1, 'pale_mown_turf_2': 1},
 }
 STAIRS = {'limewash_brick': 'limewash_bricks', 'saltworn_brick': 'saltworn_bricks', 'verdigris_tile': 'verdigris_tiles',
           'harbor_tile': 'harbor_tiles', 'deck': 'deck_planks'}

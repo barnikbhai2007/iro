@@ -20,6 +20,11 @@ STANDING = adjusted(BLOCK, gui=pose((14, 205, 0), scale=0.5), fixed=pose((0, 180
                     ground=pose((0, 0, 0), (0, 3, 0), 0.3))
 
 
+# How a caught Thunderhead sits in a hand.
+CLOUD = adjusted(BLOCK, gui=pose((18, 205, 0), scale=0.6), fixed=pose((0, 180, 0), scale=0.6),
+                 firstperson_righthand=pose((4, 200, 0), (1.0, 3.6, 0), 0.34), firstperson_lefthand=pose((4, 200, 0), (1.0, 3.6, 0), 0.34),
+                 thirdperson_righthand=pose((70, 0, 0), (0, 3.0, 1.4), 0.4), thirdperson_lefthand=pose((70, 0, 0), (0, 3.0, 1.4), 0.4))
+
 # ------------------------------------------------------------ the practice dummy
 
 def _face(spot):
@@ -163,7 +168,117 @@ def lantern_whale():
     return m
 
 
+# ------------------------------------------------------------ a Thunderhead
+
+STORM = Ramp('#23284A', '#363E6C', '#4D5890', '#6875B4', '#8D9BD6', '#C3CEF6')
+GLOOM = Ramp('#171A33', '#242A4E', '#343C6A', '#475188', '#5E6AA6', '#8492CC')
+SPARK = Ramp('#A87400', '#E0A60C', '#FFD02E', '#FFE96A', '#FFF8B8', '#FFFFFF')
+
+
+def thunderhead(x=0, y=0, z=0):
+    """A small stormcloud in a bad mood. Its middle is where all of it turns."""
+    m = Model(seed=720)
+    cloud, belly = Material(STORM, 3.0, flecks=0.2), Material(GLOOM, 2.4, flecks=0.2)
+    spark = Light(SPARK, 3.4)
+
+    def box(lo, hi, material, **kwargs):
+        if 'about' in kwargs:
+            kwargs['about'] = np.add(kwargs['about'], (x, y, z))
+        m.box(np.add(lo, (x, y, z)), np.add(hi, (x, y, z)), material, **kwargs)
+
+    m.part('cloud', (x, y, z))
+    box((-8, -4, -6), (8, 5, 6), cloud)
+    box((-7, -6, -5), (7, -4, 5), belly)
+    m.part('puff_left', (x - 7, y + 1, z), 'cloud')
+    box((-12, -4, -4), (-7, 3, 5), cloud)
+    m.part('puff_right', (x + 7, y + 1, z), 'cloud')
+    box((7, -3, -5), (12, 4, 4), cloud)
+    m.part('puff_top', (x, y + 5, z), 'cloud')
+    box((-6, 5, -4), (3, 9, 4), cloud)
+    box((1, 5, -3), (6, 7.6, 4.4), cloud)
+    m.part('puff_back', (x, y, z + 6), 'cloud')
+    box((-5, -3, 6), (5, 4, 10), cloud)
+    # The face: slanted brows over glowing eyes, and a grim mouth.
+    m.part('eyes', (x, y + 1, z - 6), 'cloud')
+    for side in (1, -1):
+        box((side * 2, -0.5, -6.8), (side * 5.4, 2.4, -5.8), spark)
+        box((side * 2.9, 0, -7.1), (side * 4, 1.4, -6.7), belly)
+    m.part('brows', (x, y + 3, z - 6), 'cloud')
+    for side in (1, -1):
+        box((side * 1.2, 2, -7.4), (side * 6.4, 3.8, -5.8), belly, turn=('z', side * 22.5), about=(side * 3.8, 2.9, -6.6))
+    m.part('mouth', (x, y - 2, z - 6), 'cloud')
+    box((-3, -3, -6.5), (3, -1.9, -5.9), belly)
+    # Lightning that hangs out below.
+    for name, left, front in (('bolt_1', -4, -1), ('bolt_2', 3.4, 2)):
+        m.part(name, (x + left, y - 6, z + front), 'cloud')
+        box((left - 1, -9, front - 0.7), (left + 1.2, -6, front + 0.7), spark)
+        box((left - 0.1, -11, front - 0.7), (left + 2.2, -9, front + 0.7), spark)
+        box((left - 0.9, -14, front - 0.7), (left + 0.9, -11, front + 0.7), spark)
+    return m
+
+
+# ------------------------------------------------------------ a short cloak, and the people in the stands
+
+def rider_cloak():
+    """Hangs from the shoulders of a player in the air. White, because every House dyes it in its own colours."""
+    m = Model(seed=730)
+    cloth, hem = Cloth(PALE), Cloth(PALE, 3.6)
+    m.part('yoke', (0, 24, 2))
+    m.box((-4.6, 21.4, -2.5), (4.6, 24.4, 2.6), cloth)
+    m.part('collar', (0, 24, 2), 'yoke')
+    m.box((-4.9, 23.6, -2.8), (4.9, 24.7, 2.9), hem)
+    m.part('upper', (0, 23, 2.4), 'yoke')
+    m.box((-4.8, 16, 2.4), (4.8, 23, 3.3), cloth)
+    m.part('middle', (0, 16, 2.9), 'upper')
+    m.box((-5.2, 10, 2.45), (5.2, 16, 3.25), cloth)
+    m.part('lower', (0, 10, 2.9), 'middle')
+    m.box((-5.6, 5, 2.5), (5.6, 10, 3.2), cloth)
+    m.part('hem', (0, 5, 2.9), 'lower')
+    m.box((-5.8, 3.6, 2.4), (5.8, 5, 3.3), hem)
+    return m
+
+
+def spectator():
+    """Somebody who sits on a bench. All of it is white, and gets its colours one by one when it is drawn."""
+    m = Model(seed=740)
+    cloth = Cloth(PALE)
+    m.part('robe', (0, 0, 0))
+    m.box((-4, 0, -2.5), (4, 11, 2.5), cloth)
+    m.box((-4, 0, -6.5), (4, 4, -2.5), cloth)
+    m.part('scarf', (0, 11, 0), 'robe')
+    m.box((-3.6, 10, -3), (3.6, 12, 3), cloth)
+    m.box((0.6, 5, -3.4), (2.6, 10.4, -2.4), cloth)
+    m.part('right_arm', (4.2, 10, 0), 'robe')
+    m.box((4, 2.4, -1.5), (6.6, 11, 1.5), cloth)
+    m.part('left_arm', (-4.2, 10, 0), 'robe')
+    m.box((-6.6, 2.4, -1.5), (-4, 11, 1.5), cloth)
+    m.part('head', (0, 12, 0), 'robe')
+    m.box((-3.5, 12, -3.5), (3.5, 19, 3.5), Material(PALE, 4.0, flecks=0.1))
+    m.part('eyes', (0, 15, -3.5), 'head')
+    for side in (1, -1):
+        m.box((side * 1, 15, -3.7), (side * 2.2, 16.4, -3.4), Material(PALE, 0.0, flecks=0))
+    m.part('hair', (0, 19, 0), 'head')
+    m.box((-3.9, 17.4, -3.9), (3.9, 19.8, 3.9), cloth)
+    m.box((-3.9, 13, 1), (3.9, 17.4, 3.9), cloth)
+    m.part('hat', (0, 19, 0), 'head')
+    m.box((-5.4, 18.4, -5.4), (5.4, 19.4, 5.4), cloth)
+    m.box((-3.4, 19.4, -3.4), (3.4, 22.4, 3.4), cloth)
+    m.box((-2, 22.4, -1.6), (2, 25, 2.4), cloth)
+    m.box((-1, 25, 0.4), (1, 27, 3), cloth)
+    m.part('band', (0, 19, 0), 'hat')
+    m.box((-3.7, 19.4, -3.7), (3.7, 20.8, 3.7), cloth)
+    m.part('flag', (5.4, 3.4, 0), 'right_arm')
+    m.box((4.9, 1.4, -11), (5.9, 2.4, 1.6), Wood(OAK), along='z')
+    m.part('cloth', (5.4, 2, -10), 'flag')
+    m.box((5.2, 2.4, -11), (5.6, 8.4, -2.6), cloth)
+    return m
+
+
 def write(out):
     out.mesh('old_figurehead', old_figurehead)
     out.model('item/old_figurehead', old_figurehead, (8, -9, 8), STANDING, True)
     out.mesh('lantern_whale', lantern_whale)
+    out.mesh('thunderhead', thunderhead)
+    out.model('item/thunderhead', thunderhead, (8, 9, 8), CLOUD, True)
+    out.mesh('rider_cloak', rider_cloak)
+    out.mesh('spectator', spectator)

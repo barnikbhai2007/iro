@@ -1,11 +1,14 @@
 package com.wizardingcraft;
 
 import com.wizardingcraft.broom.BroomCalling;
+import com.wizardingcraft.command.WizCommand;
 import com.wizardingcraft.config.ConfigManager;
 import com.wizardingcraft.config.WizardingConfig;
 import com.wizardingcraft.data.WizardAttachments;
 import com.wizardingcraft.data.WizardDataManager;
 import com.wizardingcraft.effect.RestraintEffect;
+import com.wizardingcraft.galeball.Carrying;
+import com.wizardingcraft.galeball.Matches;
 import com.wizardingcraft.mana.ManaEngine;
 import com.wizardingcraft.network.WizardingNetworking;
 import com.wizardingcraft.registry.ModAttributes;
@@ -22,6 +25,7 @@ import com.wizardingcraft.spell.SpellTimers;
 import com.wizardingcraft.spell.clash.SpellClashes;
 import com.wizardingcraft.spell.effect.Wicklights;
 import com.wizardingcraft.travel.TidewellTravelService;
+import com.wizardingcraft.world.build.Constructions;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.util.Identifier;
@@ -57,11 +61,15 @@ public final class WizardingCraft implements ModInitializer {
         SpellClashes.registerLifecycle();
         Wicklights.registerLifecycle();
         BroomCalling.registerLifecycle();
+        Constructions.registerLifecycle();
+        Carrying.registerLifecycle();
+        Matches.registerLifecycle();
         ManaEngine.registerLifecycle();
         // Last of those that change player data, so that what they change is sent in the same tick.
         WizardDataManager.registerLifecycle();
         SortingService.registerLifecycle();
         TidewellTravelService.registerLifecycle();
+        WizCommand.register();
 
         LOGGER.info("The lamps of Skerrywick are lit");
     }

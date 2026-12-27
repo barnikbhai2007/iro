@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "wizardingcraft:bleed"
+    "wizardingcraft:bleed",
+    "wizardingcraft:thunderclap"
   ]
 }

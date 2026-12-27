@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "wizardingcraft:block/mown_turf_0"
+      },
+      {
+        "model": "wizardingcraft:block/mown_turf_1"
+      },
+      {
+        "model": "wizardingcraft:block/mown_turf_2"
+      }
+    ]
+  }
+}

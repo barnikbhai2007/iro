@@ -9,6 +9,7 @@ SHAPES = {'stairs': [f'{name}_stairs' for name in STAIRS], 'slabs': [f'{name}_sl
 GATES = ['low_gate', 'middle_gate', 'crown_gate']
 SEAGLASS = ['leaded_seaglass', 'leaded_seaglass_pane', 'tideglass', 'glass_float']
 METAL = ['brass_railing', 'brass_brazier', 'brass_lamp', 'place_setting', 'feast_platter', 'ship_bell', 'galeball_mast', *GATES]
+TURF = ['mown_turf', 'pale_mown_turf']
 WOOD = ['deck_planks', 'hall_table', 'hall_bench', 'stillroom_shelf', 'herb_rack', 'harbor_crate']
 
 # How each kind of magic hurts, and which of the game's own rules it follows.
@@ -18,6 +19,7 @@ DAMAGE = {
     'brine': {'effects': 'drowning', 'exhaustion': 0.0, 'tags': ['bypasses_armor']},
     'blast': {'effects': 'hurt', 'exhaustion': 0.1, 'tags': ['is_explosion', 'bypasses_cooldown']},
     'bleed': {'effects': 'hurt', 'exhaustion': 0.0, 'tags': ['bypasses_armor', 'bypasses_cooldown', 'no_knockback']},
+    'thunderclap': {'effects': 'hurt', 'exhaustion': 0.1, 'tags': ['bypasses_cooldown', 'no_knockback']},
     'eclipse': {'effects': 'hurt', 'exhaustion': 0.0, 'tags': [
         'bypasses_armor', 'bypasses_cooldown', 'bypasses_effects', 'bypasses_enchantments', 'bypasses_resistance', 'bypasses_shield']},
 }
@@ -39,7 +41,7 @@ def write(out):
     axe = WOOD + deck + _each_house('armchair') + _each_house('awning') + _each_house('banner')
     rest = SEAGLASS + ['heather', 'rope_coil']
 
-    for name in pickaxe + axe + rest:
+    for name in pickaxe + axe + TURF + rest:
         out.data(f'wizardingcraft/loot_table/blocks/{name}', _drops(name, name in SHAPES['slabs']))
 
     def tag(path, names):
@@ -47,6 +49,8 @@ def write(out):
 
     tag('block/mineable/pickaxe', pickaxe)
     tag('block/mineable/axe', axe)
+    tag('block/mineable/shovel', TURF)
+    tag('block/dirt', TURF)
     tag('block/impermeable', ['leaded_seaglass', 'tideglass'])
     tag('block/ice', ['rime_ice'])
     tag('block/small_flowers', ['heather'])

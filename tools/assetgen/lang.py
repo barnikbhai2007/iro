@@ -70,6 +70,7 @@ DEATHS = {
     'brine': ('%1$s was scalded by seawater', '%1$s was scalded by %2$s', '%1$s was scalded by %2$s using %3$s'),
     'blast': ('%1$s was dashed against the shore', '%1$s was dashed to pieces by %2$s', '%1$s was dashed to pieces by %2$s using %3$s'),
     'bleed': ('%1$s bled out after a fight with %2$s', '%1$s bled out', '%1$s bled out'),
+    'thunderclap': ('%1$s was struck by a Thunderhead', '%1$s was struck by a Thunderhead that %2$s sent', '%1$s was struck by a Thunderhead that %2$s sent with %3$s'),
     'eclipse': ('%1$s went out like a light', '%1$s was put out by %2$s', '%1$s was put out by %2$s using %3$s'),
 }
 
@@ -136,6 +137,49 @@ MESSAGES = {
     'effect.tomfoolery': 'Tomfoolery',
     'effect.bleeding': 'Bleeding',
     'clash.push': 'Click fast!',
+    'command.galeball.no_field': 'There is no Galeball field near. %s',
+    'command.galeball.no_field.build': '[Raise one here]',
+    'command.galeball.no_field.build.hint': 'Click to run /wiz spawn field',
+    'command.galeball.running': 'A match is already being played on this field. %s',
+    'command.galeball.running.stop': '[Stop it]',
+    'command.galeball.running.stop.hint': 'Click to run /wiz galeball stop',
+    'command.galeball.started': '%s against %s! The match starts in five seconds.',
+    'command.galeball.stopped': 'The match is over.',
+    'command.galeball.none': 'Nobody is playing on this field.',
+    'message.galeball.you_are': 'You are the %s of %s',
+    'message.galeball.how.stargazer': 'Catch the Straystar with a right-click when it shows itself. Until then, grab the Cinder and throw it through a gate, or send a Thunderhead off with your paddle.',
+    'message.galeball.how.runner': 'Fly into the Cinder to catch it. Hold right-click to wind up, let go to throw it through one of the three gates.',
+    'message.galeball.how.gatekeeper': 'Stay in front of your three gates and catch whatever is thrown at them.',
+    'message.galeball.goal': '%s scores for %s: +%s',
+    'message.galeball.own_goal': "%s throws it through the wrong gate! %s gets %s points",
+    'message.galeball.star': '%s caught the Straystar! %s gets %s points',
+    'message.galeball.victory': '%s wins, %s to %s, and earns %s House points',
+    'message.galeball.draw': 'A draw: %s to %s',
+    'message.galeball.rings': 'The bell has been heard. To your brooms!',
+    'galeball.position.stargazer': 'Stargazer',
+    'galeball.position.runner': 'Runner',
+    'galeball.position.gatekeeper': 'Gatekeeper',
+    'galeball.banner.kickoff': 'Kickoff!',
+    'galeball.banner.goal': '%s scores!',
+    'galeball.banner.straystar_sighted': 'The Straystar is out!',
+    'galeball.banner.straystar_caught': '%s has the Straystar!',
+    'galeball.banner.last_light': 'Last Light',
+    'galeball.banner.victory': '%s wins!',
+    'galeball.banner.draw': 'A draw!',
+    'galeball.banner.points': '+%s',
+    'galeball.banner.double': 'Every goal counts double',
+    'galeball.banner.catch': 'Right-click to catch it',
+    'galeball.banner.house_points': '+%s House points',
+    'galeball.get_ready': 'Get ready',
+    'galeball.double': 'x2',
+    'tooltip.cinder': 'A live coal in a wicker cage. It does not burn those who hold it well.',
+    'tooltip.cinder.throw': 'Hold to wind up, let go to throw',
+    'tooltip.thunderhead': 'Follows whoever flies. Rumbles before it strikes.',
+    'tooltip.straystar': 'A fallen star that does not care for being caught',
+    'tooltip.storm_paddle': 'Swing it at a Thunderhead to send it to somebody else',
+    'command.spawn.busy': 'Something is still being built. Wait until it stands.',
+    'command.spawn.field': 'A Galeball field rises out of the ground...',
+    'command.spawn.field.done': 'The field is ready. Ring the ship\'s bell at the gateway to start a match.',
     'message.figurehead.still': 'The Old Figurehead stands still',
     'message.figurehead.answers': 'The Old Figurehead shoots back what hits it',
     'message.figurehead.duels': 'The Old Figurehead duels: its bolts meet yours',
@@ -191,6 +235,8 @@ BLOCKS = {
     'leaded_seaglass_pane': 'Leaded Sea-Glass Pane',
     'tideglass': 'Tideglass',
     'heather': 'Heather',
+    'mown_turf': 'Mown Turf',
+    'pale_mown_turf': 'Pale Mown Turf',
     'glass_float': 'Glass Float',
     'brass_brazier': 'Brass Brazier',
     'brass_lamp': 'Brass Lamp',
@@ -235,6 +281,7 @@ ITEMS = {
     'peregrine_broom': 'Peregrine',
     'cinder': 'The Cinder',
     'straystar': 'The Straystar',
+    'thunderhead': 'Thunderhead',
     'storm_paddle': 'Storm Paddle',
     'flying_goggles': 'Flying Goggles',
     'flying_breeches': 'Flying Breeches',
@@ -260,7 +307,15 @@ ITEMS = {
 HOUSE_CLOTHES = {'hood': 'Hood', 'robes': 'Robes', 'leggings': 'Leggings', 'boots': 'Boots', 'jersey': 'Match Jersey'}
 
 THINGS = {'old_figurehead': 'Old Figurehead', 'lantern_whale': 'Lantern Whale', 'safe_harbor': 'Safe Harbor', 'spell_bolt': 'Spell',
-          'broom': 'Broom'}
+          'broom': 'Broom', 'cinder': 'The Cinder', 'thunderhead': 'Thunderhead', 'straystar': 'The Straystar', 'flyer': 'Galeball Player'}
+
+# The computer players: five for every House, in the order of the faces in skins.py.
+FLYERS = [
+    'Rook Emberly', 'Sable Ashdown', 'Tamsin Coalfell', 'Bram Kettleby', 'Marigold Flint',
+    'Hazel Thornley', 'Odo Bramwell', 'Fern Hollis', 'Pippa Quickset', 'Wick Mossop',
+    'Lyra Penumbra', 'Caspian Vane', 'Ione Starling', 'Quill Merriday', 'Orrin Nightjar',
+    'Nell Saltmarsh', 'Finn Harrower', 'Coral Tidewell', 'Mab Driftwood', 'Perrin Shoal',
+]
 
 CREATURES = {
     'snuffer': 'Snuffer',
@@ -284,6 +339,7 @@ def write(out):
     for name, text in HOUSES.items():
         add('house', name, text)
         plain = text.removeprefix('House ')
+        add('house', f'{name}.short', plain)
         for kind, thing in HOUSE_BLOCKS.items():
             add('block', f'{name}_{kind}', f'{plain} {thing}')
         for kind, thing in HOUSE_CLOTHES.items():
@@ -294,6 +350,8 @@ def write(out):
         add('item', name, text)
     for name, text in THINGS.items():
         add('entity', name, text)
+    for number, text in enumerate(FLYERS, 1):
+        add('galeball', f'name.{number}', text)
     for name, text in CREATURES.items():
         add('entity', name, text)
         add('item', f'{name}_spawn_egg', f'{text} Spawn Egg')

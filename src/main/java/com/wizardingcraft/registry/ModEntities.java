@@ -4,6 +4,10 @@ import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.broom.BroomEntity;
 import com.wizardingcraft.entity.OldFigureheadEntity;
 import com.wizardingcraft.entity.SeatEntity;
+import com.wizardingcraft.entity.galeball.CinderEntity;
+import com.wizardingcraft.entity.galeball.FlyerEntity;
+import com.wizardingcraft.entity.galeball.StraystarEntity;
+import com.wizardingcraft.entity.galeball.ThunderheadEntity;
 import com.wizardingcraft.entity.spell.LanternWhaleEntity;
 import com.wizardingcraft.entity.spell.SafeHarborEntity;
 import com.wizardingcraft.entity.spell.SpellBoltEntity;
@@ -11,6 +15,7 @@ import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRe
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 
@@ -36,6 +41,19 @@ public final class ModEntities {
     public static final EntityType<BroomEntity> BROOM = register("broom",
             EntityType.Builder.<BroomEntity>create(BroomEntity::new, SpawnGroup.MISC)
                     .dimensions(BroomEntity.WIDTH, BroomEntity.HEIGHT).maxTrackingRange(12).trackingTickInterval(1).alwaysUpdateVelocity(false));
+    /** The balls are reported in every tick, because players aim at them. */
+    public static final EntityType<CinderEntity> CINDER = register("cinder", EntityType.Builder.<CinderEntity>create(CinderEntity::new, SpawnGroup.MISC)
+            .dimensions(CinderEntity.SIZE, CinderEntity.SIZE).maxTrackingRange(12).trackingTickInterval(1).makeFireImmune());
+    public static final EntityType<ThunderheadEntity> THUNDERHEAD = register("thunderhead",
+            EntityType.Builder.<ThunderheadEntity>create(ThunderheadEntity::new, SpawnGroup.MISC)
+                    .dimensions(ThunderheadEntity.SIZE, ThunderheadEntity.SIZE).maxTrackingRange(12).trackingTickInterval(1).makeFireImmune());
+    public static final EntityType<StraystarEntity> STRAYSTAR = register("straystar",
+            EntityType.Builder.<StraystarEntity>create(StraystarEntity::new, SpawnGroup.MISC)
+                    .dimensions(StraystarEntity.SIZE, StraystarEntity.SIZE).maxTrackingRange(12).trackingTickInterval(1).makeFireImmune());
+    /** A computer player in a match. */
+    public static final EntityType<FlyerEntity> FLYER = register("flyer", EntityType.Builder.<FlyerEntity>create(FlyerEntity::new, SpawnGroup.MISC)
+            .dimensions(0.6F, 1.8F).eyeHeight(1.62F).vehicleAttachment(PlayerEntity.VEHICLE_ATTACHMENT_POS)
+            .maxTrackingRange(12).disableSaving().disableSummon());
 
     private ModEntities() {
     }
@@ -43,6 +61,7 @@ public final class ModEntities {
     /** Loads this class, so everything above exists before the registries are frozen. */
     public static void register() {
         FabricDefaultAttributeRegistry.register(OLD_FIGUREHEAD, OldFigureheadEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(FLYER, FlyerEntity.createAttributes());
         WizardingCraft.LOGGER.debug("Registered {} and all other entities", EntityType.getId(SEAT));
     }
 

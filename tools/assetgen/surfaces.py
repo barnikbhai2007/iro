@@ -8,6 +8,8 @@ from .sprites import picture, sprite
 
 SIZE = 16
 MOSS = Ramp('#2C4A16', '#3F6A1E', '#558A2A', '#6FA83A', '#8FC552', '#B4DE78')
+MOWN = Ramp('#2E7A24', '#3C912C', '#4CA636', '#5EB943', '#78CC55', '#9BE074')
+MOWN_LIGHT = Ramp('#4F9C2E', '#64B23A', '#7AC648', '#90D757', '#AAE571', '#C8F297')
 NIGHT_WATER = Ramp('#13245E', '#1A3F8F', '#2268C4', '#2FA0DE', '#6ADCEB', '#D2FFF4')
 
 
@@ -156,6 +158,13 @@ def deck_planks(version):
             tones[board * 4:board * 4 + 3, end] = 1.25
             tones[board * 4 + 1, (end + 2) % 16] = tones[board * 4 + 1, (end - 2) % 16] = 1.5
     return tones
+
+
+def turf(version):
+    """Grass cut short: blades that all lie the same way, a texel wide."""
+    rng = np.random.default_rng(170 + version)
+    tones = 2.6 + 0.5 * np.repeat(rng.choice((-1.0, 0.0, 1.0), (8, SIZE)), 2, axis=0)
+    return tones + flecks(180 + version, 0.5, 0.3)
 
 
 def brass_plating():
@@ -321,6 +330,8 @@ PLAIN = {
     **{f'harbor_tiles_{n}': (HARBOR, harbor_tiles, n) for n in range(2)},
     **{f'deck_planks_{n}': (OAK, deck_planks, n) for n in range(3)},
     'brass_plating': (BRASS, brass_plating),
+    **{f'mown_turf_{n}': (MOWN, turf, n) for n in range(3)},
+    **{f'pale_mown_turf_{n}': (MOWN_LIGHT, turf, n) for n in range(3)},
 }
 
 

@@ -75,6 +75,10 @@ public enum VfxType {
     DRIPS,
     /** A black sun with a ring of white gold around it. Intensity is its radius in blocks. */
     ECLIPSE,
+    /** A rocket that climbs from the origin and bursts at the target when its time is up. Intensity is how wide it opens. */
+    FIREWORK,
+    /** Rings that spread in the plane of a gate after a goal. The target is a point behind it, intensity the size of the gate. */
+    RIPPLE,
     /** Darkness that closes in from the edge of the screen. Intensity runs from 0 to 1. */
     DIM;
 

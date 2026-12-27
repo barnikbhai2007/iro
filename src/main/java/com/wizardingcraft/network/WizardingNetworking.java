@@ -3,12 +3,15 @@ package com.wizardingcraft.network;
 import com.wizardingcraft.broom.BroomCalling;
 import com.wizardingcraft.broom.BroomPilotable;
 import com.wizardingcraft.data.WizardDataManager;
+import com.wizardingcraft.galeball.Reaching;
 import com.wizardingcraft.network.payload.BroomControlPayload;
 import com.wizardingcraft.network.payload.CallBroomPayload;
 import com.wizardingcraft.network.payload.CastSpellPayload;
+import com.wizardingcraft.network.payload.CrowdPayload;
 import com.wizardingcraft.network.payload.FavoriteSpellPayload;
 import com.wizardingcraft.network.payload.FloatingTextPayload;
 import com.wizardingcraft.network.payload.MatchHudPayload;
+import com.wizardingcraft.network.payload.ReachPayload;
 import com.wizardingcraft.network.payload.ReleaseSpellPayload;
 import com.wizardingcraft.network.payload.ScrollSpellPayload;
 import com.wizardingcraft.network.payload.SelectSpellPayload;
@@ -43,6 +46,7 @@ public final class WizardingNetworking {
         toServer.register(FavoriteSpellPayload.ID, FavoriteSpellPayload.CODEC);
         toServer.register(BroomControlPayload.ID, BroomControlPayload.CODEC);
         toServer.register(CallBroomPayload.ID, CallBroomPayload.CODEC);
+        toServer.register(ReachPayload.ID, ReachPayload.CODEC);
         toServer.register(SortingChoicePayload.ID, SortingChoicePayload.CODEC);
         toServer.register(TidewellTravelPayload.ID, TidewellTravelPayload.CODEC);
 
@@ -51,6 +55,7 @@ public final class WizardingNetworking {
         toClient.register(SpellVfxPayload.ID, SpellVfxPayload.CODEC);
         toClient.register(FloatingTextPayload.ID, FloatingTextPayload.CODEC);
         toClient.register(MatchHudPayload.ID, MatchHudPayload.CODEC);
+        toClient.register(CrowdPayload.ID, CrowdPayload.CODEC);
     }
 
     public static void registerServerReceivers() {
@@ -71,6 +76,8 @@ public final class WizardingNetworking {
         });
         ServerPlayNetworking.registerGlobalReceiver(CallBroomPayload.ID,
                 (payload, context) -> BroomCalling.whistle(context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(ReachPayload.ID,
+                (payload, context) -> Reaching.reach(context.player(), payload.entityId()));
         ServerPlayNetworking.registerGlobalReceiver(SortingChoicePayload.ID,
                 (payload, context) -> SortingService.handleAnswers(context.player(), payload.answers()));
         ServerPlayNetworking.registerGlobalReceiver(TidewellTravelPayload.ID,
