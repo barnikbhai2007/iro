@@ -42,6 +42,38 @@ To practise, put up an **Old Figurehead**. It shows the damage and the name of e
 Right-click it with an empty hand to choose what it does: stand still, send bolts back, or duel you so
 that the spells clash. Nothing it casts hurts. Sneak and hit it to take it down.
 
+## Flying
+
+Click with a broom in your hand to get on it. *Sandpiper* is slow and easy, *Stormpetrel* is fast, and
+*Peregrine* needs a steady hand.
+
+| Key | On a broom |
+|---|---|
+| `W` / `S` | Speeds up / brakes and hovers. The broom goes where you look |
+| Space / Ctrl | Lifts you straight up / gives you a burst of speed |
+| Shift | Lets you jump off. High up you fall slowly for three seconds |
+| `B`, or Shift + Lodecall | Calls your broom to you, wherever you left it |
+
+Shift + right-click on a broom puts it back into your bag.
+
+## Galeball
+
+Four riders against four, over a field with three gates at each end. The low gate is worth 5 points, the
+middle one 10 and the crown gate 20.
+
+1. `/wiz spawn field` lets a field rise out of the ground in front of you. It takes about four seconds.
+2. Ring the bell in one of the gateways, or type `/wiz galeball start solo`. Computer players take every
+   position that is still free. Everybody else on the field joins in with `/wiz galeball start multiplayer`.
+3. `/wiz galeball stop` ends the match early.
+
+- **The Cinder:** fly into it, or right-click it, to catch it. Hold right-click to wind up, look where it
+  should go, and let go. The dotted line shows its way. Right-click a rival who carries it to snatch it.
+- **Thunderheads** rumble for a second before they strike. Swing the *Storm Paddle* at one and it goes for the
+  nearest rival instead.
+- **The Straystar** comes out some time after the start. The gauge under the score fills up as you get closer.
+  Come at it from the side and right-click it: that is worth 50 points and starts *Last Light*, the last half
+  minute, in which every goal counts double.
+
 ## Redraw the art
 
 Every texture, model, blockstate, block drop and text is made by a script. The results are already in the
@@ -67,7 +99,7 @@ Files placed there by hand are deleted on the next run.
 | `allowForbiddenSpellsInSurvival` | `true` | Whether Eclipse Lance works outside creative mode |
 | `spellParticleDensity` | `"high"` | `low`, `medium` or `high`. Read by each player's own game |
 | `enableSpellClash` | `true` | Whether opposing bolts lock together when they meet |
-| `galeballMatchDurationSeconds` | `300` | Match length, from 60 to 3600 |
+| `galeballMatchDurationSeconds` | `300` | How long a match lasts at most, from 60 to 3600. Catching the Straystar ends it sooner |
 
 Camera shake follows Minecraft's *Distortion Effects* slider, and screen glows are softened by *Hide
 Lightning Flashes*. Both are in the Accessibility settings.
@@ -78,7 +110,7 @@ Lightning Flashes*. Both are in the Accessibility settings.
 - [x] **Phase 2.** Asset generator: textures, 3D models, icons, menus, texts. All decorative blocks
 - [x] **Phase 3.** Wands, mana, spell wheel, spells 1 to 10
 - [x] **Phase 4.** Spells 11 to 20, spell clashes, training dummy
-- [ ] **Phase 5.** Brooms and Galeball, with bots for solo matches
+- [x] **Phase 5.** Brooms and Galeball, with computer players for solo matches
 - [ ] **Phase 6.** The academy, the realm, the moving stair, Houses and shops
 - [ ] **Phase 7.** Brewing, artifacts and creatures
 - [ ] **Phase 8.** Commands, creative tab, recipes, showcase checklist

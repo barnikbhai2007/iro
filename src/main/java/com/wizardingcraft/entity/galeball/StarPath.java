@@ -34,8 +34,12 @@ public final class StarPath {
 
     /** Goes on along the curve by some blocks and says where that is. */
     public Vec3d advance(double blocks, Supplier<Vec3d> next) {
+        double step = blocks / STEPS;
         for (int i = 0; i < STEPS; i++) {
-            share += blocks / STEPS / Math.max(SLOWEST, slope().length());
+            double forward = step / Math.max(SLOWEST, slope().length());
+            double flown = place(share + forward).distanceTo(place(share));
+            // Out of a tight bend the curve picks up speed, and it would jump ahead.
+            share += flown > step ? forward * step / flown : forward;
             while (share >= 1.0) {
                 share -= 1.0;
                 points[0] = points[1];
@@ -44,11 +48,10 @@ public final class StarPath {
                 points[3] = next.get();
             }
         }
-        return place();
+        return place(share);
     }
 
-    private Vec3d place() {
-        double t = share;
+    private Vec3d place(double t) {
         double t2 = t * t;
         double t3 = t2 * t;
         return points[1].multiply(2.0)

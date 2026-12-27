@@ -29,7 +29,9 @@ iro/
 │       ├── model.py, material.py               P2  boxes to models, with baked and shaded textures
 │       ├── wands.py, gear.py, displays.py      P2  wands, brooms, artifacts and how they are held
 │       ├── props.py, fixtures.py, blocks.py    P2  furniture, banners and gates, all blockstates
-│       ├── creatures.py                        P4  whatever moves by itself: figurehead, whale
+│       ├── creatures.py                        P4  whatever moves by itself: figurehead, whale, P5 stormclouds
+│       │                                           and spectators
+│       ├── skins.py                            P5  the skins of the computer players
 │       ├── menus.py                            P2  parchment, spell wheel, HUD, chart, mod icon
 │       ├── fx.py                               P1  the effect textures
 │       ├── data.py                             P2  drops, tags, P3 how magic hurts
@@ -71,11 +73,13 @@ iro/
 │   │       ├── SelectSpellPayload.java         P1  client → server
 │   │       ├── ReleaseSpellPayload.java, ScrollSpellPayload.java, FavoriteSpellPayload.java   P3
 │   │       ├── BroomControlPayload.java        P1  client → server
+│   │       ├── CallBroomPayload.java, ReachPayload.java   P5  client → server
 │   │       ├── SortingChoicePayload.java       P1  client → server
 │   │       ├── TidewellTravelPayload.java      P1  client → server
 │   │       ├── SyncWizardDataPayload.java      P1  server → client
 │   │       ├── SpellVfxPayload.java            P1  server → client
 │   │       ├── FloatingTextPayload.java        P4  server → client
+│   │       ├── CrowdPayload.java               P5  server → client
 │   │       └── MatchHudPayload.java            P1  server → client
 │   ├── house/
 │   │   ├── House.java                          P1  the four Houses and their colours
@@ -110,7 +114,7 @@ iro/
 │   ├── item/
 │   │   ├── WandItem.java, WandKind.java, WandBond.java, WandwrightBoxItem.java            P3
 │   │   ├── LessonPageItem.java                 P3
-│   │   ├── BroomItem.java, CinderItem.java, StormPaddleItem.java                          P5
+│   │   ├── BroomItem.java, CinderItem.java, BallItem.java, StormPaddleItem.java           P5
 │   │   ├── HouseRobesItem.java, KindlingLanternItem.java, FerryTokenItem.java             P6
 │   │   └── artifact/                           P7  Fogweave Mantle, Soundings Chart, Ebbglass,
 │   │                                               Moonsalt, Glimjar
@@ -121,17 +125,21 @@ iro/
 │   │   │                                       P4  Lantern Whale
 │   │   ├── SeatEntity.java                     P2  holds whoever sits on a bench or chair
 │   │   ├── OldFigureheadEntity.java            P4  training dummy
-│   │   ├── galeball/                           P5  Cinder, Thunderhead, Straystar, bot flyers
+│   │   ├── galeball/                           P5  Cinder, Thunderhead, Straystar and its path, computer players
 │   │   ├── npc/                                P6  Maren Oake, Captain Ysolde Gannet, brewing master
 │   │   └── creature/                           P7  Snuffer, Wrecker, Post Puffin, Galehorn,
 │   │                                               Netcaster, Saltwyrm
 │   ├── broom/
 │   │   ├── BroomInput.java, BroomPilotable.java                                           P1
-│   │   └── BroomEntity.java, BroomKind.java, BroomCalling.java                            P5
+│   │   ├── BroomEntity.java, BroomKind.java, BroomFlight.java                             P5  how brooms fly
+│   │   └── BroomCalling.java, BroomErrand.java, BroomLedger.java                          P5  how they come when called
 │   ├── galeball/
 │   │   ├── MatchPhase.java, MatchAnnouncement.java                                        P1
 │   │   ├── GateKind.java                       P2  the three gates, their size and worth
-│   │   ├── GaleballMatch.java, MatchManager.java, GaleballField.java, Gate.java           P5
+│   │   ├── GaleballMatch.java, Matches.java, Team.java, Position.java                     P5  the rules
+│   │   ├── GaleballField.java, GaleballFields.java, Gate.java                             P5  where it is played
+│   │   ├── CinderFlight.java, Carrying.java, Reaching.java                                P5  throwing, holding, grabbing
+│   │   ├── Crowd.java                          P5  cheers, horn and fireworks
 │   │   └── ai/                                 P5  Runner, Gatekeeper and Stargazer pilots
 │   ├── travel/
 │   │   ├── Tidewell.java, TidewellNetwork.java, TidewellTravelService.java                P1
@@ -150,12 +158,14 @@ iro/
 │   │   └── brewing/                            P7  Magical Cauldron, tidewell basin
 │   ├── brewing/                                P7  cauldron recipes and the five brews
 │   ├── world/
-│   │   ├── build/                              P6  batched builder, shared by every structure
+│   │   ├── build/                              P5  batched builder, shared by every structure
 │   │   ├── academy/                            P6  one plan per room, plus the Clockwork Stair
-│   │   ├── FieldPlan.java, WickmarketPlan.java, GnarlwoodPlan.java                        P6
+│   │   ├── FieldPlan.java                      P5  the Galeball field with its stands
+│   │   ├── WickmarketPlan.java, GnarlwoodPlan.java                                        P6
 │   │   └── SkerryRealm.java                    P4  where the academy's ground is, P6 the realm itself
-│   ├── command/                                P8  /wiz and its branches
-│   └── mixin/                                  P3  held creatures, locks and furnaces, P7 invisibility
+│   ├── command/                                P5  /wiz spawn field, /wiz galeball, P8 all other branches
+│   └── mixin/                                  P3  held creatures, locks and furnaces, P5 paddle swings,
+│                                                   P7 invisibility
 │
 ├── src/client/resources/
 │   └── wizardingcraft.client.mixins.json       P1
@@ -164,11 +174,14 @@ iro/
 │   ├── network/ClientPayloadReceivers.java     P1
 │   ├── state/
 │   │   ├── ClientWizardState.java              P1  smoothed mana, cooldowns, known spells
-│   │   └── ClientMatchState.java               P1  match clock, banners, Straystar pulse
+│   │   ├── ClientMatchState.java               P1  match clock, banners, Straystar pulse
+│   │   ├── BallWatch.java                      P5  where the balls are and who has the Cinder
+│   │   └── BroomCamera.java                    P5  leaning into turns, wider view at speed
 │   ├── vfx/
 │   │   ├── SpellVfxDirector.java, WandTip.java                                            P1
 │   │   ├── CameraShake.java, ScreenFlash.java, TransientLights.java                       P1
 │   │   ├── ScreenGloom.java, FloatingTexts.java                                           P4
+│   │   ├── AimGuide.java, LastLightSky.java    P5  the way of a throw, the sky of the last half minute
 │   │   ├── engine/                             P1  the effects renderer
 │   │   │   ├── FxStage.java, Fx.java               runs and draws everything
 │   │   │   ├── FxCanvas.java                       sprites, ribbons, discs, ground decals, curtains
@@ -184,9 +197,11 @@ iro/
 │   │   ├── MouseMixin.java, MinecraftClientMixin.java                                     P3  wheel, scrolling and casting
 │   │   └── BipedEntityModelMixin.java, HeldItemRendererMixin.java, LivingEntityRendererMixin.java   P3
 │   ├── input/WizardKeybinds.java, WandInput.java, SpellWheel.java                         P3
+│   ├── input/BroomControls.java, BallReach.java                                           P5
+│   ├── sound/WindSound.java                    P5  wind that rises with your speed
 │   ├── hud/SpellWheelHud.java, ActiveSpellHud.java, SpellIcons.java                       P3
 │   ├── hud/ClashHud.java                       P4  who is winning a clash
-│   ├── hud/MatchHud.java, ThrowArcPreview.java                                            P5
+│   ├── hud/MatchHud.java, BallHud.java         P5  scoreboard, banners, pointers, power of a throw
 │   ├── screen/KindlingScreen.java              P6
 │   ├── screen/TravelChartScreen.java, SoundingsChartOverlay.java                          P7
 │   └── render/
@@ -195,7 +210,9 @@ iro/
 │       ├── mesh/                               P2  our own shapes, made of parts that can be posed
 │       ├── block/                              P2  floats that bob, banners that wave, goal gates
 │       ├── entity/                             P3  raised wand arms, creatures held still, P4 the
-│       │                                           Lantern Whale and the Old Figurehead
+│       │                                           Lantern Whale and the Old Figurehead, P5 brooms,
+│       │                                           balls, computer players and their cloaks
+│       ├── CrowdRenderer.java, ScreenSpace.java                                           P5
 │       └── ...                                 P3-P7  creatures, keepers and flyers, per phase
 │
 ├── src/test/java/com/wizardingcraft/           P1  config, save format, packets, quiz, spell table

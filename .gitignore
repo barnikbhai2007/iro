@@ -1,12 +1,12 @@
 # Gradle and Loom
 .gradle/
-build/
-out/
-classes/
-bin/
+/build/
+/out/
+/classes/
+/bin/
 
 # Game runs started from Gradle
-run/
+/run/
 logs/
 crash-reports/
 hs_err_pid*.log
