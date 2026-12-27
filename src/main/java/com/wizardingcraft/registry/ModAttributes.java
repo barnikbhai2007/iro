@@ -16,6 +16,8 @@ public final class ModAttributes {
     public static final RegistryEntry<EntityAttribute> MAX_MANA = register("max_mana", BASE_MAX_MANA, 1.0, 1_000.0);
     /** Mana per second, once a player has not cast for a moment. */
     public static final RegistryEntry<EntityAttribute> MANA_REGENERATION = register("mana_regeneration", BASE_MANA_REGENERATION, 0.0, 1_000.0);
+    /** Whose face somebody wears after a Mummer's Draught. 0 is their own. */
+    public static final RegistryEntry<EntityAttribute> DISGUISE = register("disguise", 0.0, 0.0, 64.0);
 
     private ModAttributes() {
     }
@@ -26,7 +28,7 @@ public final class ModAttributes {
     }
 
     public static void addTo(DefaultAttributeContainer.Builder player) {
-        player.add(MAX_MANA).add(MANA_REGENERATION);
+        player.add(MAX_MANA).add(MANA_REGENERATION).add(DISGUISE);
     }
 
     private static RegistryEntry<EntityAttribute> register(String name, double base, double min, double max) {

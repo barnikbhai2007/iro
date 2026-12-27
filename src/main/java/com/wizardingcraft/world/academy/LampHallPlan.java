@@ -9,6 +9,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.enums.BlockHalf;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 import static com.wizardingcraft.world.academy.AcademyPlan.FLOOR;
@@ -19,7 +20,7 @@ import static com.wizardingcraft.world.build.Mason.stairs;
  * The Lamp Hall: 42 blocks long, 23 wide and 20 high inside. Four long tables stand under 24 floats and a vault of
  * tideglass between wooden ribs, like the inside of a ship that lies upside down.
  */
-final class LampHallPlan {
+public final class LampHallPlan {
     private static final int LENGTH = 42;
     /** From the middle of the aisle to the walls. */
     private static final int HALF = 11;
@@ -29,6 +30,8 @@ final class LampHallPlan {
     private static final double ROOF_HEIGHT = 10.0;
     private static final int PORTHOLE = 17;
     private static final int DAIS = 36;
+    /** Beside the doors. */
+    public static final BlockPos WELL = new BlockPos(-8, FLOOR, 1);
 
     private LampHallPlan() {
     }
@@ -44,6 +47,7 @@ final class LampHallPlan {
         drawTables(plan);
         drawDais(plan);
         drawFloats(plan);
+        plan.set(WELL.getX(), WELL.getY(), WELL.getZ(), ModBlocks.TIDEWELL);
     }
 
     private static int gable(int x) {

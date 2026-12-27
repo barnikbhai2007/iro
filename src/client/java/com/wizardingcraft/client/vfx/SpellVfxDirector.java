@@ -4,8 +4,10 @@ import com.wizardingcraft.broom.BroomEntity;
 import com.wizardingcraft.client.hud.ClashHud;
 import com.wizardingcraft.client.render.entity.CastingPose;
 import com.wizardingcraft.client.vfx.effect.ArcFx;
+import com.wizardingcraft.client.vfx.effect.AuraFx;
 import com.wizardingcraft.client.vfx.effect.BandsFx;
 import com.wizardingcraft.client.vfx.effect.BeamFx;
+import com.wizardingcraft.client.vfx.effect.BrewCloudFx;
 import com.wizardingcraft.client.vfx.effect.BroomFx;
 import com.wizardingcraft.client.vfx.effect.BurstFx;
 import com.wizardingcraft.client.vfx.effect.CastFx;
@@ -14,6 +16,7 @@ import com.wizardingcraft.client.vfx.effect.ClashFx;
 import com.wizardingcraft.client.vfx.effect.ConfettiFx;
 import com.wizardingcraft.client.vfx.effect.DomeFx;
 import com.wizardingcraft.client.vfx.effect.DripsFx;
+import com.wizardingcraft.client.vfx.effect.EbbFx;
 import com.wizardingcraft.client.vfx.effect.EclipseFx;
 import com.wizardingcraft.client.vfx.effect.EmblemFx;
 import com.wizardingcraft.client.vfx.effect.ExplosionFx;
@@ -22,6 +25,7 @@ import com.wizardingcraft.client.vfx.effect.FizzleFx;
 import com.wizardingcraft.client.vfx.effect.FlameFanFx;
 import com.wizardingcraft.client.vfx.effect.FogFx;
 import com.wizardingcraft.client.vfx.effect.FrostFx;
+import com.wizardingcraft.client.vfx.effect.GlimOrbFx;
 import com.wizardingcraft.client.vfx.effect.GustFx;
 import com.wizardingcraft.client.vfx.effect.HeartsFx;
 import com.wizardingcraft.client.vfx.effect.HelixFx;
@@ -33,6 +37,7 @@ import com.wizardingcraft.client.vfx.effect.RippleFx;
 import com.wizardingcraft.client.vfx.effect.RuneCircleFx;
 import com.wizardingcraft.client.vfx.effect.ShockwaveFx;
 import com.wizardingcraft.client.vfx.effect.SilhouetteFx;
+import com.wizardingcraft.client.vfx.effect.SlumberFx;
 import com.wizardingcraft.client.vfx.effect.SparksFx;
 import com.wizardingcraft.client.vfx.effect.SpellFx;
 import com.wizardingcraft.client.vfx.effect.StarsFx;
@@ -58,6 +63,7 @@ import com.wizardingcraft.spell.VfxType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -66,6 +72,8 @@ import java.util.Map;
 public final class SpellVfxDirector {
     /** Effects the server keeps going, by the number it gave them. */
     private static final Map<Integer, SpellFx> LASTING = new HashMap<>();
+    /** The orbs of those who carry a full Glimjar, by the number of the carrier. */
+    private static final Map<Integer, GlimOrbFx> ORBS = new HashMap<>();
 
     private SpellVfxDirector() {
     }
@@ -118,6 +126,10 @@ public final class SpellVfxDirector {
             case FIREWORK -> FxStage.play(new FireworkFx(effect));
             case EMBLEM -> FxStage.play(new EmblemFx(effect));
             case RIPPLE -> show(effect, new RippleFx(effect));
+            case AURA -> show(effect, new AuraFx(effect));
+            case SLUMBER -> show(effect, new SlumberFx(effect));
+            case BREW_CLOUD -> show(effect, new BrewCloudFx(effect));
+            case EBB -> show(effect, new EbbFx(effect));
         }
     }
 
@@ -171,11 +183,20 @@ public final class SpellVfxDirector {
         FxStage.play(fresh);
     }
 
-    public static void tick() {
+    public static void tick(ClientWorld world) {
         LASTING.values().removeIf(effect -> !effect.isAlive());
+        ORBS.values().removeIf(orb -> !orb.isAlive() || orb.holder().isRemoved());
+        for (PlayerEntity player : world.getPlayers()) {
+            if (GlimOrbFx.isHeldBy(player) && !ORBS.containsKey(player.getId())) {
+                GlimOrbFx orb = new GlimOrbFx(player);
+                ORBS.put(player.getId(), orb);
+                FxStage.play(orb);
+            }
+        }
     }
 
     public static void reset() {
         LASTING.clear();
+        ORBS.clear();
     }
 }

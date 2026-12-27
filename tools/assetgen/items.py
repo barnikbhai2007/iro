@@ -19,7 +19,10 @@ def write(out):
     for name, build in gear.TOOLS.items():
         out.model(f'item/{name}', build, (), PADDLE if name == 'storm_paddle' else TOOL, True)
     for name, build in gear.TRINKETS.items():
-        out.model(f'item/{name}', build, (), SPECIAL.get(name, TRINKET), True)
+        # A full jar is another model, which the game takes when the jar says that it is full.
+        changes = {'overrides': [{'predicate': {ID + 'full': 1}, 'model': f'{ID}{name}_full'}]} if name == 'glimjar' else None
+        out.model(f'item/{name}', build, (), SPECIAL.get(name, TRINKET), True, extra=changes)
+    out.model('item/glimjar_full', gear.glimjar, (True,), TRINKET, True)
     for name, image in icons.every().items():
         out.image(f'textures/item/{name}', image)
         if name not in LAYERS:

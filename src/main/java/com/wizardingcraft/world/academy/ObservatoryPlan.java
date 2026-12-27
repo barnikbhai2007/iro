@@ -9,6 +9,7 @@ import com.wizardingcraft.world.build.Mason;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.enums.BlockHalf;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 import static com.wizardingcraft.world.academy.AcademyPlan.FLOOR;
@@ -17,7 +18,7 @@ import static com.wizardingcraft.world.build.Mason.facing;
 import static com.wizardingcraft.world.build.Mason.stairs;
 
 /** A slim tower at the end of a high bridge. Under its dome, beside a telescope as long as a boat, lives House Comet. */
-final class ObservatoryPlan {
+public final class ObservatoryPlan {
     private static final int X = 32;
     private static final int ROOM = LighthousePlan.UPPER_GALLERY;
     private static final double SHAFT = 5.6;
@@ -26,6 +27,7 @@ final class ObservatoryPlan {
     private static final int WALLS = 4;
     private static final double DOME = 9.6;
     private static final double DOME_HEIGHT = 8.6;
+    public static final BlockPos WELL = new BlockPos(X - 5, ROOM, TOWER + 4);
 
     private ObservatoryPlan() {
     }
@@ -37,6 +39,7 @@ final class ObservatoryPlan {
         drawDome(plan);
         drawTelescope(plan);
         furnish(plan);
+        plan.set(WELL.getX(), WELL.getY(), WELL.getZ(), ModBlocks.TIDEWELL);
     }
 
     private static void drawShaft(Blueprint plan) {

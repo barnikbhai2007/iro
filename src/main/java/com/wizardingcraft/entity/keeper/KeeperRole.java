@@ -1,9 +1,11 @@
 package com.wizardingcraft.entity.keeper;
 
+import com.wizardingcraft.brewing.Brew;
 import com.wizardingcraft.broom.BroomKind;
 import com.wizardingcraft.house.House;
 import com.wizardingcraft.item.LessonPageItem;
 import com.wizardingcraft.item.WandKind;
+import com.wizardingcraft.registry.ModBlocks;
 import com.wizardingcraft.registry.ModItems;
 import com.wizardingcraft.spell.SpellCatalog;
 import com.wizardingcraft.spell.SpellDefinition;
@@ -59,14 +61,18 @@ public enum KeeperRole {
     BREWER(0.78F) {
         @Override
         void stock(TradeOfferList offers) {
+            offers.add(sells(ModItems.BREWS.get(Brew.KELPMEND_TONIC), 1, 5));
+            offers.add(sells(ModItems.MOONSALT, 4, 3));
+            offers.add(sells(ModBlocks.MAGICAL_CAULDRON, 1, 12));
             offers.add(sells(Items.GLASS_BOTTLE, 4, 1));
             offers.add(sells(Items.KELP, 8, 1));
-            offers.add(sells(Items.GLOW_BERRIES, 6, 2));
             offers.add(sells(Items.HONEY_BOTTLE, 1, 2));
-            offers.add(sells(Items.NETHER_WART, 4, 3));
+            offers.add(sells(Items.GLISTERING_MELON_SLICE, 1, 3));
             offers.add(sells(Items.BLAZE_POWDER, 2, 4));
+            offers.add(sells(Items.RABBIT_FOOT, 1, 4));
+            offers.add(sells(Items.GHAST_TEAR, 1, 6));
+            offers.add(sells(Items.FERMENTED_SPIDER_EYE, 1, 3));
             offers.add(sells(Items.PHANTOM_MEMBRANE, 1, 5));
-            offers.add(sells(Items.CAULDRON, 1, 6));
         }
     };
 

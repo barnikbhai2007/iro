@@ -82,7 +82,15 @@ public enum VfxType {
     /** Rings that spread in the plane of a gate after a goal. The target is a point behind it, intensity the size of the gate. */
     RIPPLE,
     /** Darkness that closes in from the edge of the screen. Intensity runs from 0 to 1. */
-    DIM;
+    DIM,
+    /** A golden shimmer around whoever the origin is pinned to. Intensity is how tall they are. */
+    AURA,
+    /** Letters that drift up from a sleeper. */
+    SLUMBER,
+    /** Steam that spills over the ground and hangs there for a while. Intensity is the radius in blocks. */
+    BREW_CLOUD,
+    /** Rings of a clock that turns back around the origin. Intensity is their radius in blocks. */
+    EBB;
 
     public static final PacketCodec<ByteBuf, VfxType> PACKET_CODEC = PacketCodecs.indexed(
             ValueLists.createIdToValueFunction(VfxType::ordinal, values(), ValueLists.OutOfBoundsHandling.ZERO),

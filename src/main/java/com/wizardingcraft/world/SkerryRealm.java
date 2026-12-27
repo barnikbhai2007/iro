@@ -3,6 +3,7 @@ package com.wizardingcraft.world;
 import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.galeball.GaleballField;
 import com.wizardingcraft.galeball.GaleballFields;
+import com.wizardingcraft.travel.Tidewells;
 import com.wizardingcraft.world.academy.AcademyPlan;
 import com.wizardingcraft.world.market.WickmarketPlan;
 import com.wizardingcraft.world.realm.SkerryBiomeSource;
@@ -81,6 +82,7 @@ public final class SkerryRealm {
             if (world.getRegistryKey().equals(WORLD)) {
                 SkerryPlans.prepare();
                 GaleballFields.get(world).keep(FIELD);
+                Tidewells.writeDownSkerry(server);
             }
         });
     }

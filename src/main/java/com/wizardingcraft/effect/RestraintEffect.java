@@ -18,8 +18,8 @@ import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * Held fast: no walking, no jumping, no attacking. Stonestill does this with bands of runes and Rimebind
- * with ice. Creatures stop thinking too, which is done by {@code LivingEntityMixin}. Gravity still applies.
+ * Held fast: no walking, no jumping, no attacking. Stonestill does this with bands of runes, Rimebind
+ * with ice and Lullwater with sleep. Creatures stop thinking too, which is done by {@code LivingEntityMixin}. Gravity still applies.
  */
 public class RestraintEffect extends StatusEffect {
     /** Movement that is left each tick, so that somebody caught in mid-stride stops at once but not dead. */
@@ -27,11 +27,16 @@ public class RestraintEffect extends StatusEffect {
 
     /** @param motes barely seen, because both spells have a look of their own */
     public RestraintEffect(SpellDefinition spell, ParticleEffect motes) {
-        super(StatusEffectCategory.HARMFUL, spell.primaryColor(), motes);
+        this(spell.primaryColor(), motes);
+    }
+
+    protected RestraintEffect(int color, ParticleEffect motes) {
+        super(StatusEffectCategory.HARMFUL, color, motes);
     }
 
     public static boolean holds(LivingEntity entity) {
-        return entity.hasStatusEffect(ModStatusEffects.STONESTILL) || entity.hasStatusEffect(ModStatusEffects.RIMEBOUND);
+        return entity.hasStatusEffect(ModStatusEffects.STONESTILL) || entity.hasStatusEffect(ModStatusEffects.RIMEBOUND)
+                || entity.hasStatusEffect(ModStatusEffects.SLUMBER);
     }
 
     /** Whether a creature has stopped thinking for itself, because it is held or because it is laughing too hard. */

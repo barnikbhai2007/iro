@@ -13,6 +13,7 @@ import com.wizardingcraft.network.payload.FloatingTextPayload;
 import com.wizardingcraft.network.payload.LookThroughPayload;
 import com.wizardingcraft.network.payload.MatchHudPayload;
 import com.wizardingcraft.network.payload.OpenKindlingPayload;
+import com.wizardingcraft.network.payload.OpenTravelChartPayload;
 import com.wizardingcraft.network.payload.ReachPayload;
 import com.wizardingcraft.network.payload.ReleaseSpellPayload;
 import com.wizardingcraft.network.payload.ScrollSpellPayload;
@@ -60,6 +61,7 @@ public final class WizardingNetworking {
         toClient.register(CrowdPayload.ID, CrowdPayload.CODEC);
         toClient.register(OpenKindlingPayload.ID, OpenKindlingPayload.CODEC);
         toClient.register(LookThroughPayload.ID, LookThroughPayload.CODEC);
+        toClient.register(OpenTravelChartPayload.ID, OpenTravelChartPayload.CODEC);
     }
 
     public static void registerServerReceivers() {

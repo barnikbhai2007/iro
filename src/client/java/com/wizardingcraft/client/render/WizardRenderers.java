@@ -1,12 +1,18 @@
 package com.wizardingcraft.client.render;
 
+import com.wizardingcraft.WizardingCraft;
+import com.wizardingcraft.block.entity.MagicalCauldronBlockEntity;
+import com.wizardingcraft.client.render.block.CauldronRenderer;
 import com.wizardingcraft.client.render.block.ClockworkStairRenderer;
+import com.wizardingcraft.client.render.block.DousedLightRenderer;
 import com.wizardingcraft.client.render.block.GateRenderer;
 import com.wizardingcraft.client.render.block.GlassFloatRenderer;
+import com.wizardingcraft.client.render.block.GlimlightRenderer;
 import com.wizardingcraft.client.render.block.GreatLampRenderer;
 import com.wizardingcraft.client.render.block.HouseBannerRenderer;
 import com.wizardingcraft.client.render.block.HouseDoorRenderer;
 import com.wizardingcraft.client.render.block.TideColumnRenderer;
+import com.wizardingcraft.client.render.block.TidewellRenderer;
 import com.wizardingcraft.client.render.entity.BallRenderer;
 import com.wizardingcraft.client.render.entity.BroomRenderer;
 import com.wizardingcraft.client.render.entity.FlyerRenderer;
@@ -17,22 +23,28 @@ import com.wizardingcraft.client.render.entity.RiderCloakFeature;
 import com.wizardingcraft.client.render.entity.ThunderheadRenderer;
 import com.wizardingcraft.client.render.mesh.Meshes;
 import com.wizardingcraft.client.render.model.WizardModels;
+import com.wizardingcraft.client.vfx.effect.CauldronFx;
+import com.wizardingcraft.client.vfx.engine.FxStage;
 import com.wizardingcraft.house.HouseClothes;
 import com.wizardingcraft.item.LessonPageItem;
+import com.wizardingcraft.item.artifact.GlimjarItem;
 import com.wizardingcraft.registry.ModBlockEntities;
 import com.wizardingcraft.registry.ModBlocks;
 import com.wizardingcraft.registry.ModEntities;
 import com.wizardingcraft.registry.ModItems;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.block.Block;
+import net.minecraft.client.item.ModelPredicateProviderRegistry;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import net.minecraft.client.render.entity.EmptyEntityRenderer;
+import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
@@ -57,7 +69,8 @@ public final class WizardRenderers {
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.AWNINGS.values().toArray(Block[]::new));
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.TIDE_COLUMNS.values().toArray(Block[]::new));
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.KINDLING_LANTERN, ModBlocks.KINDLING_PEDESTAL, ModBlocks.CORMORANT_LECTERN,
-                ModBlocks.BRASS_TELESCOPE, ModBlocks.CLOCKWORK_STAIR, ModBlocks.GREAT_LAMP, ModBlocks.TIDEGATE_STONE);
+                ModBlocks.BRASS_TELESCOPE, ModBlocks.CLOCKWORK_STAIR, ModBlocks.GREAT_LAMP, ModBlocks.TIDEGATE_STONE,
+                ModBlocks.MAGICAL_CAULDRON, ModBlocks.TIDEWELL);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.TIDEGATE_VEIL, RenderLayer.getTranslucent());
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModBlocks.LEADED_SEAGLASS, ModBlocks.LEADED_SEAGLASS_PANE,
                 ModBlocks.RIME_ICE);
@@ -69,6 +82,15 @@ public final class WizardRenderers {
         BlockEntityRendererFactories.register(ModBlockEntities.CLOCKWORK_STAIR, ClockworkStairRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.GREAT_LAMP, GreatLampRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.TIDE_COLUMN, TideColumnRenderer::new);
+        BlockEntityRendererFactories.register(ModBlockEntities.MAGICAL_CAULDRON, CauldronRenderer::new);
+        BlockEntityRendererFactories.register(ModBlockEntities.TIDEWELL, TidewellRenderer::new);
+        BlockEntityRendererFactories.register(ModBlockEntities.DOUSED_LIGHT, DousedLightRenderer::new);
+        BlockEntityRendererFactories.register(ModBlockEntities.GLIMLIGHT, GlimlightRenderer::new);
+        ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((entity, world) -> {
+            if (entity instanceof MagicalCauldronBlockEntity cauldron) {
+                FxStage.play(new CauldronFx(cauldron));
+            }
+        });
 
         EntityRendererRegistry.register(ModEntities.SEAT, EmptyEntityRenderer::new);
         // Drawn by BoltFx and DomeFx, which start when these entities arrive.
@@ -81,6 +103,7 @@ public final class WizardRenderers {
         EntityRendererRegistry.register(ModEntities.STRAYSTAR, context -> new BallRenderer<>(context, ModItems.STRAYSTAR, 0.55F, true));
         EntityRendererRegistry.register(ModEntities.THUNDERHEAD, ThunderheadRenderer::new);
         EntityRendererRegistry.register(ModEntities.FLYER, FlyerRenderer::new);
+        EntityRendererRegistry.register(ModEntities.THROWN_BREW, FlyingItemEntityRenderer::new);
         EntityRendererRegistry.register(ModEntities.MAREN_OAKE, context -> new KeeperRenderer(context, "maren_oake"));
         EntityRendererRegistry.register(ModEntities.YSOLDE_GANNET, context -> new KeeperRenderer(context, "ysolde_gannet"));
         EntityRendererRegistry.register(ModEntities.TOBIAH_FENN, context -> new KeeperRenderer(context, "tobiah_fenn"));
@@ -93,6 +116,7 @@ public final class WizardRenderers {
         });
 
         ColorProviderRegistry.ITEM.register(WizardRenderers::colorOfLesson, ModItems.LESSON_PAGE);
+        ModelPredicateProviderRegistry.register(ModItems.GLIMJAR, WizardingCraft.id("full"), (jar, world, holder, seed) -> GlimjarItem.isFull(jar) ? 1.0F : 0.0F);
     }
 
     /** The seal on a lesson page has the colour of its spell. */

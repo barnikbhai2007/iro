@@ -4,6 +4,7 @@ import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.broom.BroomEntity;
 import com.wizardingcraft.entity.OldFigureheadEntity;
 import com.wizardingcraft.entity.SeatEntity;
+import com.wizardingcraft.entity.ThrownBrewEntity;
 import com.wizardingcraft.entity.galeball.CinderEntity;
 import com.wizardingcraft.entity.galeball.FlyerEntity;
 import com.wizardingcraft.entity.galeball.StraystarEntity;
@@ -56,6 +57,9 @@ public final class ModEntities {
     public static final EntityType<FlyerEntity> FLYER = register("flyer", EntityType.Builder.<FlyerEntity>create(FlyerEntity::new, SpawnGroup.MISC)
             .dimensions(0.6F, 1.8F).eyeHeight(1.62F).vehicleAttachment(PlayerEntity.VEHICLE_ATTACHMENT_POS)
             .maxTrackingRange(12).disableSaving().disableSummon());
+
+    public static final EntityType<ThrownBrewEntity> THROWN_BREW = register("thrown_brew",
+            EntityType.Builder.<ThrownBrewEntity>create(ThrownBrewEntity::new, SpawnGroup.MISC).dimensions(0.25F, 0.25F).maxTrackingRange(4).trackingTickInterval(10));
 
     // The keepers of Skerrywick.
     public static final EntityType<KeeperEntity> MAREN_OAKE = keeper("maren_oake", KeeperRole.WANDWRIGHT);

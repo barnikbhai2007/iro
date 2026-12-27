@@ -8,17 +8,20 @@ import com.wizardingcraft.block.BrassTelescopeBlock;
 import com.wizardingcraft.block.BrazierBlock;
 import com.wizardingcraft.block.ClockworkStairBlock;
 import com.wizardingcraft.block.CormorantLecternBlock;
+import com.wizardingcraft.block.DousedLightBlock;
 import com.wizardingcraft.block.FacingPropBlock;
 import com.wizardingcraft.block.FeastPlatterBlock;
 import com.wizardingcraft.block.GaleballMastBlock;
 import com.wizardingcraft.block.GateBlock;
 import com.wizardingcraft.block.GlassFloatBlock;
+import com.wizardingcraft.block.GlimlightBlock;
 import com.wizardingcraft.block.GreatLampBlock;
 import com.wizardingcraft.block.HarborCrateBlock;
 import com.wizardingcraft.block.HeatherBlock;
 import com.wizardingcraft.block.HouseBannerBlock;
 import com.wizardingcraft.block.HouseDoorBlock;
 import com.wizardingcraft.block.KindlingLanternBlock;
+import com.wizardingcraft.block.MagicalCauldronBlock;
 import com.wizardingcraft.block.PropBlock;
 import com.wizardingcraft.block.RimeIceBlock;
 import com.wizardingcraft.block.RunBlock;
@@ -28,6 +31,7 @@ import com.wizardingcraft.block.TideColumnBlock;
 import com.wizardingcraft.block.TidegateStoneBlock;
 import com.wizardingcraft.block.TidegateVeilBlock;
 import com.wizardingcraft.block.TideglassBlock;
+import com.wizardingcraft.block.TidewellBlock;
 import com.wizardingcraft.block.WicklightBlock;
 import com.wizardingcraft.galeball.GateKind;
 import com.wizardingcraft.house.House;
@@ -161,6 +165,18 @@ public final class ModBlocks {
     public static final Block TIDEGATE_VEIL = Registry.register(Registries.BLOCK, WizardingCraft.id("tidegate_veil"), new TidegateVeilBlock(
             AbstractBlock.Settings.create().mapColor(MapColor.BRIGHT_TEAL).noCollision().strength(-1.0F).sounds(BlockSoundGroup.GLASS)
                     .luminance(state -> 11).nonOpaque().dropsNothing().pistonBehavior(PistonBehavior.BLOCK)));
+
+    // Brewing, travel and stolen light.
+    public static final Block MAGICAL_CAULDRON = register("magical_cauldron", new MagicalCauldronBlock(AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY)
+            .requiresTool().strength(2.0F, 6.0F).sounds(BlockSoundGroup.NETHERITE).nonOpaque()
+            .luminance(state -> state.get(MagicalCauldronBlock.CONTENTS) == MagicalCauldronBlock.Contents.BREW ? 11 : 0)));
+    public static final Block TIDEWELL = register("tidewell", new TidewellBlock(saltworn().nonOpaque().luminance(state -> state.get(TidewellBlock.LIT) ? 13 : 0)));
+    /** Neither of these has an item: one is a lamp that has gone out, the other a light without a lamp. */
+    public static final Block DOUSED_LIGHT = Registry.register(Registries.BLOCK, WizardingCraft.id("doused_light"), new DousedLightBlock(
+            AbstractBlock.Settings.create().strength(0.3F).sounds(BlockSoundGroup.LANTERN).dropsNothing().nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+    public static final Block GLIMLIGHT = Registry.register(Registries.BLOCK, WizardingCraft.id("glimlight"), new GlimlightBlock(
+            AbstractBlock.Settings.create().replaceable().strength(-1.0F, 3_600_000.0F).dropsNothing().nonOpaque().noCollision()
+                    .luminance(state -> 15).pistonBehavior(PistonBehavior.DESTROY)));
 
     // The match field.
     public static final Block MOWN_TURF = register("mown_turf", new Block(turf()));

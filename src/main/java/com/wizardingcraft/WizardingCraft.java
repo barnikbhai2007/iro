@@ -6,10 +6,13 @@ import com.wizardingcraft.config.ConfigManager;
 import com.wizardingcraft.config.WizardingConfig;
 import com.wizardingcraft.data.WizardAttachments;
 import com.wizardingcraft.data.WizardDataManager;
+import com.wizardingcraft.effect.FairwindEffect;
 import com.wizardingcraft.effect.RestraintEffect;
 import com.wizardingcraft.galeball.Carrying;
 import com.wizardingcraft.galeball.Matches;
 import com.wizardingcraft.house.HousePerks;
+import com.wizardingcraft.item.artifact.EbbMemory;
+import com.wizardingcraft.item.artifact.FogweaveMantleItem;
 import com.wizardingcraft.mana.ManaEngine;
 import com.wizardingcraft.network.WizardingNetworking;
 import com.wizardingcraft.registry.ModAttributes;
@@ -58,6 +61,9 @@ public final class WizardingCraft implements ModInitializer {
         WizardingNetworking.registerServerReceivers();
 
         RestraintEffect.registerRestraints();
+        FairwindEffect.registerLuck();
+        FogweaveMantleItem.registerShimmer();
+        EbbMemory.registerLifecycle();
         SpellTimers.registerLifecycle();
         HeldSpells.registerLifecycle();
         SpellClashes.registerLifecycle();

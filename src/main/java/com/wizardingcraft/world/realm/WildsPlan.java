@@ -25,7 +25,7 @@ import static com.wizardingcraft.world.build.Mason.facing;
  * What lies around the academy: two rope bridges, the edge of the Gnarlwood with the keeper's cottage, a ring of old stones, and
  * trees on the rocks. Drawn in the coordinates of the world.
  */
-final class WildsPlan {
+public final class WildsPlan {
     private static final int TERRACE = SkerryRealm.ACADEMY.getY() + AcademyPlan.FLOOR;
     private static final double SAG = 2.4;
     private static final int FIELD_BRIDGE = SkerryRealm.FIELD.center().getZ();
@@ -34,6 +34,8 @@ final class WildsPlan {
     static final BlockPos COTTAGE = new BlockPos(-103, 0, 68);
     static final BlockPos RING = new BlockPos(-152, 0, 50);
     private static final double RING_RADIUS = 9.0;
+    /** Counted from the middle of the match field: where the rope bridge ends. */
+    public static final BlockPos FIELD_WELL = new BlockPos(-30, 0, 5);
     private static final int GRID = 8;
     private static final Mason.Stone THATCH = new Mason.Stone(Blocks.HAY_BLOCK, null, null);
     private static final Block TRUNK = Blocks.DARK_OAK_WOOD;
@@ -48,6 +50,7 @@ final class WildsPlan {
         drawPath(plan);
         drawRing(plan);
         drawCottage(plan);
+        drawWells(plan);
         drawBridge(plan, 33, TERRACE, 80, SkerryTerrain.GROUND + 1, FIELD_BRIDGE);
         drawBridge(plan, -43, TERRACE, WOODS_EDGE, ground(WOODS_EDGE, WOODS_BRIDGE), WOODS_BRIDGE);
         SkerryTerrain.eachStack((x, z, radius) -> {
@@ -56,6 +59,17 @@ final class WildsPlan {
             }
         });
         return plan;
+    }
+
+    /** In the ring of old stones, beside the fire. */
+    public static BlockPos gnarlwoodWell() {
+        return new BlockPos(RING.getX() + 2, ground(RING.getX(), RING.getZ()), RING.getZ());
+    }
+
+    private static void drawWells(Blueprint plan) {
+        for (BlockPos well : new BlockPos[]{gnarlwoodWell(), SkerryRealm.FIELD.center().add(FIELD_WELL)}) {
+            plan.set(well.getX(), well.getY(), well.getZ(), ModBlocks.TIDEWELL);
+        }
     }
 
     /** The first layer above the ground. */

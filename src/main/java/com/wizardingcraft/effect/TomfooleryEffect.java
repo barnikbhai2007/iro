@@ -4,20 +4,14 @@ import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.spell.SoundMix;
 import com.wizardingcraft.spell.SpellCatalog;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.brain.Brain;
-import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
-import net.minecraft.entity.mob.Angerable;
-import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
-
-import java.util.List;
 
 /** Small, silly and harmless: whoever has it shrinks, hops about and forgets who they were chasing. */
 public class TomfooleryEffect extends StatusEffect {
@@ -26,8 +20,6 @@ public class TomfooleryEffect extends StatusEffect {
     private static final int HOP_TICKS = 7;
     private static final double HOP_REACH = 0.22;
     private static final double HOP_HEIGHT = 0.36;
-    private static final List<MemoryModuleType<?>> GRUDGES = List.of(
-            MemoryModuleType.ATTACK_TARGET, MemoryModuleType.ANGRY_AT, MemoryModuleType.UNIVERSAL_ANGER, MemoryModuleType.ROAR_TARGET);
 
     private static final SoundMix BOING = SoundMix.of(SoundEvents.ENTITY_SLIME_JUMP_SMALL, 0.35F, 1.5F)
             .and(SoundEvents.BLOCK_NOTE_BLOCK_FLUTE.value(), 0.25F, 1.4F);
@@ -46,30 +38,13 @@ public class TomfooleryEffect extends StatusEffect {
     @Override
     public boolean applyUpdateEffect(LivingEntity entity, int amplifier) {
         if (entity instanceof MobEntity mob) {
-            forgive(mob);
+            Grudges.forget(mob);
+            mob.getNavigation().stop();
             if (mob.isOnGround() && mob.getRandom().nextInt(HOP_TICKS) == 0) {
                 hop(mob);
             }
         }
         return true;
-    }
-
-    private static void forgive(MobEntity mob) {
-        mob.setTarget(null);
-        mob.setAttacker(null);
-        mob.getNavigation().stop();
-        Brain<?> brain = mob.getBrain();
-        for (MemoryModuleType<?> grudge : GRUDGES) {
-            if (brain.hasMemoryModule(grudge)) {
-                brain.forget(grudge);
-            }
-        }
-        if (mob instanceof Angerable angry && angry.hasAngerTime()) {
-            angry.stopAnger();
-        }
-        if (mob instanceof CreeperEntity creeper) {
-            creeper.setFuseSpeed(-1);
-        }
     }
 
     private static void hop(MobEntity mob) {

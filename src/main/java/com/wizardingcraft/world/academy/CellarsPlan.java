@@ -10,6 +10,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.enums.BlockHalf;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 import static com.wizardingcraft.world.academy.AcademyPlan.FLOOR;
@@ -17,7 +18,7 @@ import static com.wizardingcraft.world.build.Mason.facing;
 import static com.wizardingcraft.world.build.Mason.stairs;
 
 /** Under the hall, behind a curtain of falling water: the cellars of House Tide, with a pool and windows into the sea. */
-final class CellarsPlan {
+public final class CellarsPlan {
     /** The layer in which people walk. */
     private static final int LEVEL = 1;
     private static final int CEILING = FLOOR - 1;
@@ -26,6 +27,7 @@ final class CellarsPlan {
     private static final int BACK = 37;
     private static final int BAY = 6;
     private static final int POOL = 21;
+    public static final BlockPos WELL = new BlockPos(-7, LEVEL, 9);
 
     private CellarsPlan() {
     }
@@ -50,6 +52,7 @@ final class CellarsPlan {
         drawArches(plan);
         drawStairs(plan);
         furnish(plan);
+        plan.set(WELL.getX(), WELL.getY(), WELL.getZ(), ModBlocks.TIDEWELL);
     }
 
     private static void drawWalls(Blueprint plan) {

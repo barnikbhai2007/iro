@@ -2,7 +2,11 @@ package com.wizardingcraft.registry;
 
 import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.effect.BleedingEffect;
+import com.wizardingcraft.effect.CalmEffect;
+import com.wizardingcraft.effect.FairwindEffect;
+import com.wizardingcraft.effect.MummeryEffect;
 import com.wizardingcraft.effect.RestraintEffect;
+import com.wizardingcraft.effect.SlumberEffect;
 import com.wizardingcraft.effect.TomfooleryEffect;
 import com.wizardingcraft.spell.SpellCatalog;
 import net.minecraft.entity.effect.StatusEffect;
@@ -17,6 +21,12 @@ public final class ModStatusEffects {
     public static final RegistryEntry<StatusEffect> RIMEBOUND = register("rimebound", new RestraintEffect(SpellCatalog.RIMEBIND, ParticleTypes.SNOWFLAKE));
     public static final RegistryEntry<StatusEffect> TOMFOOLERY = register("tomfoolery", new TomfooleryEffect());
     public static final RegistryEntry<StatusEffect> BLEEDING = register("bleeding", new BleedingEffect());
+
+    // What the brews of the stillroom do.
+    public static final RegistryEntry<StatusEffect> FAIRWIND = register("fairwind", new FairwindEffect());
+    public static final RegistryEntry<StatusEffect> MUMMERY = register("mummery", new MummeryEffect());
+    public static final RegistryEntry<StatusEffect> CALM = register("calm", new CalmEffect());
+    public static final RegistryEntry<StatusEffect> SLUMBER = register("slumber", new SlumberEffect());
 
     private ModStatusEffects() {
     }

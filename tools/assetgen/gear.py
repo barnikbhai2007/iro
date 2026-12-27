@@ -172,14 +172,20 @@ def ebbglass():
     return m
 
 
-def glimjar():
-    """A corked jar with three captured lights in it."""
+def glimjar(full=False):
+    """A corked jar with a lamp's coil in it. A full one holds a ball of light and two sparks."""
     m = Model(seed=29)
     m.box((3, 1, 3), (13, 11, 13), Glass(SEAGLASS, 0.18, 0.85, 4.0))
     m.box((4, 11, 4), (12, 12, 12), Metal(BRASS))
     m.box((5, 12, 5), (11, 15, 11), Wood(LEATHER, 4.0), along='x')
-    for (x, y, z), size, light in (((6, 4, 9.5), 3, EMBER), ((10, 6, 7), 3, STARLIGHT), ((6.5, 8.5, 6.5), 2, SEAGLASS)):
-        m.block((x, y, z), (size, size, size), Light(light, 3.0), turn=('y', 45))
+    if full:
+        m.block((8, 6, 8), (6, 6, 6), Light(EMBER, 4.0), turn=('y', 45))
+        m.block((8, 6, 8), (4, 7, 4), Light(STARLIGHT, 5.0))
+        for x, y, z in ((5, 9.5, 5.5), (11, 3, 10.5)):
+            m.block((x, y, z), (1.5, 1.5, 1.5), Light(STARLIGHT, 4.0), turn=('y', 45))
+    else:
+        m.box((7.5, 7, 7.5), (8.5, 11, 8.5), Metal(BRASS))
+        m.box((6.5, 6, 6.5), (9.5, 7, 9.5), Metal(BRASS))
     return m
 
 

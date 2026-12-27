@@ -1,5 +1,6 @@
 package com.wizardingcraft.world.academy;
 
+import com.wizardingcraft.block.MagicalCauldronBlock;
 import com.wizardingcraft.house.House;
 import com.wizardingcraft.registry.ModBlocks;
 import com.wizardingcraft.registry.ModEntities;
@@ -9,6 +10,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CampfireBlock;
 import net.minecraft.block.enums.BlockHalf;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 import static com.wizardingcraft.world.academy.AcademyPlan.FLOOR;
@@ -17,7 +19,7 @@ import static com.wizardingcraft.world.build.Mason.facing;
 import static com.wizardingcraft.world.build.Mason.stairs;
 
 /** A bottle-shaped kiln of brick: brews are cooked on its ground floor, and above it, around a great fire, lives House Kiln. */
-final class KilnPlan {
+public final class KilnPlan {
     static final int X = -30;
     private static final int LOFT = LighthousePlan.LOWER_GALLERY;
     private static final double BELLY = 9.6;
@@ -26,6 +28,9 @@ final class KilnPlan {
     private static final int THROAT = 24;
     private static final int TOP = 31;
     private static final double INSIDE = BELLY - 1.2;
+    public static final BlockPos STILLROOM_WELL = new BlockPos(X + 4, FLOOR, TOWER - 4);
+    /** Between the armchairs, under the shield. */
+    public static final BlockPos LOFT_WELL = new BlockPos(X - 5, LOFT, TOWER);
 
     private KilnPlan() {
     }
@@ -148,11 +153,13 @@ final class KilnPlan {
         }
         for (int i = 0; i < 3; i++) {
             int z = TOWER - 4 + i * 4;
-            plan.set(X - 3, FLOOR - 1, z, Blocks.MAGMA_BLOCK).set(X - 3, FLOOR, z, Blocks.CAULDRON);
+            plan.set(X - 3, FLOOR - 1, z, Blocks.MAGMA_BLOCK).set(X - 3, FLOOR, z,
+                    ModBlocks.MAGICAL_CAULDRON.getDefaultState().with(MagicalCauldronBlock.CONTENTS, MagicalCauldronBlock.Contents.WATER));
             plan.set(X - 1, FLOOR + 4, z, ModBlocks.HERB_RACK).set(X + 2, FLOOR + 4, z, ModBlocks.HERB_RACK);
         }
         plan.set(X, FLOOR, TOWER - 5, Blocks.BREWING_STAND).set(X + 1, FLOOR, TOWER - 5, ModBlocks.HARBOR_CRATE).set(X, FLOOR, TOWER + 5, ModBlocks.HARBOR_CRATE)
                 .set(X + 1, FLOOR, TOWER + 5, Blocks.BREWING_STAND);
+        plan.set(STILLROOM_WELL.getX(), FLOOR, STILLROOM_WELL.getZ(), ModBlocks.TIDEWELL);
         plan.resident(X - 5, FLOOR, TOWER, 270.0F, ModEntities.TOBIAH_FENN);
         plan.set(X, FLOOR + 4, TOWER, Mason.hangingLamp()).set(X - 5, FLOOR + 4, TOWER, Mason.hangingLamp());
     }
@@ -183,7 +190,7 @@ final class KilnPlan {
             plan.set(X + 6, LOFT, TOWER + side * 4, ModBlocks.BRASS_BRAZIER).set(X - 6, LOFT, TOWER + side * 4, Blocks.BOOKSHELF)
                     .set(X - 6, LOFT + 1, TOWER + side * 4, ModBlocks.BRASS_LAMP);
         }
-        plan.set(X - 7, LOFT + 4, TOWER, facing(ModBlocks.SHIELDS.get(House.KILN), Direction.EAST));
+        plan.set(X - 7, LOFT + 4, TOWER, facing(ModBlocks.SHIELDS.get(House.KILN), Direction.EAST)).set(LOFT_WELL.getX(), LOFT, LOFT_WELL.getZ(), ModBlocks.TIDEWELL);
         // The wall is where the shield hangs, whatever the windows think.
         plan.set(X - 8, LOFT + 4, TOWER, Blocks.BRICKS).set(X - 8, LOFT + 4, TOWER - 3, Blocks.BRICKS).set(X - 8, LOFT + 4, TOWER + 3, Blocks.BRICKS);
         for (int turn = 0; turn < 4; turn++) {

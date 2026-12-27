@@ -2,6 +2,7 @@ package com.wizardingcraft.registry;
 
 import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.item.WandBond;
+import com.wizardingcraft.light.CaughtLight;
 import net.minecraft.component.ComponentType;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
@@ -27,6 +28,9 @@ public final class ModComponents {
     /** The number of the match that a ball or a loaned paddle belongs to. It is gone once that is over. */
     public static final ComponentType<Integer> MATCH = register("match",
             type -> type.codec(Codecs.POSITIVE_INT).packetCodec(PacketCodecs.VAR_INT));
+    /** What a Glimjar holds. An empty one does not have this. */
+    public static final ComponentType<CaughtLight> CAUGHT_LIGHT = register("caught_light",
+            type -> type.codec(CaughtLight.CODEC).packetCodec(CaughtLight.PACKET_CODEC));
 
     private ModComponents() {
     }

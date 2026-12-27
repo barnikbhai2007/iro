@@ -173,6 +173,125 @@ def _clothes(sheet, house):
         sheet.paint(leg, 'bottom', LEATHER, 1.4)
 
 
+def _beard(sheet, hair, long):
+    sheet.paint(HEAD, 'front', hair, 3.0, slice(6, 8))
+    sheet.paint(HEAD, 'front', hair, 2.6, slice(5, 7), slice(0, 1))
+    sheet.paint(HEAD, 'front', hair, 2.6, slice(5, 7), slice(7, 8))
+    sheet.dot(HEAD, 'front', 6, 3, '#B0604E')
+    sheet.dot(HEAD, 'front', 6, 4, '#8E4438')
+    for side, front in (('right', slice(5, 8)), ('left', slice(0, 3))):
+        sheet.paint(HEAD, side, hair, 2.8, slice(5, 8), front)
+    if long:
+        sheet.paint(JACKET, 'front', hair, 3.0, slice(0, 2), slice(2, 6))
+        sheet.paint(JACKET, 'front', hair, 2.6, slice(2, 3), slice(3, 5))
+
+
+def _brim(sheet, look, rows, band=None):
+    """A hat: the outer box of the head down to a line, with a brighter brim and perhaps a band above it."""
+    sheet.paint(HAT, 'top', look, 3.4)
+    sheet.around(HAT, look, 3.0, slice(0, rows))
+    sheet.around(HAT, look, 4.2, slice(rows - 1, rows), flecks=0.0)
+    if band is not None:
+        sheet.around(HAT, band, 3.0, slice(rows - 2, rows - 1), flecks=0.0)
+
+
+def _dress(sheet, top, sleeves, trousers, shoes, hands, belt=None):
+    sheet.all(BODY, top, 3.0)
+    sheet.around(BODY, top, 2.2, slice(8, 9))
+    if belt is not None:
+        sheet.around(BODY, belt, 3.0, slice(9, 10), flecks=0.1)
+    sheet.around(BODY, trousers, 2.8, slice(10, 12))
+    for arm in ARMS:
+        sheet.all(arm, sleeves, 3.0)
+        sheet.around(arm, sleeves, 2.0, slice(8, 9), flecks=0.0)
+        sheet.around(arm, hands, 3.0, slice(9, 12))
+        sheet.paint(arm, 'bottom', hands, 2.6)
+    for leg in LEGS:
+        sheet.all(leg, trousers, 3.0)
+        sheet.around(leg, shoes, 2.6, slice(9, 12))
+        sheet.paint(leg, 'bottom', shoes, 1.4)
+
+
+OILSKIN = Ramp('#8A5A06', '#C98A10', '#F5B820', '#FFD54A', '#FFE98C', '#FFF7CC')
+NAVY = Ramp('#101A38', '#1B2B58', '#294080', '#3B58A6', '#5B7AC8', '#8FA8E4')
+LINEN = Ramp('#9C8F78', '#C9BDA4', '#EAE2CF', '#F8F3E6', '#FFFDF6', '#FFFFFF')
+GREENS = Ramp('#1E4A1C', '#2F6E2A', '#46943C', '#66B858', '#93D683', '#C4F0B6')
+PLUMS = Ramp('#3E1438', '#642458', '#8E3A7E', '#B457A2', '#D585C4', '#EFBCE4')
+STRAW_HAT = Ramp('#7A5414', '#A87A26', '#D4A33C', '#EDC25C', '#FADB8A', '#FFF0C0')
+# The six that Mummer's Draught knows.
+FISHER, BAKER, SAILOR, LAMPKEEPER, GARDENER, WEAVER = range(6)
+
+
+def mummer(face):
+    """Somebody from the harbour, whom nobody looks at twice."""
+    sheet = _Sheet(1200 + face)
+    if face == FISHER:
+        skin, hair = SKINS[0], HAIRS['chestnut']
+        _dress(sheet, OILSKIN, OILSKIN, OILSKIN, NAVY, skin)
+        for row in (2, 5, 8):
+            sheet.dot(BODY, 'front', row, 4, NAVY.stops[1])
+        _head(sheet, skin, hair, 'short', EYES[0])
+        _beard(sheet, hair, False)
+        _brim(sheet, OILSKIN, 3)
+    elif face == BAKER:
+        skin, hair = SKINS[2], HAIRS['copper']
+        _dress(sheet, LINEN, LINEN, NAVY, LEATHER, skin)
+        # The apron, with flour on it.
+        sheet.paint(JACKET, 'front', Ramp('#A8322E', '#C84A40', '#E46A58', '#F48C76', '#FFB49E', '#FFDCCF'), 3.0, slice(3, 12), slice(1, 7), flecks=0.0)
+        for row, column in ((5, 2), (7, 5), (9, 3)):
+            sheet.dot(JACKET, 'front', row, column, '#FFFFFF')
+        _head(sheet, skin, hair, 'long', EYES[2])
+        _brim(sheet, LINEN, 2)
+    elif face == SAILOR:
+        skin, hair = SKINS[3], HAIRS['raven']
+        _dress(sheet, LINEN, LINEN, NAVY, LEATHER, skin, LEATHER)
+        for row in (1, 3, 5, 7):
+            sheet.around(BODY, NAVY, 3.0, slice(row, row + 1), flecks=0.0)
+            for arm in ARMS:
+                sheet.around(arm, NAVY, 3.0, slice(row, row + 1), flecks=0.0)
+        _head(sheet, skin, hair, 'short', EYES[3])
+        _brim(sheet, Ramp('#7E1420', '#B0202E', '#DC3A40', '#F2605E', '#FF9088', '#FFC8C0'), 2)
+    elif face == LAMPKEEPER:
+        skin, hair = SKINS[4], HAIRS['silver']
+        _dress(sheet, NAVY, NAVY, NIGHT, LEATHER, skin, BRASS)
+        for row in (3, 5, 7):
+            for column in (2, 5):
+                sheet.dot(BODY, 'front', row, column, BRASS.stops[4])
+        _head(sheet, skin, hair, 'short', EYES[1])
+        _beard(sheet, hair, True)
+        _brim(sheet, NAVY, 3, BRASS)
+    elif face == GARDENER:
+        skin, hair = SKINS[1], HAIRS['raven']
+        _dress(sheet, LINEN, LINEN, GREENS, LEATHER, skin)
+        sheet.paint(BODY, 'front', GREENS, 3.0, slice(4, 12), slice(1, 7))
+        for side in ('front', 'back'):
+            for column in (1, 6):
+                sheet.paint(BODY, side, GREENS, 3.4, slice(0, 4), slice(column, column + 1), flecks=0.0)
+        sheet.paint(BODY, 'back', GREENS, 3.0, slice(5, 12), slice(1, 7))
+        sheet.paint(BODY, 'front', GREENS, 1.6, slice(6, 8), slice(3, 5), flecks=0.0)
+        _head(sheet, skin, hair, 'tail', EYES[1])
+        _brim(sheet, STRAW_HAT, 3, GREENS)
+    else:
+        skin, hair = SKINS[4], HAIRS['chestnut']
+        _dress(sheet, PLUMS, PLUMS, NIGHT, LEATHER, skin)
+        _head(sheet, skin, hair, 'swept', EYES[4])
+        # A shawl over head and shoulders, held by a pin.
+        for side in ('right', 'left', 'back'):
+            sheet.paint(HAT, side, SEAGLASS, 2.8)
+        sheet.paint(HAT, 'top', SEAGLASS, 3.0)
+        sheet.paint(HAT, 'front', SEAGLASS, 3.4, slice(0, 1))
+        for column in (0, 7):
+            sheet.paint(HAT, 'front', SEAGLASS, 3.0, slice(0, 8), slice(column, column + 1))
+        sheet.around(JACKET, SEAGLASS, 2.8, slice(0, 4))
+        sheet.around(JACKET, SEAGLASS, 4.4, slice(4, 5), flecks=0.0)
+        for sleeve in SLEEVES:
+            sheet.paint(sleeve, 'top', SEAGLASS, 3.0)
+            sheet.around(sleeve, SEAGLASS, 2.8, slice(0, 4))
+        sheet.dot(JACKET, 'front', 1, 3, BRASS.stops[4])
+        sheet.dot(JACKET, 'front', 1, 4, BRASS.stops[3])
+    return sheet.image()
+
+
 def flyer(house, face):
     skin, hair, style, eyes = PEOPLE[house][face]
     sheet = _Sheet(1000 + 10 * list(HOUSES).index(house) + face)
@@ -290,3 +409,5 @@ def write(out):
     for house, people in PEOPLE.items():
         for face in range(len(people)):
             out.image(f'textures/entity/flyer/{house}_{face}', flyer, args=(house, face))
+    for face in range(6):
+        out.image(f'textures/entity/mummer/{face}', mummer, args=(face,))

@@ -2,9 +2,12 @@ package com.wizardingcraft.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.wizardingcraft.effect.CalmEffect;
+import com.wizardingcraft.effect.FairwindEffect;
 import com.wizardingcraft.effect.RestraintEffect;
 import com.wizardingcraft.house.HousePerks;
 import com.wizardingcraft.item.StormPaddleItem;
+import com.wizardingcraft.item.artifact.FogweaveMantleItem;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -31,7 +34,7 @@ abstract class LivingEntityMixin {
 
     @ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)
     private float wizardingcraft$askTheHouses(float amount, DamageSource source) {
-        return HousePerks.adjustDamage((LivingEntity) (Object) this, source, amount);
+        return HousePerks.adjustDamage((LivingEntity) (Object) this, source, FairwindEffect.strengthen(source, amount));
     }
 
     @ModifyVariable(method = "addStatusEffect(Lnet/minecraft/entity/effect/StatusEffectInstance;Lnet/minecraft/entity/Entity;)Z",
@@ -43,6 +46,12 @@ abstract class LivingEntityMixin {
     @ModifyReturnValue(method = "canHaveStatusEffect", at = @At("RETURN"))
     private boolean wizardingcraft$shrugOff(boolean can, StatusEffectInstance effect) {
         return can && !HousePerks.shrugsOff((LivingEntity) (Object) this, effect);
+    }
+
+    /** Nobody goes after somebody they cannot see, and whoever breathed Calmwater goes after nobody at all. */
+    @ModifyReturnValue(method = "canTarget(Lnet/minecraft/entity/LivingEntity;)Z", at = @At("RETURN"))
+    private boolean wizardingcraft$letBe(boolean can, LivingEntity target) {
+        return can && !FogweaveMantleItem.hides(target) && !CalmEffect.soothes((LivingEntity) (Object) this);
     }
 
     /** A Storm Paddle hits whatever Thunderhead is near, wherever exactly the player aims. */

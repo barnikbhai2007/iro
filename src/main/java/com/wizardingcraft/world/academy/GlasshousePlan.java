@@ -8,13 +8,14 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CaveVines;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 import static com.wizardingcraft.world.academy.AcademyPlan.FLOOR;
 import static com.wizardingcraft.world.build.Mason.facing;
 
 /** The glasshouse behind the lighthouse, where House Briar lives among flowers, with a pond and a tree of its own. */
-final class GlasshousePlan {
+public final class GlasshousePlan {
     private static final int FRONT = 73;
     private static final int BACK = 100;
     private static final int HALF = 9;
@@ -24,6 +25,7 @@ final class GlasshousePlan {
     private static final double VAULT_HEIGHT = 7.0;
     private static final int POND = 82;
     private static final int TREE = 91;
+    public static final BlockPos WELL = new BlockPos(-5, FLOOR, POND);
 
     private GlasshousePlan() {
     }
@@ -33,6 +35,7 @@ final class GlasshousePlan {
         drawGlass(plan);
         drawVestibule(plan);
         furnish(plan);
+        plan.set(WELL.getX(), WELL.getY(), WELL.getZ(), ModBlocks.TIDEWELL);
     }
 
     private static void drawGround(Blueprint plan) {

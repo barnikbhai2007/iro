@@ -1,19 +1,27 @@
 package com.wizardingcraft.registry;
 
 import com.wizardingcraft.WizardingCraft;
+import com.wizardingcraft.brewing.Brew;
 import com.wizardingcraft.broom.BroomKind;
 import com.wizardingcraft.house.House;
 import com.wizardingcraft.house.HouseClothes;
 import com.wizardingcraft.item.BallItem;
+import com.wizardingcraft.item.BrewItem;
 import com.wizardingcraft.item.BroomItem;
 import com.wizardingcraft.item.CinderItem;
 import com.wizardingcraft.item.FerryTokenItem;
 import com.wizardingcraft.item.LessonPageItem;
 import com.wizardingcraft.item.OldFigureheadItem;
 import com.wizardingcraft.item.StormPaddleItem;
+import com.wizardingcraft.item.ThrownBrewItem;
 import com.wizardingcraft.item.WandItem;
 import com.wizardingcraft.item.WandKind;
 import com.wizardingcraft.item.WandwrightBoxItem;
+import com.wizardingcraft.item.artifact.EbbglassItem;
+import com.wizardingcraft.item.artifact.FogweaveMantleItem;
+import com.wizardingcraft.item.artifact.GlimjarItem;
+import com.wizardingcraft.item.artifact.MoonsaltItem;
+import com.wizardingcraft.item.artifact.SoundingsChartItem;
 import com.wizardingcraft.spell.SpellCatalog;
 import com.wizardingcraft.spell.SpellDefinition;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
@@ -60,6 +68,19 @@ public final class ModItems {
     public static final Item FLYING_BOOTS = register("flying_boots",
             new ArmorItem(FLYING, ArmorItem.Type.BOOTS, HouseClothes.uniformSettings(ArmorItem.Type.BOOTS)));
 
+    public static final Item FOGWEAVE_MANTLE = register("fogweave_mantle", new FogweaveMantleItem(new Item.Settings().maxCount(1).rarity(Rarity.EPIC)));
+    public static final Item SOUNDINGS_CHART = register("soundings_chart", new SoundingsChartItem(new Item.Settings().maxCount(1).rarity(Rarity.RARE)));
+    public static final Item EBBGLASS = register("ebbglass", new EbbglassItem(new Item.Settings().maxCount(1).rarity(Rarity.EPIC)));
+    public static final Item GLIMJAR = register("glimjar", new GlimjarItem(new Item.Settings().maxCount(1).rarity(Rarity.RARE)));
+    public static final Item MOONSALT = register("moonsalt", new MoonsaltItem(new Item.Settings()));
+    public static final Map<Brew, Item> BREWS = brews();
+
+    // What wands, brooms and artifacts are made of.
+    public static final Item HEATHER_STRAW = register("heather_straw", new Item(new Item.Settings()));
+    public static final Item FOGTHREAD = register("fogthread", new Item(new Item.Settings()));
+    public static final Item STAR_SPLINTER = register("star_splinter", new Item(new Item.Settings().rarity(Rarity.RARE)));
+    public static final Item SALTWYRM_FANG = register("saltwyrm_fang", new Item(new Item.Settings().rarity(Rarity.RARE)));
+
     /** The coin of Wickmarket: a pearl in a brass rim. */
     public static final Item GLIM = register("glim", new Item(new Item.Settings()));
     public static final Item FERRY_TOKEN = register("ferry_token", new FerryTokenItem(new Item.Settings().maxCount(16)));
@@ -95,6 +116,13 @@ public final class ModItems {
         entries.add(FLYING_GOGGLES);
         entries.add(FLYING_BREECHES);
         entries.add(FLYING_BOOTS);
+        for (Item artifact : new Item[]{FOGWEAVE_MANTLE, SOUNDINGS_CHART, EBBGLASS, GLIMJAR, MOONSALT}) {
+            entries.add(artifact);
+        }
+        BREWS.values().forEach(entries::add);
+        for (Item material : new Item[]{HEATHER_STRAW, FOGTHREAD, STAR_SPLINTER, SALTWYRM_FANG}) {
+            entries.add(material);
+        }
         entries.add(GLIM);
         entries.add(FERRY_TOKEN);
         for (SpellDefinition spell : SpellCatalog.all()) {
@@ -126,6 +154,15 @@ public final class ModItems {
                     HouseClothes.material(house.asString() + "_jersey"), ArmorItem.Type.CHESTPLATE, HouseClothes.uniformSettings(ArmorItem.Type.CHESTPLATE))));
         }
         return Collections.unmodifiableMap(jerseys);
+    }
+
+    private static Map<Brew, Item> brews() {
+        Map<Brew, Item> brews = new EnumMap<>(Brew.class);
+        for (Brew brew : Brew.values()) {
+            Item.Settings settings = new Item.Settings().maxCount(16);
+            brews.put(brew, register(brew.asString(), brew.isThrown() ? new ThrownBrewItem(brew, settings) : new BrewItem(brew, settings)));
+        }
+        return Collections.unmodifiableMap(brews);
     }
 
     private static Map<WandKind, Item> wands() {

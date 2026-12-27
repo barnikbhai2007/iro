@@ -9,7 +9,8 @@ SHAPES = {'stairs': [f'{name}_stairs' for name in STAIRS], 'slabs': [f'{name}_sl
 GATES = ['low_gate', 'middle_gate', 'crown_gate']
 SEAGLASS = ['leaded_seaglass', 'leaded_seaglass_pane', 'tideglass', 'glass_float']
 METAL = ['brass_railing', 'brass_brazier', 'brass_lamp', 'place_setting', 'feast_platter', 'ship_bell', 'galeball_mast', *GATES,
-         'kindling_lantern', 'kindling_pedestal', 'cormorant_lectern', 'brass_telescope', 'clockwork_stair', 'great_lamp', 'tidegate_stone']
+         'kindling_lantern', 'kindling_pedestal', 'cormorant_lectern', 'brass_telescope', 'clockwork_stair', 'great_lamp', 'tidegate_stone', 'magical_cauldron',
+         'tidewell']
 TURF = ['mown_turf', 'pale_mown_turf']
 WOOD = ['deck_planks', 'hall_table', 'hall_bench', 'stillroom_shelf', 'herb_rack', 'harbor_crate']
 
@@ -27,6 +28,10 @@ DAMAGE = {
 # Too great to be held still or lifted.
 UNYIELDING = ['minecraft:ender_dragon', 'minecraft:wither', 'minecraft:elder_guardian', 'minecraft:warden', {'id': '#c:bosses', 'required': False},
               *(f'wizardingcraft:{name}' for name in ('maren_oake', 'ysolde_gannet', 'tobiah_fenn'))]
+
+# What can be put out and lit again without being broken.
+LAMPS = [*(f'minecraft:{name}' for name in ('torch', 'wall_torch', 'soul_torch', 'soul_wall_torch', 'lantern', 'soul_lantern', 'jack_o_lantern')),
+         '#minecraft:candles', '#minecraft:candle_cakes', 'wizardingcraft:brass_lamp', 'wizardingcraft:brass_brazier']
 
 # Made of darkness, so that lamplight burns them.
 LIGHT_SHY = [{'id': 'wizardingcraft:snuffer', 'required': False}]
@@ -74,6 +79,7 @@ def write(out):
             followers.setdefault(rule, []).append(name)
     for rule, names in followers.items():
         tag(f'damage_type/{rule}', names)
+    out.data('wizardingcraft/tags/block/lamps', {'replace': False, 'values': LAMPS})
     out.data('wizardingcraft/tags/entity_type/unyielding', {'replace': False, 'values': UNYIELDING})
     out.data('wizardingcraft/tags/entity_type/light_shy', {'replace': False, 'values': LIGHT_SHY})
 

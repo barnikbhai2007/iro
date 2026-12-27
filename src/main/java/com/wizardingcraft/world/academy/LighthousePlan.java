@@ -9,6 +9,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.enums.BlockHalf;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
@@ -21,7 +22,7 @@ import static com.wizardingcraft.world.build.Mason.stairs;
  * The great lighthouse. The Clockwork Stair turns in its lower half and leads to two galleries, a ramp winds up along the
  * wall in the upper half, and on top burns the Great Lamp behind a balcony with a telescope.
  */
-final class LighthousePlan {
+public final class LighthousePlan {
     static final int LOWER_GALLERY = FLOOR + 6;
     static final int LANDING = FLOOR + 12;
     static final int UPPER_GALLERY = FLOOR + 18;
@@ -36,6 +37,7 @@ final class LighthousePlan {
     private static final double BALCONY = 16.2;
     private static final double LAMP_ROOM = 10.4;
     private static final int DOME_FOOT = GALLERY + 10;
+    public static final BlockPos WELL = new BlockPos(-4, GALLERY, TOWER - 12);
 
     private LighthousePlan() {
     }
@@ -324,7 +326,7 @@ final class LighthousePlan {
                 plan.set(x, GALLERY, at, ModBlocks.BRASS_RAILING);
             }
         });
-        plan.set(0, GALLERY, TOWER - 15, facing(ModBlocks.BRASS_TELESCOPE, Direction.NORTH));
+        plan.set(0, GALLERY, TOWER - 15, facing(ModBlocks.BRASS_TELESCOPE, Direction.NORTH)).set(WELL.getX(), GALLERY, WELL.getZ(), ModBlocks.TIDEWELL);
     }
 
     private static void drawLampRoom(Blueprint plan) {

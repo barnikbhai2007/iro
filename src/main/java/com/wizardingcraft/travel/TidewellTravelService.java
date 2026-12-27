@@ -1,6 +1,9 @@
 package com.wizardingcraft.travel;
 
+import com.wizardingcraft.block.TidewellBlock;
+import com.wizardingcraft.data.WizardData;
 import com.wizardingcraft.data.WizardDataManager;
+import com.wizardingcraft.network.payload.OpenTravelChartPayload;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.spell.SpellVfx;
 import com.wizardingcraft.spell.VfxType;
@@ -15,6 +18,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -30,7 +34,13 @@ public final class TidewellTravelService {
     private static final int GLOW = 0xBFD9FF;
     private static final int DEPTHS = 0x4C6FC4;
 
+    /** The pool where somebody comes out stays lit for a moment. */
+    private static final int ARRIVAL_TICKS = 80;
+    /** Whoever was in the pool this many ticks ago has not left it. */
+    private static final int STILL_IN = 5;
+
     private static final Map<UUID, Departure> DEPARTURES = new HashMap<>();
+    private static final Map<UUID, Long> LAST_IN_POOL = new HashMap<>();
 
     private record Departure(UUID well, long closesAt) {
     }
@@ -41,13 +51,41 @@ public final class TidewellTravelService {
     public static void registerLifecycle() {
         // This event can fire on a network thread, so the change is handed to the server thread.
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
-                server.execute(() -> DEPARTURES.remove(handler.getPlayer().getUuid())));
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> DEPARTURES.clear());
+                server.execute(() -> {
+                    DEPARTURES.remove(handler.getPlayer().getUuid());
+                    LAST_IN_POOL.remove(handler.getPlayer().getUuid());
+                }));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            DEPARTURES.clear();
+            LAST_IN_POOL.clear();
+        });
+    }
+
+    /** Called for every tick that somebody stands in a lit pool. The first one opens the chart. */
+    public static void stepIn(ServerPlayerEntity player, Tidewell well) {
+        long now = player.getWorld().getTime();
+        Long last = LAST_IN_POOL.put(player.getUuid(), now);
+        if (last != null && now >= last && now - last <= STILL_IN) {
+            return;
+        }
+        enter(player, well);
+        TidewellNetwork network = TidewellNetwork.get(player.server);
+        List<OpenTravelChartPayload.Stop> stops = WizardDataManager.get(player).knownTidewells().stream()
+                .flatMap(id -> network.find(id).stream()).map(OpenTravelChartPayload.Stop::of).toList();
+        SpellVfx.send(player, new OpenTravelChartPayload(well.id(), stops));
     }
 
     /** Records that a player stepped into a lit pool. Also adds the pool to their travel chart. */
     public static void enter(ServerPlayerEntity player, Tidewell well) {
-        WizardDataManager.update(player, data -> data.withTidewell(well.id()));
+        WizardDataManager.update(player, data -> {
+            WizardData known = data.withTidewell(well.id());
+            if (SkerryWell.isOne(well.id())) {
+                for (SkerryWell other : SkerryWell.values()) {
+                    known = known.withTidewell(other.id());
+                }
+            }
+            return known;
+        });
         DEPARTURES.put(player.getUuid(), new Departure(well.id(), player.getWorld().getTime() + OPEN_TICKS));
     }
 
@@ -73,6 +111,7 @@ public final class TidewellTravelService {
         DEPARTURES.remove(player.getUuid());
         splash(player.getServerWorld(), player.getPos());
         Vec3d arrival = destination.arrivalPos();
+        TidewellBlock.wake(world, destination.pool(), ARRIVAL_TICKS);
         player.stopRiding();
         player.teleport(world, arrival.x, arrival.y, arrival.z, destination.facing(), 0.0F);
         player.fallDistance = 0.0F;

@@ -33,6 +33,7 @@ public final class WickmarketPlan {
     public static final BlockPos ARRIVAL = new BlockPos(0, 0, 6);
     /** From the paving down to the water of a harbour. */
     public static final int WATER = -4;
+    public static final BlockPos WELL = new BlockPos(-5, 0, 4);
 
     /** From the middle of the street to the front doors. */
     private static final int DOORS = 7;
@@ -55,6 +56,7 @@ public final class WickmarketPlan {
         drawStreet(plan);
         drawTidegate(plan);
         drawEdge(plan);
+        plan.set(WELL.getX(), WELL.getY(), WELL.getZ(), ModBlocks.TIDEWELL);
         if (atSea) {
             drawBoat(plan, HALF_WIDTH + 4, 4, House.TIDE);
             drawBoat(plan, -HALF_WIDTH - 4, -10, House.KILN);

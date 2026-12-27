@@ -210,7 +210,8 @@ def _railing(b):
 
 def _lights(b):
     # Invisible, like the game's own light block.
-    b.out.json('blockstates/wicklight', {'variants': {'': {'model': 'minecraft:block/air'}}})
+    for name in ('wicklight', 'doused_light', 'glimlight'):
+        b.out.json(f'blockstates/{name}', {'variants': {'': {'model': 'minecraft:block/air'}}})
     b.single('glass_float', props.glass_float)
     for lit in (True, False):
         b.carve('brass_brazier' if lit else 'brass_brazier_unlit', props.brass_brazier, lit)

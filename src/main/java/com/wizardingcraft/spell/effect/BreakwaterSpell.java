@@ -1,5 +1,6 @@
 package com.wizardingcraft.spell.effect;
 
+import com.wizardingcraft.block.MagicalCauldronBlock;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.registry.ModDamageTypes;
 import com.wizardingcraft.spell.SoundMix;
@@ -146,7 +147,12 @@ public final class BreakwaterSpell implements SpellEffect.Tap {
 
     private static void fillCauldron(SpellCastContext cast, BlockPos pos) {
         ServerWorld world = cast.world();
-        if (!hasRoom(world.getBlockState(pos)) || !SpellTargeting.mayChange(cast.caster(), pos)) {
+        BlockState pot = world.getBlockState(pos);
+        if (!hasRoom(pot) || !SpellTargeting.mayChange(cast.caster(), pos)) {
+            return;
+        }
+        if (MagicalCauldronBlock.hasRoom(pot)) {
+            MagicalCauldronBlock.fill(world, pos, pot);
             return;
         }
         world.setBlockState(pos, Blocks.WATER_CAULDRON.getDefaultState().with(LeveledCauldronBlock.LEVEL, LeveledCauldronBlock.MAX_LEVEL));
@@ -156,7 +162,7 @@ public final class BreakwaterSpell implements SpellEffect.Tap {
 
     /** Whether this is a cauldron that water can still go into. */
     public static boolean hasRoom(BlockState state) {
-        return state.isOf(Blocks.CAULDRON)
+        return MagicalCauldronBlock.hasRoom(state) || state.isOf(Blocks.CAULDRON)
                 || state.isOf(Blocks.WATER_CAULDRON) && state.get(LeveledCauldronBlock.LEVEL) < LeveledCauldronBlock.MAX_LEVEL;
     }
 }
