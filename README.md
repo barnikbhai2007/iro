@@ -1,1 +1,50 @@
-# iro
+# Wizarding Craft
+
+A Fabric mod for Minecraft Java Edition 1.21.1. Study magic at **Skerrywick**, a school built into a
+lighthouse on a storm-beaten sea stack: cast twenty spells, duel beam against beam, fly in Galeball
+matches, and keep the lamps lit.
+
+The setting, names and art are original. [docs/WORLD_BIBLE.md](docs/WORLD_BIBLE.md) describes the
+world and holds every name, colour and number. [docs/PROJECT_TREE.md](docs/PROJECT_TREE.md) lists
+the files and the phase each one belongs to.
+
+## Build and run
+
+You need Java 21. Gradle downloads everything else on the first run.
+
+```sh
+./gradlew build        # compiles, runs the tests, writes build/libs/wizardingcraft-<version>.jar
+./gradlew runClient    # starts the game with the mod
+./gradlew runServer    # starts a dedicated server with the mod
+./gradlew runGametest  # tests the server side in a real world, without opening a window
+```
+
+To play it in a normal launcher, install Fabric Loader 0.16 or newer for 1.21.1, then put the jar
+and [Fabric API](https://modrinth.com/mod/fabric-api) 0.104 or newer in your `mods` folder.
+
+## Settings
+
+`config/wizardingcraft.json` is created on first launch. Changes apply the next time the game starts.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `shoreshatterBlockDamage.insideAcademy` | `false` | Whether Shoreshatter breaks blocks inside the academy |
+| `shoreshatterBlockDamage.outsideAcademy` | `true` | Whether it breaks blocks anywhere else |
+| `allowForbiddenSpellsInSurvival` | `true` | Whether Eclipse Lance works outside creative mode |
+| `spellParticleDensity` | `"high"` | `low`, `medium` or `high`. Read by each player's own game |
+| `enableSpellClash` | `true` | Whether opposing bolts lock together when they meet |
+| `galeballMatchDurationSeconds` | `300` | Match length, from 60 to 3600 |
+
+Camera shake follows Minecraft's *Distortion Effects* slider, and screen glows are softened by *Hide
+Lightning Flashes*. Both are in the Accessibility settings.
+
+## Progress
+
+- [x] **Phase 1.** Project setup, config, networking, saved player data, effects engine
+- [ ] **Phase 2.** Asset generator: textures, 3D models, icons, menus, language file
+- [ ] **Phase 3.** Wands, mana, spell wheel, spells 1 to 10
+- [ ] **Phase 4.** Spells 11 to 20, spell clashes, training dummy
+- [ ] **Phase 5.** Brooms and Galeball, with bots for solo matches
+- [ ] **Phase 6.** The academy, the realm, the moving stair, Orders and shops
+- [ ] **Phase 7.** Brewing, artifacts and creatures
+- [ ] **Phase 8.** Commands, creative tab, recipes, showcase checklist

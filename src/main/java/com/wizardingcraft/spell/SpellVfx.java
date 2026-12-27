@@ -1,0 +1,27 @@
+package com.wizardingcraft.spell;
+
+import com.wizardingcraft.network.payload.SpellVfxPayload;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+
+/** Sends spell visuals to the players close enough to see them. */
+public final class SpellVfx {
+    private static final double VIEW_RANGE = 96.0;
+
+    private SpellVfx() {
+    }
+
+    public static void broadcast(ServerWorld world, SpellVfxPayload effect) {
+        for (ServerPlayerEntity viewer : PlayerLookup.around(world, effect.origin(), VIEW_RANGE)) {
+            send(viewer, effect);
+        }
+    }
+
+    public static void send(ServerPlayerEntity viewer, SpellVfxPayload effect) {
+        if (ServerPlayNetworking.canSend(viewer, SpellVfxPayload.ID)) {
+            ServerPlayNetworking.send(viewer, effect);
+        }
+    }
+}

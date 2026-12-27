@@ -1,0 +1,60 @@
+package com.wizardingcraft.network;
+
+import com.wizardingcraft.broom.BroomPilotable;
+import com.wizardingcraft.data.WizardDataManager;
+import com.wizardingcraft.network.payload.BroomControlPayload;
+import com.wizardingcraft.network.payload.CastSpellPayload;
+import com.wizardingcraft.network.payload.MatchHudPayload;
+import com.wizardingcraft.network.payload.SelectSpellPayload;
+import com.wizardingcraft.network.payload.SortingChoicePayload;
+import com.wizardingcraft.network.payload.SpellVfxPayload;
+import com.wizardingcraft.network.payload.SyncWizardDataPayload;
+import com.wizardingcraft.network.payload.TidewellTravelPayload;
+import com.wizardingcraft.sorting.SortingService;
+import com.wizardingcraft.spell.SpellCastService;
+import com.wizardingcraft.travel.TidewellTravelService;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.RegistryByteBuf;
+
+/**
+ * Registers every packet, and the server's side of the client-to-server ones. The client's receivers
+ * are in {@code ClientPayloadReceivers}.
+ *
+ * <p>Fabric runs these receivers on the server thread, so they may touch the world directly.
+ */
+public final class WizardingNetworking {
+    private WizardingNetworking() {
+    }
+
+    /** Must run on both sides, or a client and server will not understand each other. */
+    public static void registerPayloadTypes() {
+        PayloadTypeRegistry<RegistryByteBuf> toServer = PayloadTypeRegistry.playC2S();
+        toServer.register(CastSpellPayload.ID, CastSpellPayload.CODEC);
+        toServer.register(SelectSpellPayload.ID, SelectSpellPayload.CODEC);
+        toServer.register(BroomControlPayload.ID, BroomControlPayload.CODEC);
+        toServer.register(SortingChoicePayload.ID, SortingChoicePayload.CODEC);
+        toServer.register(TidewellTravelPayload.ID, TidewellTravelPayload.CODEC);
+
+        PayloadTypeRegistry<RegistryByteBuf> toClient = PayloadTypeRegistry.playS2C();
+        toClient.register(SyncWizardDataPayload.ID, SyncWizardDataPayload.CODEC);
+        toClient.register(SpellVfxPayload.ID, SpellVfxPayload.CODEC);
+        toClient.register(MatchHudPayload.ID, MatchHudPayload.CODEC);
+    }
+
+    public static void registerServerReceivers() {
+        ServerPlayNetworking.registerGlobalReceiver(CastSpellPayload.ID,
+                (payload, context) -> SpellCastService.handleRequest(context.player(), payload));
+        ServerPlayNetworking.registerGlobalReceiver(SelectSpellPayload.ID,
+                (payload, context) -> WizardDataManager.selectSpell(context.player(), payload.spell()));
+        ServerPlayNetworking.registerGlobalReceiver(BroomControlPayload.ID, (payload, context) -> {
+            if (context.player().getVehicle() instanceof BroomPilotable broom) {
+                broom.acceptPilotInput(context.player(), payload.input());
+            }
+        });
+        ServerPlayNetworking.registerGlobalReceiver(SortingChoicePayload.ID,
+                (payload, context) -> SortingService.handleAnswers(context.player(), payload.answers()));
+        ServerPlayNetworking.registerGlobalReceiver(TidewellTravelPayload.ID,
+                (payload, context) -> TidewellTravelService.travel(context.player(), payload.destination()));
+    }
+}

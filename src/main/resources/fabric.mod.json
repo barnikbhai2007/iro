@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "wizardingcraft",
+  "version": "${version}",
+  "name": "Wizarding Craft",
+  "description": "Study magic at Skerrywick, a school built into a lighthouse on a storm-beaten sea stack. Cast twenty spells, duel beam against beam, fly in Galeball matches, and keep the lamps lit.",
+  "authors": [
+    "barnikbhai2007"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.wizardingcraft.WizardingCraft"
+    ],
+    "client": [
+      "com.wizardingcraft.client.WizardingCraftClient"
+    ]
+  },
+  "mixins": [
+    "wizardingcraft.mixins.json",
+    {
+      "config": "wizardingcraft.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "fabric-api": ">=0.104.0"
+  }
+}

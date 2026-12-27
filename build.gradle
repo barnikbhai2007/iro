@@ -1,0 +1,83 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+}
+
+version = "${project.mod_version}+mc${project.minecraft_version}"
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+sourceSets {
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    // Client-only code lives in src/client. The compiler then rejects any client class used from
+    // src/main, which is the usual cause of "works in singleplayer, crashes on a server".
+    splitEnvironmentSourceSets()
+
+    mods {
+        'wizardingcraft' {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+        'wizardingcraft-gametest' {
+            sourceSet sourceSets.gametest
+        }
+    }
+
+    runs {
+        // ./gradlew runGametest starts a headless server, runs src/gametest and exits.
+        gametest {
+            server()
+            name = 'Game Tests'
+            source sourceSets.gametest
+            property 'fabric-api.gametest'
+            runDir 'build/gametest'
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+}
+
+processResources {
+    def expanded = [
+            version          : project.version,
+            minecraft_version: project.minecraft_version
+    ]
+    inputs.properties(expanded)
+
+    filesMatching('fabric.mod.json') {
+        expand(expanded)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xlint:all', '-Xlint:-processing', '-Xlint:-classfile', '-Xlint:-serial'])
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+    withSourcesJar()
+}
+
+test {
+    useJUnitPlatform()
+    // Unit tests cover src/main, so Fabric Loader has to start as a server rather than a client.
+    systemProperty 'fabric.side', 'server'
+}

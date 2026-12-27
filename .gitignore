@@ -1,0 +1,28 @@
+# Gradle and Loom
+.gradle/
+build/
+out/
+classes/
+bin/
+
+# Game runs started from Gradle
+run/
+logs/
+crash-reports/
+hs_err_pid*.log
+
+# Editors
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+
+# Python asset tooling
+__pycache__/
+*.pyc
+.venv/

@@ -1,0 +1,24 @@
+package com.wizardingcraft.client.network;
+
+import com.wizardingcraft.client.state.ClientMatchState;
+import com.wizardingcraft.client.state.ClientWizardState;
+import com.wizardingcraft.client.vfx.SpellVfxDirector;
+import com.wizardingcraft.network.payload.MatchHudPayload;
+import com.wizardingcraft.network.payload.SpellVfxPayload;
+import com.wizardingcraft.network.payload.SyncWizardDataPayload;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+
+/** The client's side of the server-to-client packets. Fabric runs these on the render thread. */
+public final class ClientPayloadReceivers {
+    private ClientPayloadReceivers() {
+    }
+
+    public static void register() {
+        ClientPlayNetworking.registerGlobalReceiver(SyncWizardDataPayload.ID,
+                (payload, context) -> ClientWizardState.accept(payload));
+        ClientPlayNetworking.registerGlobalReceiver(SpellVfxPayload.ID,
+                (payload, context) -> SpellVfxDirector.play(payload));
+        ClientPlayNetworking.registerGlobalReceiver(MatchHudPayload.ID,
+                (payload, context) -> ClientMatchState.accept(payload));
+    }
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "wizardingcraft-gametest",
+  "version": "1.0.0",
+  "name": "Wizarding Craft game tests",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.wizardingcraft.gametest.TestWand"
+    ],
+    "fabric-gametest": [
+      "com.wizardingcraft.gametest.WizardDataTests",
+      "com.wizardingcraft.gametest.SpellCastTests",
+      "com.wizardingcraft.gametest.SkerrywickServiceTests"
+    ]
+  },
+  "depends": {
+    "wizardingcraft": "*"
+  }
+}
