@@ -3,7 +3,6 @@
   "order.wizardingcraft.briar": "Order of the Briar",
   "order.wizardingcraft.comet": "Order of the Comet",
   "order.wizardingcraft.tide": "Order of the Tide",
-
   "spell.wizardingcraft.wicklight": "Wicklight",
   "spell.wizardingcraft.unhand": "Unhand",
   "spell.wizardingcraft.bellstrike": "Bellstrike",
@@ -24,17 +23,14 @@
   "spell.wizardingcraft.tomfoolery": "Tomfoolery",
   "spell.wizardingcraft.thresher": "Thresher",
   "spell.wizardingcraft.eclipse_lance": "Eclipse Lance",
-
   "cast.wizardingcraft.refused.no_wand": "You need a wand in hand to cast %s",
   "cast.wizardingcraft.refused.not_learned": "You haven't learned %s yet",
   "cast.wizardingcraft.refused.forbidden": "%s is forbidden on this server",
   "cast.wizardingcraft.refused.on_cooldown": "%s is still recovering",
   "cast.wizardingcraft.refused.not_enough_mana": "Not enough mana for %s",
-
   "travel.wizardingcraft.refused.too_far": "Step into a lit tidewell to travel",
   "travel.wizardingcraft.refused.unknown": "You haven't found that tidewell yet",
   "travel.wizardingcraft.refused.unreachable": "The way to that tidewell is closed",
-
   "kindling.wizardingcraft.result": "The lantern burns for you",
   "kindling.wizardingcraft.question.1": "A storm puts out every light in the harbour. What do you reach for?",
   "kindling.wizardingcraft.question.1.answer.1": "Flint. I'll light the first one myself.",

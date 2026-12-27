@@ -14,7 +14,7 @@ public final class SpellVfx {
     }
 
     public static void broadcast(ServerWorld world, SpellVfxPayload effect) {
-        for (ServerPlayerEntity viewer : PlayerLookup.around(world, effect.origin(), VIEW_RANGE)) {
+        for (ServerPlayerEntity viewer : PlayerLookup.around(world, effect.origin().pos(), VIEW_RANGE)) {
             send(viewer, effect);
         }
     }

@@ -1,0 +1,86 @@
+package com.wizardingcraft.client.vfx.engine;
+
+import com.wizardingcraft.WizardingCraft;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderPhase;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
+import net.minecraft.util.Identifier;
+
+import java.util.Locale;
+
+/**
+ * The smooth, high-resolution effect textures. Within a blend they are drawn in this order.
+ *
+ * <p>Both render layers use the game's own shaders: the beacon beam's for {@link Blend#BODY} and the
+ * spider eyes' for {@link Blend#GLOW}. Neither cuts off faint pixels, and shader packs already treat
+ * both as light sources.
+ */
+public enum FxTexture {
+    SCORCH, CRACKS,
+    SMOKE(4, 4), WISP, SOFT,
+    CAUSTICS, FACETS, FROST,
+    CIRCLE_OUTER, CIRCLE_COMPASS, CIRCLE_WARD, CIRCLE_LOCK, CIRCLE_TIDE, CIRCLE_STRIKE,
+    RING, CURTAIN, SHAFT, FLAME(4, 4), FIREBALL(4, 4),
+    BEAM, STRAND, CRESCENT,
+    SHAPES(8, 2), SPARK, GLOW, FLARE;
+
+    private static final int BUFFER_BYTES = 1536;
+
+    private final int columns;
+    private final int rows;
+    private final RenderLayer body;
+    private final RenderLayer glow;
+
+    FxTexture() {
+        this(1, 1);
+    }
+
+    FxTexture(int columns, int rows) {
+        this.columns = columns;
+        this.rows = rows;
+        String name = name().toLowerCase(Locale.ROOT);
+        Identifier file = WizardingCraft.id("textures/fx/" + name + ".png");
+        this.body = layer("fx_body_" + name, file, VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL,
+                RenderPhase.BEACON_BEAM_PROGRAM, RenderPhase.TRANSLUCENT_TRANSPARENCY, true);
+        this.glow = layer("fx_glow_" + name, file, VertexFormats.POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL,
+                RenderPhase.EYES_PROGRAM, RenderPhase.LIGHTNING_TRANSPARENCY, false);
+    }
+
+    /** Number of animation frames or separate pictures on the sheet. */
+    public int frames() {
+        return columns * rows;
+    }
+
+    RenderLayer layer(Blend blend) {
+        return blend == Blend.BODY ? body : glow;
+    }
+
+    float left(int frame) {
+        return (float) (frame % columns) / columns;
+    }
+
+    float top(int frame) {
+        return (float) (frame / columns) / rows;
+    }
+
+    float frameWidth() {
+        return 1.0F / columns;
+    }
+
+    float frameHeight() {
+        return 1.0F / rows;
+    }
+
+    private static RenderLayer layer(String name, Identifier file, VertexFormat format, RenderPhase.ShaderProgram program,
+                                     RenderPhase.Transparency transparency, boolean sorted) {
+        return RenderLayer.of(WizardingCraft.MOD_ID + "_" + name, format, VertexFormat.DrawMode.QUADS, BUFFER_BYTES, false, sorted,
+                RenderLayer.MultiPhaseParameters.builder()
+                        .program(program)
+                        .texture(new RenderPhase.Texture(file, true, false))
+                        .transparency(transparency)
+                        .cull(RenderPhase.DISABLE_CULLING)
+                        .writeMaskState(RenderPhase.COLOR_MASK)
+                        .build(false));
+    }
+}

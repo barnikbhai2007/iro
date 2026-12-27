@@ -16,18 +16,25 @@ iro/
 ├── docs/
 │   ├── WORLD_BIBLE.md                          P1  names, palette, spell table, match rules
 │   ├── PROJECT_TREE.md                         P1  this file
+│   ├── PHASES.md                               P1  what each phase has to deliver
 │   └── SHOWCASE_CHECKLIST.md                   P8  shot list and in-game test checklist
 ├── tools/
-│   └── generate_assets.py                      P2  writes every texture, model, blockstate and en_us.json
+│   ├── generate_assets.py                      P1  writes every texture, model, blockstate and en_us.json
+│   ├── requirements.txt                        P1  numpy and Pillow
+│   └── assetgen/
+│       ├── output.py, noise.py                 P1  saves files, seamless noise
+│       ├── fx.py                               P1  paints the effect textures
+│       ├── lang.py                             P1  every text in the game
+│       └── models, icons, sigils, crests, menus                                           P2
 │
 ├── src/main/resources/
 │   ├── fabric.mod.json                         P1
 │   ├── wizardingcraft.mixins.json              P1  common mixins, first ones arrive in P3
 │   ├── assets/wizardingcraft/
-│   │   ├── lang/en_us.json                     P1  generated from P2 on
+│   │   ├── lang/en_us.json                     P1  generated
+│   │   ├── textures/fx/                        P1  generated, high-resolution effect art
 │   │   ├── icon.png                            P2
 │   │   ├── blockstates/  models/  textures/    P2  generated
-│   │   ├── particles/spell_mote.json           P1  generated from P2 on
 │   │   └── sounds.json                         P2  generated
 │   └── data/wizardingcraft/
 │       ├── tags/                               P3
@@ -73,12 +80,11 @@ iro/
 │   │   ├── SpellCastService.java               P1  server checks for every cast
 │   │   ├── SpellCastCallback.java, SpellCastContext.java, SpellCastResult.java, CastRefusal.java  P1
 │   │   ├── SpellVfx.java, VfxType.java         P1  sends visuals to nearby players
+│   │   ├── VfxPoint.java, RuneCircle.java      P1  effects can be pinned to a wand or a creature
 │   │   ├── ManaEngine.java, SpellTargeting.java                                           P3
 │   │   ├── effect/                             P3  spells 1-10, one class each
 │   │   │                                       P4  spells 11-20, one class each
 │   │   └── clash/SpellClash.java, SpellClashManager.java                                  P4
-│   ├── particle/
-│   │   └── SpellMoteEffect.java, WizardParticles.java                                     P1
 │   ├── registry/                               P3  items, entities, components
 │   │                                           P4  status effects, P6 blocks, P8 creative tab
 │   ├── item/
@@ -127,14 +133,18 @@ iro/
 │   │   ├── ClientWizardState.java              P1  smoothed mana, cooldowns, known spells
 │   │   └── ClientMatchState.java               P1  match clock, banners, Straystar pulse
 │   ├── vfx/
-│   │   ├── SpellVfxDirector.java, VfxEmitters.java                                        P1
+│   │   ├── SpellVfxDirector.java, WandTip.java                                            P1
 │   │   ├── CameraShake.java, ScreenFlash.java, TransientLights.java                       P1
-│   │   └── particle/
-│   │       ├── SpellMoteParticle.java          P1  the glowing speck every spell is drawn with
-│   │       ├── GlowLayer.java                  P1  draws the motes after clouds and rain
-│   │       └── runes, wind streaks             P3, P5
+│   │   ├── engine/                             P1  the effects renderer
+│   │   │   ├── FxStage.java, Fx.java               runs and draws everything
+│   │   │   ├── FxCanvas.java                       sprites, ribbons, discs, ground decals, curtains
+│   │   │   ├── FxTexture.java, Blend.java, Shape.java, Taper.java, Basis.java, Ease.java
+│   │   │   ├── FxParticle.java, Debris.java        sparks, smoke, fire and flying blocks
+│   │   │   └── GroundPatch.java                    lets pictures hug uneven ground
+│   │   └── effect/                             P1  bolt, burst, explosion, shockwave, rune circle, helix,
+│   │                                               clash and flame fan. P3-P7 add one class per new look
 │   ├── mixin/
-│   │   ├── CameraMixin.java, GameRendererMixin.java, ParticleManagerAccessor.java         P1
+│   │   ├── CameraMixin.java, GameRendererMixin.java                                       P1
 │   │   └── MouseMixin.java                     P3  scroll wheel for Driftgrasp and quick-cycle
 │   ├── input/WizardKeybinds.java               P3  R wheel, V cycle, B call broom
 │   ├── hud/SpellWheelHud.java, ActiveSpellHud.java                                        P3

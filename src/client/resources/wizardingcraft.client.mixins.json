@@ -5,8 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "CameraMixin",
-    "GameRendererMixin",
-    "ParticleManagerAccessor"
+    "GameRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

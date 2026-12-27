@@ -13,7 +13,9 @@ import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.network.payload.SyncWizardDataPayload;
 import com.wizardingcraft.network.payload.TidewellTravelPayload;
 import com.wizardingcraft.order.MagicOrder;
+import com.wizardingcraft.spell.RuneCircle;
 import com.wizardingcraft.spell.SpellCatalog;
+import com.wizardingcraft.spell.VfxPoint;
 import com.wizardingcraft.spell.VfxType;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
@@ -82,6 +84,13 @@ class PayloadCodecTest {
             roundTrip(SpellVfxPayload.CODEC, SpellVfxPayload.builder(type, new Vec3d(1.5, 64.0, -3.25))
                     .target(new Vec3d(9.0, 65.0, 2.0)).colorsOf(SpellCatalog.THRESHER)
                     .effectId(7).intensity(0.8F).balance(0.3F).ticks(50).build());
+        }
+        for (RuneCircle circle : RuneCircle.values()) {
+            roundTrip(SpellVfxPayload.CODEC, SpellVfxPayload.builder(VfxType.RUNE_CIRCLE, new Vec3d(0.0, 70.0, 0.0)).circle(circle).build());
+        }
+        for (VfxPoint.Pin pin : VfxPoint.Pin.values()) {
+            VfxPoint pinned = new VfxPoint(new Vec3d(4.0, 71.5, -8.0), pin, 1_234, 1.4F);
+            roundTrip(SpellVfxPayload.CODEC, SpellVfxPayload.builder(VfxType.BEAM, pinned).target(pinned).build());
         }
         for (MatchPhase phase : MatchPhase.values()) {
             roundTrip(MatchHudPayload.CODEC, new MatchHudPayload(phase,

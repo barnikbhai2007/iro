@@ -5,7 +5,6 @@ import com.wizardingcraft.config.WizardingConfig;
 import com.wizardingcraft.data.WizardAttachments;
 import com.wizardingcraft.data.WizardDataManager;
 import com.wizardingcraft.network.WizardingNetworking;
-import com.wizardingcraft.particle.WizardParticles;
 import com.wizardingcraft.sorting.SortingService;
 import com.wizardingcraft.travel.TidewellTravelService;
 import net.fabricmc.api.ModInitializer;
@@ -26,7 +25,6 @@ public final class WizardingCraft implements ModInitializer {
         config = ConfigManager.load(FabricLoader.getInstance().getConfigDir());
 
         WizardAttachments.register();
-        WizardParticles.register();
         WizardingNetworking.registerPayloadTypes();
         WizardingNetworking.registerServerReceivers();
 

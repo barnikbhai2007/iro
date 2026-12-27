@@ -1,21 +1,26 @@
 package com.wizardingcraft.client.vfx;
 
+import com.wizardingcraft.client.vfx.effect.BeamFx;
+import com.wizardingcraft.client.vfx.effect.BurstFx;
+import com.wizardingcraft.client.vfx.effect.ClashFx;
+import com.wizardingcraft.client.vfx.effect.ExplosionFx;
+import com.wizardingcraft.client.vfx.effect.FlameFanFx;
+import com.wizardingcraft.client.vfx.effect.HelixFx;
+import com.wizardingcraft.client.vfx.effect.RuneCircleFx;
+import com.wizardingcraft.client.vfx.effect.ShockwaveFx;
+import com.wizardingcraft.client.vfx.effect.SpellFx;
+import com.wizardingcraft.client.vfx.engine.FxStage;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
-/**
- * Plays the effects the server asks for. Particle effects run here tick by tick. Shake, flash and
- * light are handed to the class that owns each of them.
- */
+/** Turns the effects the server asks for into moving pictures, light, shake and flashes. */
 public final class SpellVfxDirector {
-    /** Far more than any duel needs. It stops a flood of packets from stalling the client. */
-    private static final int MAX_RUNNING = 128;
-
-    private static final List<Running> RUNNING = new ArrayList<>();
+    /** Effects the server keeps going, by the number it gave them. */
+    private static final Map<Integer, SpellFx> LASTING = new HashMap<>();
 
     private SpellVfxDirector() {
     }
@@ -26,57 +31,37 @@ public final class SpellVfxDirector {
             return;
         }
         switch (effect.type()) {
-            case SHAKE -> CameraShake.start(effect.origin(), effect.intensity(), effect.durationTicks());
+            case SHAKE -> CameraShake.start(effect.origin().pos(), effect.intensity(), effect.durationTicks());
             case FLASH -> ScreenFlash.start(effect.primaryColor(), effect.intensity(), effect.durationTicks());
-            case LIGHT -> TransientLights.start(world, effect);
-            default -> run(effect);
+            case LIGHT -> TransientLights.start(world, effect.origin().pos(), effect.intensity(), effect.durationTicks());
+            case BEAM -> show(effect, new BeamFx(effect));
+            case BURST -> show(effect, new BurstFx(effect));
+            case EXPLOSION -> show(effect, new ExplosionFx(effect));
+            case SHOCKWAVE -> show(effect, new ShockwaveFx(effect));
+            case RUNE_CIRCLE -> show(effect, new RuneCircleFx(effect));
+            case HELIX -> show(effect, new HelixFx(effect));
+            case CLASH -> show(effect, new ClashFx(effect));
+            case FLAME_FAN -> show(effect, new FlameFanFx(effect));
         }
     }
 
-    public static void tick(ClientWorld world) {
-        RUNNING.removeIf(running -> {
-            VfxEmitters.emit(world, running.effect, running.age, running.isLasting());
-            running.age++;
-            return running.age >= running.endsAt;
-        });
+    private static void show(SpellVfxPayload effect, SpellFx fresh) {
+        if (effect.effectId() != 0) {
+            SpellFx running = LASTING.get(effect.effectId());
+            if (running != null && running.isAlive() && running.getClass() == fresh.getClass()) {
+                running.renew(effect);
+                return;
+            }
+            LASTING.put(effect.effectId(), fresh);
+        }
+        FxStage.play(fresh);
+    }
+
+    public static void tick() {
+        LASTING.values().removeIf(effect -> !effect.isAlive());
     }
 
     public static void reset() {
-        RUNNING.clear();
-    }
-
-    private static void run(SpellVfxPayload effect) {
-        if (effect.effectId() != 0) {
-            for (Running running : RUNNING) {
-                if (running.effect.effectId() == effect.effectId()) {
-                    running.extend(effect);
-                    return;
-                }
-            }
-        }
-        if (RUNNING.size() < MAX_RUNNING) {
-            RUNNING.add(new Running(effect));
-        }
-    }
-
-    private static final class Running {
-        private SpellVfxPayload effect;
-        private int age;
-        private int endsAt;
-
-        private Running(SpellVfxPayload effect) {
-            this.effect = effect;
-            this.endsAt = effect.durationTicks();
-        }
-
-        /** Keeps the age, so a beam that is refreshed every few ticks spins on without jumping. */
-        private void extend(SpellVfxPayload replacement) {
-            this.effect = replacement;
-            this.endsAt = age + replacement.durationTicks();
-        }
-
-        private boolean isLasting() {
-            return effect.effectId() != 0;
-        }
+        LASTING.clear();
     }
 }

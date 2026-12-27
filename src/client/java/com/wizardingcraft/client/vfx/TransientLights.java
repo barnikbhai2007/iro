@@ -1,6 +1,5 @@
 package com.wizardingcraft.client.vfx;
 
-import com.wizardingcraft.network.payload.SpellVfxPayload;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -8,6 +7,7 @@ import net.minecraft.block.LightBlock;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,19 +29,20 @@ public final class TransientLights {
     private TransientLights() {
     }
 
-    static void start(ClientWorld world, SpellVfxPayload effect) {
-        int level = MathHelper.clamp(Math.round(effect.intensity() * BRIGHTEST), 1, BRIGHTEST);
-        BlockPos pos = BlockPos.ofFloored(effect.origin());
+    /** @param strength 0 to 1 */
+    public static void start(ClientWorld world, Vec3d spot, float strength, int durationTicks) {
+        int level = MathHelper.clamp(Math.round(strength * BRIGHTEST), 1, BRIGHTEST);
+        BlockPos pos = BlockPos.ofFloored(spot);
         for (Light light : LIGHTS) {
             if (light.world == world && light.pos.equals(pos)) {
-                light.restart(Math.max(level, light.shownLevel), effect.durationTicks());
+                light.restart(Math.max(level, light.shownLevel), durationTicks);
                 return;
             }
         }
         BlockState replaced = world.getBlockState(pos);
         if (LIGHTS.size() < MAX_LIGHTS && replaced.isAir()) {
             Light light = new Light(world, pos, replaced);
-            light.restart(level, effect.durationTicks());
+            light.restart(level, durationTicks);
             LIGHTS.add(light);
         }
     }

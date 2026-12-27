@@ -7,13 +7,11 @@ import com.wizardingcraft.client.vfx.CameraShake;
 import com.wizardingcraft.client.vfx.ScreenFlash;
 import com.wizardingcraft.client.vfx.SpellVfxDirector;
 import com.wizardingcraft.client.vfx.TransientLights;
-import com.wizardingcraft.client.vfx.particle.GlowLayer;
-import com.wizardingcraft.client.vfx.particle.SpellMoteParticle;
-import com.wizardingcraft.particle.WizardParticles;
+import com.wizardingcraft.client.vfx.engine.Debris;
+import com.wizardingcraft.client.vfx.engine.FxStage;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
@@ -23,8 +21,8 @@ public final class WizardingCraftClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientPayloadReceivers.register();
-        ParticleFactoryRegistry.getInstance().register(WizardParticles.SPELL_MOTE, SpellMoteParticle.Factory::new);
-        WorldRenderEvents.LAST.register(GlowLayer::drawAll);
+        WorldRenderEvents.AFTER_ENTITIES.register(Debris::render);
+        WorldRenderEvents.LAST.register(FxStage::render);
         HudRenderCallback.EVENT.register(ScreenFlash::render);
         ClientTickEvents.END_CLIENT_TICK.register(WizardingCraftClient::tick);
         // Not on DISCONNECT: that can fire on the network thread, and the game throws away every task
@@ -38,7 +36,8 @@ public final class WizardingCraftClient implements ClientModInitializer {
         }
         ClientWizardState.tick();
         ClientMatchState.tick();
-        SpellVfxDirector.tick(client.world);
+        FxStage.tick(client.world);
+        SpellVfxDirector.tick();
         TransientLights.tick(client.world);
         CameraShake.tick();
         ScreenFlash.tick();
@@ -48,6 +47,7 @@ public final class WizardingCraftClient implements ClientModInitializer {
     private static void reset() {
         ClientWizardState.reset();
         ClientMatchState.reset();
+        FxStage.reset();
         SpellVfxDirector.reset();
         TransientLights.reset();
         CameraShake.reset();

@@ -26,7 +26,7 @@ public final class CameraShake {
     }
 
     /** @param amount 0 to 1, before distance is taken into account */
-    static void start(Vec3d source, float amount, int durationTicks) {
+    public static void start(Vec3d source, float amount, int durationTicks) {
         Vec3d camera = MinecraftClient.getInstance().gameRenderer.getCamera().getPos();
         double distance = camera.distanceTo(source);
         float reach = (float) MathHelper.clampedMap(distance, FULL_STRENGTH_RANGE, SILENT_RANGE, 1.0, 0.0);

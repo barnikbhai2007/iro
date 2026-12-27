@@ -6,7 +6,8 @@ matches, and keep the lamps lit.
 
 The setting, names and art are original. [docs/WORLD_BIBLE.md](docs/WORLD_BIBLE.md) describes the
 world and holds every name, colour and number. [docs/PROJECT_TREE.md](docs/PROJECT_TREE.md) lists
-the files and the phase each one belongs to.
+the files and the phase each one belongs to, and [docs/PHASES.md](docs/PHASES.md) says what each
+phase has to deliver.
 
 ## Build and run
 
@@ -21,6 +22,19 @@ You need Java 21. Gradle downloads everything else on the first run.
 
 To play it in a normal launcher, install Fabric Loader 0.16 or newer for 1.21.1, then put the jar
 and [Fabric API](https://modrinth.com/mod/fabric-api) 0.104 or newer in your `mods` folder.
+
+## Redraw the art
+
+Every texture and the language file are made by a script. The results are already in the repository, so
+you only need this after changing the script. It takes about 15 seconds.
+
+```sh
+python3 -m pip install -r tools/requirements.txt
+python3 tools/generate_assets.py
+```
+
+It owns the `textures`, `models`, `blockstates` and `lang` folders inside
+`src/main/resources/assets/wizardingcraft`. Files placed there by hand are deleted on the next run.
 
 ## Settings
 
