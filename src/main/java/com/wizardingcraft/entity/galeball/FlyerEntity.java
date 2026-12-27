@@ -62,7 +62,7 @@ public class FlyerEntity extends MobEntity {
         dataTracker.set(HOUSE, (byte) house.ordinal());
         dataTracker.set(FACE, (byte) face);
         dataTracker.set(POSITION, (byte) position.ordinal());
-        setCustomName(Text.translatable("galeball.wizardingcraft.name." + (house.ordinal() * FACES + face + 1)));
+        setCustomName(Text.translatable("galeball.wizardingcraft.name." + (house.ordinal() * FACES + face + 1)).withColor(house.lightColor()));
         pilot = Pilot.of(this, position);
     }
 

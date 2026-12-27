@@ -154,20 +154,18 @@ public class CinderEntity extends BallEntity {
         return reach.contains(to) || reach.contains(from) || reach.raycast(from, to).isPresent();
     }
 
+    /** Whether somebody may have it. While a match goes on, only those who play in it do. */
+    public boolean isFreeFor(LivingEntity taker) {
+        return !isRemoved() && Matches.byId(match()).map(game -> game.mayTake(taker, this)).orElse(true);
+    }
+
     /**
      * Hands it to somebody.
      *
      * @return whether they took it
      */
     public boolean giveTo(LivingEntity taker) {
-        if (isRemoved()) {
-            return false;
-        }
-        GaleballMatch game = Matches.byId(match()).orElse(null);
-        if (game != null && !game.mayTake(taker, this)) {
-            return false;
-        }
-        if (!Carrying.give(taker, asStack())) {
+        if (!isFreeFor(taker) || !Carrying.give(taker, asStack())) {
             return false;
         }
         CATCH.playOn(taker);

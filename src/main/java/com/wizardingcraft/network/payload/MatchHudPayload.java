@@ -38,11 +38,16 @@ public record MatchHudPayload(
             PacketCodecs.optional(MatchAnnouncement.PACKET_CODEC), MatchHudPayload::announcement,
             MatchHudPayload::new);
 
-    /** One team and its score. */
-    public record Side(House house, int score) {
+    /**
+     * One team and its score.
+     *
+     * @param isYours whether the player who hears of it plays in this team
+     */
+    public record Side(House house, int score, boolean isYours) {
         public static final PacketCodec<ByteBuf, Side> PACKET_CODEC = PacketCodec.tuple(
                 House.PACKET_CODEC, Side::house,
                 PacketCodecs.VAR_INT, Side::score,
+                PacketCodecs.BOOL, Side::isYours,
                 Side::new);
     }
 

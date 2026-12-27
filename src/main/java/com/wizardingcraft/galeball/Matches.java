@@ -9,6 +9,10 @@ import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.random.Random;
 
 import java.util.ArrayList;
@@ -100,6 +104,24 @@ public final class Matches {
         helpers.forEach(player -> match.join(player, match.sizeOf(match.away()) < match.sizeOf(match.home()) ? match.away() : match.home()));
         match.begin();
         return match;
+    }
+
+    /** Somebody rings a bell. In the gateway of a field where nobody plays, that calls everybody who is there to a match. */
+    public static void answerBell(ServerPlayerEntity ringer, BlockPos bell) {
+        ServerWorld world = ringer.getServerWorld();
+        Optional<GaleballField> field = GaleballFields.get(world).all().stream().filter(near -> near.isBell(bell)).findFirst();
+        if (field.isEmpty() || ringer.isSpectator() || on(world, field.get()).isPresent()) {
+            return;
+        }
+        Box around = field.get().surroundings();
+        List<ServerPlayerEntity> players = world.getPlayers(player -> player == ringer
+                || !player.isSpectator() && player.isAlive() && around.contains(player.getPos()));
+        players.forEach(player -> player.sendMessage(Text.translatable("message.wizardingcraft.galeball.rings").formatted(Formatting.GOLD), false));
+        if (players.size() == 1) {
+            startSolo(ringer, field.get(), Optional.empty());
+        } else {
+            startTogether(players, field.get());
+        }
     }
 
     private static GaleballMatch open(ServerWorld world, GaleballField field, House home, House away) {

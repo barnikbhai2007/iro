@@ -395,7 +395,7 @@ public final class FieldPlan {
             plan.set(-x, 5, 2, facing(ModBlocks.SHIELDS.get(house), Direction.SOUTH));
             x += 2;
         }
-        plan.set(0, 3, 0, facing(ModBlocks.SHIP_BELL, Direction.NORTH));
+        plan.set(0, GaleballField.BELL_HEIGHT, 0, facing(ModBlocks.SHIP_BELL, Direction.NORTH));
         return plan;
     }
 

@@ -1,9 +1,11 @@
 package com.wizardingcraft.client.network;
 
+import com.wizardingcraft.client.render.CrowdRenderer;
 import com.wizardingcraft.client.state.ClientMatchState;
 import com.wizardingcraft.client.state.ClientWizardState;
 import com.wizardingcraft.client.vfx.FloatingTexts;
 import com.wizardingcraft.client.vfx.SpellVfxDirector;
+import com.wizardingcraft.network.payload.CrowdPayload;
 import com.wizardingcraft.network.payload.FloatingTextPayload;
 import com.wizardingcraft.network.payload.MatchHudPayload;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
@@ -24,5 +26,7 @@ public final class ClientPayloadReceivers {
                 (payload, context) -> FloatingTexts.show(payload));
         ClientPlayNetworking.registerGlobalReceiver(MatchHudPayload.ID,
                 (payload, context) -> ClientMatchState.accept(payload));
+        ClientPlayNetworking.registerGlobalReceiver(CrowdPayload.ID,
+                (payload, context) -> CrowdRenderer.accept(payload));
     }
 }

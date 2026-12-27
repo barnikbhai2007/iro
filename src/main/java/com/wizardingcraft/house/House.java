@@ -46,6 +46,11 @@ public enum House implements StringIdentifiable {
         return id;
     }
 
+    /** Only the name, such as "Kiln", for where there is little room. */
+    public MutableText shortName() {
+        return Text.translatable("house.wizardingcraft." + id + ".short");
+    }
+
     /** For example "House Kiln", in a colour that reads on both chat and title backgrounds. */
     public MutableText displayName() {
         return Text.translatable(Util.createTranslationKey("house", WizardingCraft.id(id))).withColor(lightColor);

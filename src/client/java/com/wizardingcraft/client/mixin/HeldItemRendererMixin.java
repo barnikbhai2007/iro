@@ -1,8 +1,10 @@
 package com.wizardingcraft.client.mixin;
 
 import com.wizardingcraft.broom.BroomEntity;
+import com.wizardingcraft.client.render.entity.CarryPose;
 import com.wizardingcraft.client.render.entity.CastingPose;
 import com.wizardingcraft.client.vfx.WandTip;
+import com.wizardingcraft.galeball.Carrying;
 import com.wizardingcraft.spell.SpellFocus;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -18,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Points a casting wand ahead, notes where its tip ends up on the screen, and leaves a free hand to the broom. */
+/** Points a casting wand ahead, notes where its tip is on the screen, tucks the Cinder away, and leaves a free hand to the broom. */
 @Mixin(HeldItemRenderer.class)
 abstract class HeldItemRendererMixin {
     @Inject(method = "renderItem(FLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider$Immediate;Lnet/minecraft/client/network/ClientPlayerEntity;I)V",
@@ -39,12 +41,14 @@ abstract class HeldItemRendererMixin {
 
     @Inject(method = "renderItem(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/json/ModelTransformationMode;ZLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
             at = @At("HEAD"))
-    private void wizardingcraft$holdWand(LivingEntity entity, ItemStack stack, ModelTransformationMode mode, boolean leftHanded,
+    private void wizardingcraft$holdItem(LivingEntity entity, ItemStack stack, ModelTransformationMode mode, boolean leftHanded,
                                          MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
         if (stack.getItem() instanceof SpellFocus) {
             // The caller puts its matrices back afterwards, so what is changed here only moves this item.
             CastingPose.turnWand(entity, mode, leftHanded, matrices);
             WandTip.note(entity, stack, mode, leftHanded, matrices);
+        } else if (Carrying.isCinder(stack)) {
+            CarryPose.tuck(entity, mode, leftHanded, matrices);
         }
     }
 }

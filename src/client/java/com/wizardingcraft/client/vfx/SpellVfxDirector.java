@@ -9,12 +9,15 @@ import com.wizardingcraft.client.vfx.effect.BeamFx;
 import com.wizardingcraft.client.vfx.effect.BroomFx;
 import com.wizardingcraft.client.vfx.effect.BurstFx;
 import com.wizardingcraft.client.vfx.effect.CastFx;
+import com.wizardingcraft.client.vfx.effect.CinderFx;
 import com.wizardingcraft.client.vfx.effect.ClashFx;
 import com.wizardingcraft.client.vfx.effect.ConfettiFx;
 import com.wizardingcraft.client.vfx.effect.DomeFx;
 import com.wizardingcraft.client.vfx.effect.DripsFx;
 import com.wizardingcraft.client.vfx.effect.EclipseFx;
+import com.wizardingcraft.client.vfx.effect.EmblemFx;
 import com.wizardingcraft.client.vfx.effect.ExplosionFx;
+import com.wizardingcraft.client.vfx.effect.FireworkFx;
 import com.wizardingcraft.client.vfx.effect.FizzleFx;
 import com.wizardingcraft.client.vfx.effect.FlameFanFx;
 import com.wizardingcraft.client.vfx.effect.FogFx;
@@ -26,13 +29,16 @@ import com.wizardingcraft.client.vfx.effect.IceFx;
 import com.wizardingcraft.client.vfx.effect.MistFx;
 import com.wizardingcraft.client.vfx.effect.PaneFx;
 import com.wizardingcraft.client.vfx.effect.PartyHatFx;
+import com.wizardingcraft.client.vfx.effect.RippleFx;
 import com.wizardingcraft.client.vfx.effect.RuneCircleFx;
 import com.wizardingcraft.client.vfx.effect.ShockwaveFx;
 import com.wizardingcraft.client.vfx.effect.SilhouetteFx;
 import com.wizardingcraft.client.vfx.effect.SparksFx;
 import com.wizardingcraft.client.vfx.effect.SpellFx;
 import com.wizardingcraft.client.vfx.effect.StarsFx;
+import com.wizardingcraft.client.vfx.effect.StraystarFx;
 import com.wizardingcraft.client.vfx.effect.TetherFx;
+import com.wizardingcraft.client.vfx.effect.ThunderheadFx;
 import com.wizardingcraft.client.vfx.effect.TollFx;
 import com.wizardingcraft.client.vfx.effect.UnlatchFx;
 import com.wizardingcraft.client.vfx.effect.WaterJetFx;
@@ -40,6 +46,9 @@ import com.wizardingcraft.client.vfx.effect.WhaleFx;
 import com.wizardingcraft.client.vfx.effect.WickFx;
 import com.wizardingcraft.client.vfx.effect.bolt.BoltFx;
 import com.wizardingcraft.client.vfx.engine.FxStage;
+import com.wizardingcraft.entity.galeball.CinderEntity;
+import com.wizardingcraft.entity.galeball.StraystarEntity;
+import com.wizardingcraft.entity.galeball.ThunderheadEntity;
 import com.wizardingcraft.entity.spell.LanternWhaleEntity;
 import com.wizardingcraft.entity.spell.SafeHarborEntity;
 import com.wizardingcraft.entity.spell.SpellBoltEntity;
@@ -106,6 +115,9 @@ public final class SpellVfxDirector {
             case PARTY_HAT -> show(effect, new PartyHatFx(effect));
             case DRIPS -> show(effect, new DripsFx(effect));
             case ECLIPSE -> show(effect, new EclipseFx(effect));
+            case FIREWORK -> FxStage.play(new FireworkFx(effect));
+            case EMBLEM -> FxStage.play(new EmblemFx(effect));
+            case RIPPLE -> show(effect, new RippleFx(effect));
         }
     }
 
@@ -128,7 +140,7 @@ public final class SpellVfxDirector {
         }
     }
 
-    /** Some spells are entities, and their looks begin when those arrive. */
+    /** Some spells are entities, and so are the balls. Their looks begin when those arrive. */
     public static void onEntityLoad(Entity entity, ClientWorld world) {
         if (entity instanceof SpellBoltEntity bolt) {
             FxStage.play(new BoltFx(bolt));
@@ -138,6 +150,12 @@ public final class SpellVfxDirector {
             FxStage.play(new WhaleFx(whale));
         } else if (entity instanceof BroomEntity broom) {
             FxStage.play(new BroomFx(broom));
+        } else if (entity instanceof CinderEntity cinder) {
+            FxStage.play(new CinderFx(cinder));
+        } else if (entity instanceof ThunderheadEntity storm) {
+            FxStage.play(new ThunderheadFx(storm));
+        } else if (entity instanceof StraystarEntity star) {
+            FxStage.play(new StraystarFx(star));
         }
     }
 

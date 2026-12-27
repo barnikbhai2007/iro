@@ -2,6 +2,7 @@ package com.wizardingcraft.spell.effect;
 
 import com.wizardingcraft.broom.BroomCalling;
 import com.wizardingcraft.broom.BroomEntity;
+import com.wizardingcraft.entity.galeball.CinderEntity;
 import com.wizardingcraft.mixin.ArrowAccessor;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.spell.SoundMix;
@@ -97,10 +98,13 @@ public final class LodecallSpell implements SpellEffect.Tap {
         return way.distanceTo(cast.aim().multiply(along));
     }
 
-    /** Dropped items, and arrows and tridents that stick somewhere and may be picked up. */
+    /** Dropped items, the Cinder, and arrows and tridents that stick somewhere and may be picked up. */
     private static boolean canCall(ServerPlayerEntity caster, Entity thing) {
         if (thing instanceof ItemEntity item) {
             return item.isAlive() && !item.getStack().isEmpty();
+        }
+        if (thing instanceof CinderEntity ball) {
+            return ball.isFreeFor(caster);
         }
         return thing instanceof PersistentProjectileEntity arrow && ((ArrowAccessor) arrow).wizardingcraft$isStuck()
                 && (arrow.pickupType == PersistentProjectileEntity.PickupPermission.ALLOWED
@@ -153,6 +157,8 @@ public final class LodecallSpell implements SpellEffect.Tap {
         } else if (thing instanceof PersistentProjectileEntity arrow) {
             arrow.onPlayerCollision(caster);
             arrow.setNoClip(false);
+        } else if (thing instanceof CinderEntity ball) {
+            ball.giveTo(caster);
         }
     }
 }

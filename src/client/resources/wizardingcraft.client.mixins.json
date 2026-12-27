@@ -6,6 +6,8 @@
   "client": [
     "BipedEntityModelMixin",
     "CameraMixin",
+    "ClientWorldMixin",
+    "ClientWorldPropertiesMixin",
     "GameRendererMixin",
     "HeldItemRendererMixin",
     "LivingEntityRendererMixin",

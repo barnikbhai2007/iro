@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from .color import BRASS, COAL, EMBER, HOUSES, IRON, PARCHMENT, SALTWORN, SEAGLASS, SILVER, STARLIGHT, VERDIGRIS, WHALEBONE, Ramp, rgb
-from .sigils import SIGILS, crest, sigil, small_crest
+from .sigils import SIGILS, crest, emblem, sigil, small_crest
 from .sprites import paste, picture, sprite
 
 FOLDER = 'textures/gui/sprites'
@@ -222,6 +222,19 @@ def plate(width=70, height=14):
     sheet = np.ones((height, width, 4))
     sheet[..., :3] = tones[:, None, None]
     return picture(sheet)
+
+
+# White, because it takes on the colour of whatever it points at.
+POINTER = """
+    ....0....
+    ...050...
+    ..05550..
+    .0555550.
+    055545550
+    0554.4550
+    054...450
+    04.....40
+    0.......0"""
 
 
 def announcement(width=192, height=30):
@@ -571,6 +584,7 @@ def write(out):
     for house in HOUSES:
         add(f'crest/{house}', crest, house)
         add(f'crest_small/{house}', small_crest, house)
+        add(f'emblem/{house}', emblem, house)
     add('panel', panel, meta=slices(56, 56, 20))
     for state in ('idle', 'hover', 'off'):
         add(f'button_{state}', button, state, meta=slices(200, 20, 4))
@@ -585,6 +599,7 @@ def write(out):
     add('hud/spell_badge', spell_badge)
     add('hud/scoreboard', scoreboard)
     add('hud/team_plate', plate)
+    add('hud/pointer', sprite(POINTER, SILVER, size=None))
     add('hud/announcement', announcement)
     add('hud/announcement_trim', announcement_trim)
     add('hud/clash_frame', clash_frame)

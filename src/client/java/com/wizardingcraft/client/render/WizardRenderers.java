@@ -3,9 +3,12 @@ package com.wizardingcraft.client.render;
 import com.wizardingcraft.client.render.block.GateRenderer;
 import com.wizardingcraft.client.render.block.GlassFloatRenderer;
 import com.wizardingcraft.client.render.block.HouseBannerRenderer;
+import com.wizardingcraft.client.render.entity.BallRenderer;
 import com.wizardingcraft.client.render.entity.BroomRenderer;
+import com.wizardingcraft.client.render.entity.FlyerRenderer;
 import com.wizardingcraft.client.render.entity.LanternWhaleRenderer;
 import com.wizardingcraft.client.render.entity.OldFigureheadRenderer;
+import com.wizardingcraft.client.render.entity.ThunderheadRenderer;
 import com.wizardingcraft.client.render.mesh.Meshes;
 import com.wizardingcraft.client.render.model.WizardModels;
 import com.wizardingcraft.item.LessonPageItem;
@@ -56,6 +59,10 @@ public final class WizardRenderers {
         EntityRendererRegistry.register(ModEntities.LANTERN_WHALE, LanternWhaleRenderer::new);
         EntityRendererRegistry.register(ModEntities.OLD_FIGUREHEAD, OldFigureheadRenderer::new);
         EntityRendererRegistry.register(ModEntities.BROOM, BroomRenderer::new);
+        EntityRendererRegistry.register(ModEntities.CINDER, context -> new BallRenderer<>(context, ModItems.CINDER, 1.05F, false));
+        EntityRendererRegistry.register(ModEntities.STRAYSTAR, context -> new BallRenderer<>(context, ModItems.STRAYSTAR, 0.55F, true));
+        EntityRendererRegistry.register(ModEntities.THUNDERHEAD, ThunderheadRenderer::new);
+        EntityRendererRegistry.register(ModEntities.FLYER, FlyerRenderer::new);
 
         ColorProviderRegistry.ITEM.register(WizardRenderers::colorOfLesson, ModItems.LESSON_PAGE);
     }

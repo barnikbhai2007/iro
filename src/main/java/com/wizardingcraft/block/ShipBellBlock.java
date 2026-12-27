@@ -1,5 +1,6 @@
 package com.wizardingcraft.block;
 
+import com.wizardingcraft.galeball.Matches;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.spell.SpellVfx;
 import com.wizardingcraft.spell.VfxType;
@@ -7,6 +8,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -29,6 +31,9 @@ public class ShipBellBlock extends FacingPropBlock {
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         ring(world, pos);
+        if (player instanceof ServerPlayerEntity ringer) {
+            Matches.answerBell(ringer, pos);
+        }
         return ActionResult.success(world.isClient);
     }
 

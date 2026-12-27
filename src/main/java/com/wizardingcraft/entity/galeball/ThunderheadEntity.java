@@ -73,6 +73,8 @@ public class ThunderheadEntity extends BallEntity {
     private static final int LEAST_REST = 70;
     private static final int MOST_REST = 130;
     private static final int GIVES_UP_AFTER = 160;
+    private static final float TURNS = 0.4F;
+    private static final float STEEPEST = 50.0F;
 
     private static final int LIGHTNING = 0xFFF07A;
     private static final int PALE = 0xF4F8FF;
@@ -176,10 +178,21 @@ public class ThunderheadEntity extends BallEntity {
         if (game != null) {
             setVelocity(game.field().keepInside(middle(), getVelocity()));
         }
+        face(prey != null ? bodyOf(prey).subtract(middle()) : getVelocity());
         Vec3d wanted = getVelocity();
         move(MovementType.SELF, wanted);
         if (horizontalCollision || verticalCollision) {
             setVelocity(horizontalCollision ? wanted.multiply(-0.5, 1.0, -0.5) : wanted.multiply(1.0, -0.5, 1.0));
+        }
+    }
+
+    /** Turns its scowl to where it is going, or to whom. */
+    private void face(Vec3d way) {
+        if (way.horizontalLengthSquared() > 1.0E-4) {
+            float yaw = (float) (MathHelper.atan2(-way.x, way.z) * MathHelper.DEGREES_PER_RADIAN);
+            float pitch = (float) (-MathHelper.atan2(way.y, way.horizontalLength()) * MathHelper.DEGREES_PER_RADIAN);
+            setYaw(MathHelper.wrapDegrees(getYaw() + MathHelper.wrapDegrees(yaw - getYaw()) * TURNS));
+            setPitch(getPitch() + (MathHelper.clamp(pitch, -STEEPEST, STEEPEST) - getPitch()) * TURNS);
         }
     }
 

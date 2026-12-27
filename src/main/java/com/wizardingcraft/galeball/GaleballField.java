@@ -43,6 +43,10 @@ public record GaleballField(BlockPos center, Direction.Axis axis) {
     public static final int BENCH_FROM = 2;
     public static final int BENCH_TO = 7;
 
+    /** The two gateways in the middle of the long sides, and the bells that hang in them. */
+    public static final int GATEWAY = 32;
+    public static final int BELL_HEIGHT = 3;
+
     /** The bowls of fire around the field: how many, and how high they stand. */
     private static final int BEACONS = 16;
     public static final int BEACON_HEIGHT = 3;
@@ -153,6 +157,12 @@ public record GaleballField(BlockPos center, Direction.Axis axis) {
         BlockPos stand = standOf(house);
         int outwards = Integer.signum(stand.getZ());
         return at(stand.getX() + aside, up, stand.getZ() + outwards * back);
+    }
+
+    /** Whether this is the place of one of the two bells in the gateways, which call everybody to a match. */
+    public boolean isBell(BlockPos pos) {
+        Vec3d here = locate(Vec3d.ofCenter(pos));
+        return Math.abs(here.x) < 1.5 && Math.abs(here.y - BELL_HEIGHT) < 2.0 && Math.abs(Math.abs(here.z) - GATEWAY) < 2.0;
     }
 
     /** The bowls of fire on their posts, seen on the drawing. */

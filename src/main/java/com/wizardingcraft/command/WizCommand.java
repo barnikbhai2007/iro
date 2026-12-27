@@ -23,7 +23,8 @@ public final class WizCommand {
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(literal("wiz")
                 .requires(source -> source.hasPermissionLevel(OPERATOR))
                 .then(literal("spawn")
-                        .then(literal("field").executes(context -> spawnField(context.getSource()))))));
+                        .then(literal("field").executes(context -> spawnField(context.getSource()))))
+                .then(GaleballCommand.branch())));
     }
 
     private static int spawnField(ServerCommandSource source) throws CommandSyntaxException {

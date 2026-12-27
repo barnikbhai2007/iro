@@ -676,6 +676,7 @@ public final class GaleballMatch {
             HousePointsState.add(world.getServer(), house, HOUSE_POINTS);
             crowd.cheer(house, 160);
             crowd.fireworks(house, 26, 7);
+            SpellTimers.after(world, 24, () -> crowd.emblem(house));
             tellScore(Optional.of(new MatchAnnouncement(MatchAnnouncement.Kind.VICTORY, Optional.of(house), HOUSE_POINTS)));
             tellPlayers(Text.translatable("message.wizardingcraft.galeball.victory", house.displayName(), home.score(), away.score(), HOUSE_POINTS));
         } else {
@@ -753,11 +754,13 @@ public final class GaleballMatch {
     }
 
     private void tellScore(Optional<MatchAnnouncement> news) {
-        MatchHudPayload.Side left = new MatchHudPayload.Side(home.house(), home.score());
-        MatchHudPayload.Side right = new MatchHudPayload.Side(away.house(), away.score());
         for (ServerPlayerEntity viewer : PlayerLookup.around(world, Vec3d.ofCenter(field.center()), SEES_SCOREBOARD)) {
-            SpellVfx.send(viewer, new MatchHudPayload(phase, left, right, ticksLeft, closenessOfStar(viewer), news));
+            SpellVfx.send(viewer, new MatchHudPayload(phase, sideFor(viewer, home), sideFor(viewer, away), ticksLeft, closenessOfStar(viewer), news));
         }
+    }
+
+    private MatchHudPayload.Side sideFor(ServerPlayerEntity viewer, Team team) {
+        return new MatchHudPayload.Side(team.house(), team.score(), member(viewer).filter(member -> member.team() == team).isPresent());
     }
 
     private float closenessOfStar(ServerPlayerEntity viewer) {

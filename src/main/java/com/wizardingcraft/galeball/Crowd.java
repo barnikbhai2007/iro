@@ -28,6 +28,9 @@ final class Crowd {
     private static final int MURMUR_EVERY = 13;
     private static final double TOWER_TOP = 20.0;
     private static final double TOWER_BACK = 9.0;
+    private static final double EMBLEM_HEIGHT = 27.0;
+    private static final float EMBLEM_SIZE = 10.0F;
+    private static final int EMBLEM_RISES = 28;
 
     private static final SoundEvent[] VOICES = {
         SoundEvents.ENTITY_VILLAGER_CELEBRATE, SoundEvents.ENTITY_VILLAGER_YES, SoundEvents.ENTITY_PILLAGER_CELEBRATE,
@@ -133,6 +136,21 @@ final class Crowd {
             play(SoundEvents.ENTITY_GENERIC_EXPLODE.value(), to, LOUD * 0.35F, 1.5F);
         });
         SpellTimers.after(world, rise + 9, () -> play(SoundEvents.ENTITY_FIREWORK_ROCKET_TWINKLE, to, LOUD * 0.8F, 0.9F + random.nextFloat() * 0.3F));
+    }
+
+    /** One big rocket from the middle of the field that draws the animal of a House into the sky. */
+    void emblem(House house) {
+        Vec3d from = field.at(0.0, 1.0, 0.0);
+        Vec3d to = field.at(0.0, EMBLEM_HEIGHT, 0.0);
+        SpellVfx.broadcast(world, SpellVfxPayload.builder(VfxType.EMBLEM, from).target(to).colors(house.baseColor(), house.lightColor())
+                .intensity(EMBLEM_SIZE).ticks(EMBLEM_RISES).build());
+        play(SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, from, LOUD, 0.6F);
+        SpellTimers.after(world, EMBLEM_RISES, () -> {
+            play(SoundEvents.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, to, LOUD * 1.2F, 0.6F);
+            play(SoundEvents.ENTITY_GENERIC_EXPLODE.value(), to, LOUD * 0.5F, 1.1F);
+            play(SoundEvents.BLOCK_BEACON_ACTIVATE, to, LOUD, 1.4F);
+        });
+        SpellTimers.after(world, EMBLEM_RISES + 14, () -> play(SoundEvents.ENTITY_FIREWORK_ROCKET_TWINKLE_FAR, to, LOUD, 0.8F));
     }
 
     private Vec3d somewhereIn(House house) {

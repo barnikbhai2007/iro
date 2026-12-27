@@ -77,6 +77,8 @@ public enum VfxType {
     ECLIPSE,
     /** A rocket that climbs from the origin and bursts at the target when its time is up. Intensity is how wide it opens. */
     FIREWORK,
+    /** The same, but its sparks draw the animal of the House with the origin's first colour. Intensity is half its height in blocks. */
+    EMBLEM,
     /** Rings that spread in the plane of a gate after a goal. The target is a point behind it, intensity the size of the gate. */
     RIPPLE,
     /** Darkness that closes in from the edge of the screen. Intensity runs from 0 to 1. */

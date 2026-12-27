@@ -10,6 +10,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * This client's copy of the Galeball scoreboard. Between packets it runs the clock, plays banners one
@@ -17,14 +18,18 @@ import java.util.Optional;
  */
 public final class ClientMatchState {
     private static final int BANNER_TICKS = 60;
+    /** The last word of a match stays up for longer. */
+    private static final int VERDICT_TICKS = 190;
+    /** A match that has not been heard of for this long is over, or too far away to matter. */
+    private static final int SILENCE = 60;
     private static final int MAX_QUEUED_BANNERS = 4;
     private static final float SLOWEST_PULSE = 0.05F;
     private static final float FASTEST_PULSE = 0.45F;
 
     private static final MatchHudPayload NO_MATCH = new MatchHudPayload(
             MatchPhase.IDLE,
-            new MatchHudPayload.Side(House.KILN, 0),
-            new MatchHudPayload.Side(House.TIDE, 0),
+            new MatchHudPayload.Side(House.KILN, 0, false),
+            new MatchHudPayload.Side(House.TIDE, 0, false),
             0, 0.0F, Optional.empty());
 
     private static final Deque<MatchAnnouncement> QUEUE = new ArrayDeque<>();
@@ -34,12 +39,15 @@ public final class ClientMatchState {
     private static @Nullable MatchAnnouncement banner;
     private static int bannerAge;
     private static float pulse;
+    private static boolean beats;
+    private static int silence;
 
     private ClientMatchState() {
     }
 
     public static void accept(MatchHudPayload payload) {
         match = payload;
+        silence = 0;
         ticksRemaining = payload.ticksRemaining();
         payload.announcement().ifPresent(announcement -> {
             if (QUEUE.size() == MAX_QUEUED_BANNERS) {
@@ -54,16 +62,19 @@ public final class ClientMatchState {
     }
 
     public static void tick() {
+        if (isActive() && ++silence > SILENCE) {
+            accept(new MatchHudPayload(MatchPhase.IDLE, match.home(), match.away(), 0, 0.0F, Optional.empty()));
+        }
         if (match.phase().isTimed() && ticksRemaining > 0) {
             ticksRemaining--;
         }
 
         float proximity = match.straystarProximity();
-        pulse = proximity > 0.0F
-                ? MathHelper.fractionalPart(pulse + MathHelper.lerp(proximity, SLOWEST_PULSE, FASTEST_PULSE))
-                : 0.0F;
+        float next = proximity > 0.0F ? pulse + MathHelper.lerp(proximity, SLOWEST_PULSE, FASTEST_PULSE) : 0.0F;
+        beats = next >= 1.0F;
+        pulse = MathHelper.fractionalPart(next);
 
-        if (banner != null && ++bannerAge >= BANNER_TICKS) {
+        if (banner != null && ++bannerAge >= bannerTicks()) {
             banner = null;
         }
         if (banner == null && !QUEUE.isEmpty()) {
@@ -78,6 +89,8 @@ public final class ClientMatchState {
         QUEUE.clear();
         banner = null;
         pulse = 0.0F;
+        beats = false;
+        silence = 0;
     }
 
     public static boolean isActive() {
@@ -96,13 +109,28 @@ public final class ClientMatchState {
         return match.away();
     }
 
+    /** The House that this player plays for. Empty for those who only watch. */
+    public static Optional<House> ownHouse() {
+        return !isActive() ? Optional.empty() : Stream.of(match.home(), match.away()).filter(MatchHudPayload.Side::isYours).map(MatchHudPayload.Side::house).findFirst();
+    }
+
     /** Whole seconds left in the current phase, rounded up so the clock ends on zero. */
     public static int secondsRemaining() {
         return MathHelper.ceilDiv(ticksRemaining, 20);
     }
 
+    /** Ticks since the clock last went on by a second. */
+    public static float sinceSecond(float tickDelta) {
+        return Math.floorMod(-ticksRemaining, 20) + tickDelta;
+    }
+
     public static float straystarProximity() {
         return match.straystarProximity();
+    }
+
+    /** Whether a beat of the Straystar falls on this tick. */
+    public static boolean isOnBeat() {
+        return beats;
     }
 
     /** Strength of the current Straystar beat: 1 on the beat, fading to 0 before the next. */
@@ -114,8 +142,17 @@ public final class ClientMatchState {
         return Optional.ofNullable(banner);
     }
 
-    /** How far through its time on screen the current banner is, from 0 to 1. */
-    public static float bannerProgress(float tickDelta) {
-        return MathHelper.clamp((bannerAge + tickDelta) / BANNER_TICKS, 0.0F, 1.0F);
+    /** Ticks since the current banner came up. */
+    public static float bannerAge(float tickDelta) {
+        return bannerAge + tickDelta;
+    }
+
+    /** How long the current banner stays, in ticks. */
+    public static int bannerTicks() {
+        return banner != null && isVerdict(banner) ? VERDICT_TICKS : BANNER_TICKS;
+    }
+
+    public static boolean isVerdict(MatchAnnouncement announcement) {
+        return announcement.kind() == MatchAnnouncement.Kind.VICTORY || announcement.kind() == MatchAnnouncement.Kind.DRAW;
     }
 }
