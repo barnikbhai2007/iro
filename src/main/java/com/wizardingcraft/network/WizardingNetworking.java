@@ -20,6 +20,7 @@ import com.wizardingcraft.network.payload.ReleaseSpellPayload;
 import com.wizardingcraft.network.payload.ScrollSpellPayload;
 import com.wizardingcraft.network.payload.SelectSpellPayload;
 import com.wizardingcraft.network.payload.SendPostPayload;
+import com.wizardingcraft.network.payload.SkyMoodPayload;
 import com.wizardingcraft.network.payload.SortingChoicePayload;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.network.payload.SyncWizardDataPayload;
@@ -67,6 +68,7 @@ public final class WizardingNetworking {
         toClient.register(LookThroughPayload.ID, LookThroughPayload.CODEC);
         toClient.register(OpenTravelChartPayload.ID, OpenTravelChartPayload.CODEC);
         toClient.register(OpenPostPayload.ID, OpenPostPayload.CODEC);
+        toClient.register(SkyMoodPayload.ID, SkyMoodPayload.CODEC);
     }
 
     public static void registerServerReceivers() {

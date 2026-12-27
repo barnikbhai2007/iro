@@ -15,10 +15,12 @@ import com.wizardingcraft.network.payload.MatchHudPayload;
 import com.wizardingcraft.network.payload.ReleaseSpellPayload;
 import com.wizardingcraft.network.payload.ScrollSpellPayload;
 import com.wizardingcraft.network.payload.SelectSpellPayload;
+import com.wizardingcraft.network.payload.SkyMoodPayload;
 import com.wizardingcraft.network.payload.SortingChoicePayload;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.network.payload.SyncWizardDataPayload;
 import com.wizardingcraft.network.payload.TidewellTravelPayload;
+import com.wizardingcraft.showcase.CinematicMood;
 import com.wizardingcraft.spell.RuneCircle;
 import com.wizardingcraft.spell.SpellCatalog;
 import com.wizardingcraft.spell.VfxPoint;
@@ -118,6 +120,14 @@ class PayloadCodecTest {
         RegistryByteBuf buf = buffer();
         buf.writeFloat(400.0F).writeFloat(540.0F).writeFloat(Float.NaN).writeBoolean(false).writeBoolean(true);
         assertEquals(new BroomInput(90.0F, -180.0F, 0.0F, false, true), BroomControlPayload.CODEC.decode(buf).input());
+    }
+
+    @Test
+    void theMoodOfTheSkySurvivesTheTrip() {
+        for (CinematicMood mood : CinematicMood.values()) {
+            roundTrip(SkyMoodPayload.CODEC, new SkyMoodPayload(Optional.of(mood)));
+        }
+        roundTrip(SkyMoodPayload.CODEC, new SkyMoodPayload(Optional.empty()));
     }
 
     @Test

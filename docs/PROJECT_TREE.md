@@ -1,7 +1,6 @@
 # Project tree
 
-Everything marked **P1** to **P6** exists. Later phases are the plan, and may split or merge files as
-they are built. Names follow [WORLD_BIBLE.md](WORLD_BIBLE.md).
+The number says in which phase a file was made. Names follow [WORLD_BIBLE.md](WORLD_BIBLE.md).
 
 Code that touches rendering, input or screens lives in `src/client`. Everything else lives in
 `src/main` and runs on dedicated servers too.
@@ -38,6 +37,7 @@ iro/
 │       ├── menus.py                            P2  parchment, spell wheel, HUD, chart, mod icon
 │       ├── fx.py                               P1  the effect textures
 │       ├── data.py                             P2  drops, tags, P3 how magic hurts
+│       ├── recipes.py, advancements.py         P8  what can be made, and the page of advancements
 │       └── lang.py                             P1  every text in the game
 │
 ├── src/main/resources/
@@ -56,7 +56,7 @@ iro/
 │       ├── dimension/  dimension_type/         P6  the Skerry realm
 │       ├── worldgen/biome/                     P6
 │       ├── loot_table/chests/                  P6
-│       └── recipe/  advancement/               P8
+│       └── recipe/  advancement/               P8  generated
 │
 ├── src/main/java/com/wizardingcraft/
 │   ├── WizardingCraft.java                     P1  common entrypoint
@@ -83,7 +83,8 @@ iro/
 │   │       ├── SpellVfxPayload.java            P1  server → client
 │   │       ├── FloatingTextPayload.java        P4  server → client
 │   │       ├── CrowdPayload.java               P5  server → client
-│   │       └── MatchHudPayload.java            P1  server → client
+│   │       ├── MatchHudPayload.java            P1  server → client
+│   │       └── SkyMoodPayload.java             P8  server → client
 │   ├── house/
 │   │   ├── House.java                          P1  the four Houses and their colours
 │   │   ├── HousePointsState.java               P1  saved world-wide points
@@ -113,7 +114,13 @@ iro/
 │   │   ├── ModBlocks.java                      P2  every block and its item
 │   │   ├── ModBlockEntities.java, ModEntities.java                                        P2
 │   │   ├── ModItems.java, ModComponents.java, ModAttributes.java, ModStatusEffects.java   P3
-│   │   └── ModDamageTypes.java, ModTags.java, ModLoot.java                                P3
+│   │   ├── ModDamageTypes.java, ModTags.java, ModLoot.java                                P3
+│   │   └── ModCriteria.java                    P8
+│   ├── advancement/Deed.java, DeedCriterion.java                                          P8  what the game itself does not notice
+│   ├── showcase/
+│   │   ├── Kit.java                            P8  /wiz kit
+│   │   ├── Encounter.java, Stage.java          P8  /wiz boss, and where it happens
+│   │   └── CinematicMood.java, CinematicSky.java                                          P8  /wiz cinematic
 │   ├── loot/RandomLessonLootFunction.java      P3  writes a random spell on a found page
 │   ├── item/
 │   │   ├── WandItem.java, WandKind.java, WandBond.java, WandwrightBoxItem.java            P3
@@ -179,7 +186,7 @@ iro/
 │   │   ├── Site.java                           P6  /wiz spawn academy|market
 │   │   └── SkerryRealm.java                    P4  where the academy's ground is, P6 the realm itself
 │   ├── command/                                P5  /wiz spawn, /wiz galeball, P6 /wiz tp, kindle and house,
-│   │                                           P8 all other branches
+│   │                                           P8 kit, boss and cinematic
 │   └── mixin/                                  P3  held creatures, locks and furnaces, P5 paddle swings,
 │                                                   P6 House gifts, P7 invisibility
 │
@@ -198,6 +205,7 @@ iro/
 │   │   ├── CameraShake.java, ScreenFlash.java, TransientLights.java                       P1
 │   │   ├── ScreenGloom.java, FloatingTexts.java                                           P4
 │   │   ├── AimGuide.java, LastLightSky.java    P5  the way of a throw, the sky of the last half minute
+│   │   ├── sky/                                P8  golden evenings, the river of stars, a sun that glides
 │   │   ├── engine/                             P1  the effects renderer
 │   │   │   ├── FxStage.java, Fx.java               runs and draws everything
 │   │   │   ├── FxCanvas.java                       sprites, ribbons, discs, ground decals, curtains

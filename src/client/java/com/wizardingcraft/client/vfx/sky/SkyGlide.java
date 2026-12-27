@@ -1,4 +1,4 @@
-package com.wizardingcraft.client.vfx;
+package com.wizardingcraft.client.vfx.sky;
 
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.MathHelper;

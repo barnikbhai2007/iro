@@ -46,7 +46,7 @@ public enum Encounter implements StringIdentifiable {
             gloom(world, player.getPos(), 0.5F, 100);
             TOLL.playAt(world, player.getPos());
             for (int number = 0; number < SWARM; number++) {
-                float aside = (number - (SWARM - 1) / 2.0F) * 32.0F;
+                float aside = (number - (SWARM - 1) / 2.0F) * 23.0F;
                 double distance = 12.0 + 2.5 * (number % 2);
                 SpellTimers.after(world, 12 + 10 * number, () -> {
                     Vec3d spot = Stage.before(player, distance, aside).add(0.0, 1.6, 0.0);

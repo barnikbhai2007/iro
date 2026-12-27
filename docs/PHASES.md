@@ -84,3 +84,8 @@ low poly and in Minecraft's own simple style.
 - One creative tab in order: wands, brooms and sport, robes and artifacts, brews and ingredients, academy
   blocks, spawn eggs.
 - Survival recipes, advancements, final build and run checks, and a checklist for filming.
+- `kit` gives nothing twice and loses nothing. `boss spawn` tells you why nobody comes in a peaceful world.
+- `cinematic` glides there in 160 ticks, also between two ticks, and gives back the game rules it found.
+- Low sun turns the light golden, and clear nights show the river of stars, over the Skerry always a little and
+  wherever a sky is held for a shot completely.
+- Every recipe can be laid out on a crafting table without getting in the way of another one.

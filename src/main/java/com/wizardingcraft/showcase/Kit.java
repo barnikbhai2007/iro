@@ -74,7 +74,7 @@ public enum Kit implements StringIdentifiable {
         player.getInventory().selectedSlot = 0;
         player.networkHandler.sendPacket(new UpdateSelectedSlotS2CPacket(0));
         HANDED_OUT.playOn(player);
-        SpellVfx.broadcast(player.getServerWorld(), SpellVfxPayload.builder(VfxType.HELIX, VfxPoint.on(player, 0.0)).colors(0xFFD84D, 0xFFF6C8).intensity(0.8F).ticks(26).build());
+        SpellVfx.broadcast(player.getServerWorld(), SpellVfxPayload.builder(VfxType.HELIX, VfxPoint.on(player, 0.0)).colors(0xFFD84D, 0xFFF6C8).intensity(0.5F).ticks(26).build());
     }
 
     /** Puts all of it into the hotbar in this order. What was there moves into the bag, and nothing is given twice. */

@@ -211,4 +211,26 @@ woodland mansions. Only ancient cities still keep the page for Eclipse Lance.
 
 ## Commands
 
-Everything sits under `/wiz`: `kit`, `spawn`, `tp`, `galeball`, `kindle`, `house`, `boss`, `cinematic`.
+Everything sits under `/wiz`, for operators only.
+
+| Command | Choices |
+|---|---|
+| `kit` | `showcase`, `seeker`, for yourself or for the players you name |
+| `spawn` | `academy`, `market`, `field` |
+| `tp` | `academy`, `hall`, `gallery`, `market`, `field`, `gnarlwood`, `home` |
+| `galeball` | `start solo`, `start multiplayer`, `stop` |
+| `kindle` | for yourself or for the players you name |
+| `house` | `set <house>`, `points <house> add` or `set <number>` |
+| `boss` | `spawn wrecker`, `snuffers` or `saltwyrm`, `dismiss` |
+| `cinematic` | `golden_hour`, `starry_night`, `storm`, `end` |
+
+## What magic is made of
+
+*Star Splinters* are in everything that does magic, copper stands for brass, and *Fogthread* and heather straw hold
+together what flies or hides. Glims, Lesson Pages, heather and the Saltwyrm Fang cannot be made. They are earned, found
+or picked.
+
+## Sky
+
+The evenings of the Skerry are golden, and at midnight a river of stars stands over it from the south-east to the
+north-west, made of squares as large as those of the moon. Stars fall now and then.

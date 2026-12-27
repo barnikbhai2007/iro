@@ -1,10 +1,13 @@
 package com.wizardingcraft.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.wizardingcraft.client.vfx.LastLightSky;
-import com.wizardingcraft.client.vfx.SkyGlide;
+import com.wizardingcraft.client.vfx.sky.SkyGlide;
+import com.wizardingcraft.client.vfx.sky.SkyLook;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LunarWorldView;
 import net.minecraft.world.MutableWorldProperties;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,6 +19,16 @@ abstract class ClientWorldMixin implements LunarWorldView {
     @Override
     public float getSkyAngle(float tickDelta) {
         return getDimension().getSkyAngle(SkyGlide.timeShown(getLunarTime(), tickDelta));
+    }
+
+    @ModifyReturnValue(method = "getSkyColor", at = @At("RETURN"))
+    private Vec3d wizardingcraft$colorSky(Vec3d color, Vec3d cameraPos, float tickDelta) {
+        return SkyLook.sky((ClientWorld) (Object) this, color, tickDelta);
+    }
+
+    @ModifyReturnValue(method = "getCloudsColor", at = @At("RETURN"))
+    private Vec3d wizardingcraft$colorClouds(Vec3d color, float tickDelta) {
+        return SkyLook.clouds((ClientWorld) (Object) this, color, tickDelta);
     }
 
     @WrapOperation(method = "tickTime",

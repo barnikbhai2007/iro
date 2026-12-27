@@ -88,7 +88,8 @@ final class ShowcaseCommand {
 
     private static int dismiss(ServerCommandSource source) throws CommandSyntaxException {
         int gone = Encounter.dismissAll(source.getPlayerOrThrow());
-        source.sendFeedback(() -> Text.translatable(gone == 0 ? "command.wizardingcraft.boss.nobody" : "command.wizardingcraft.boss.dismissed", gone), true);
+        String news = gone == 0 ? "nobody" : gone == 1 ? "dismissed.one" : "dismissed";
+        source.sendFeedback(() -> Text.translatable("command.wizardingcraft.boss." + news, gone), true);
         return gone;
     }
 

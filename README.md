@@ -7,7 +7,8 @@ matches, and keep the lamps lit.
 The setting, names and art are original. [docs/WORLD_BIBLE.md](docs/WORLD_BIBLE.md) describes the
 world and holds every name, colour and number. [docs/PROJECT_TREE.md](docs/PROJECT_TREE.md) lists
 the files and the phase each one belongs to, and [docs/PHASES.md](docs/PHASES.md) says what each
-phase has to deliver.
+phase has to deliver. If you want to film it, start with
+[docs/SHOWCASE_CHECKLIST.md](docs/SHOWCASE_CHECKLIST.md).
 
 ## Build and run
 
@@ -135,9 +136,34 @@ inside, and use a *Ferry Token* on it.
   lance with a bolt of your own to lock wands.
 - **Saltwyrm.** Look away when its eyes light up, or raise a *Mirrorward* and let it see itself.
 
+## Without creative mode
+
+Everything has a recipe, or is found, bought or brewed. As soon as you pick up the main ingredient the recipe
+book shows what it is good for. A way to begin:
+
+1. *Star Splinters* are in everything magical: one gold ingot with four amethyst shards around it.
+2. A splinter with leather and planks makes a *Wandwright's Box*, and with a feather and a stripped oak log a
+   *Driftwood Wand*.
+3. Copper, stone bricks and amethyst make *Tidegate Stone*, and copper with gold nuggets *Ferry Tokens*. That is the
+   way to the Skerry, where heather for brooms grows and the market sells the rest.
+4. The *Lodestar* takes a *Saltwyrm Fang*, a nether star and the three other wands.
+
+The page *Wizarding Craft* among the advancements has 21 things to do.
+
+## For videos
+
+| Command | What it does |
+|---|---|
+| `/wiz kit showcase` | The best wand, broom and all artifacts in your hotbar, all 20 spells learned |
+| `/wiz kit seeker` | Peregrine, Storm Paddle, a Cinder and flying clothes in your House colours |
+| `/wiz cinematic golden_hour`, `starry_night` or `storm` | Sun, stars and weather glide there within eight seconds and stay. `/wiz cinematic end` lets them go |
+| `/wiz boss spawn wrecker`, `snuffers` or `saltwyrm` | A fight begins in front of you. `/wiz boss dismiss` ends it |
+
+They work for operators and in worlds with cheats, like all `/wiz` commands. The bosses leave you alone in creative mode.
+
 ## Redraw the art
 
-Every texture, model, blockstate, block drop and text is made by a script. The results are already in the
+Every texture, model, blockstate, block drop, recipe, advancement and text is made by a script. The results are already in the
 repository, so you only need this after changing the script. It takes a few seconds.
 
 ```sh
@@ -146,7 +172,8 @@ python3 tools/generate_assets.py
 ```
 
 It owns the `textures`, `models`, `blockstates`, `geometry` and `lang` folders inside
-`src/main/resources/assets/wizardingcraft`, and the loot tables and tags inside `src/main/resources/data`.
+`src/main/resources/assets/wizardingcraft`, and the loot tables, recipes, advancements
+and tags inside `src/main/resources/data`.
 Files placed there by hand are deleted on the next run.
 
 ## Settings
@@ -174,4 +201,4 @@ Lightning Flashes*. Both are in the Accessibility settings.
 - [x] **Phase 5.** Brooms and Galeball, with computer players for solo matches
 - [x] **Phase 6.** The academy, the realm, the moving stair, Houses and shops
 - [x] **Phase 7.** Brewing, artifacts and creatures
-- [ ] **Phase 8.** Commands, creative tab, recipes, showcase checklist
+- [x] **Phase 8.** Commands, creative tab, recipes, advancements, showcase checklist

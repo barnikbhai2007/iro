@@ -1,7 +1,10 @@
 package com.wizardingcraft.showcase;
 
 import com.wizardingcraft.WizardingCraft;
+import com.wizardingcraft.network.payload.SkyMoodPayload;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LightningEntity;
@@ -19,6 +22,9 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.PersistentState;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.Optional;
 
 /** Lets sun, stars and weather glide to where a shot needs them, and holds them there until it is over. */
 public final class CinematicSky extends PersistentState {
@@ -53,6 +59,7 @@ public final class CinematicSky extends PersistentState {
 
     public static void registerLifecycle() {
         ServerTickEvents.END_SERVER_TICK.register(server -> get(server).tick(server));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> get(server).tell(List.of(handler.player)));
     }
 
     public @Nullable CinematicMood mood() {
@@ -75,6 +82,7 @@ public final class CinematicSky extends PersistentState {
         calm = SHORTEST_CALM;
         mood = next;
         markDirty();
+        tell(server.getPlayerManager().getPlayerList());
     }
 
     /** Time goes on from where it is, and the weather clears up. @return whether there was anything to end */
@@ -91,7 +99,13 @@ public final class CinematicSky extends PersistentState {
         mood = null;
         glided = GLIDE_TICKS;
         markDirty();
+        tell(server.getPlayerManager().getPlayerList());
         return true;
+    }
+
+    private void tell(List<ServerPlayerEntity> viewers) {
+        SkyMoodPayload news = new SkyMoodPayload(Optional.ofNullable(mood));
+        viewers.stream().filter(viewer -> ServerPlayNetworking.canSend(viewer, SkyMoodPayload.ID)).forEach(viewer -> ServerPlayNetworking.send(viewer, news));
     }
 
     /** Forward or back, whichever is nearer, but never to before the first day. */
