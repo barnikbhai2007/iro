@@ -1,7 +1,7 @@
 package com.wizardingcraft.data;
 
 import com.wizardingcraft.WizardingCraft;
-import com.wizardingcraft.order.MagicOrder;
+import com.wizardingcraft.house.House;
 import com.wizardingcraft.spell.SpellCatalog;
 import com.wizardingcraft.spell.SpellCooldown;
 import net.minecraft.nbt.NbtCompound;
@@ -24,7 +24,7 @@ class WizardDataTest {
     private static final Identifier UNHAND = SpellCatalog.UNHAND.id();
 
     private static WizardData seasoned() {
-        return new WizardData(Optional.of(MagicOrder.COMET), 61.5F, 180.0F, SpellCatalog.allIds(), UNHAND,
+        return new WizardData(Optional.of(House.COMET), 61.5F, 180.0F, SpellCatalog.allIds(), UNHAND,
                 List.of(UNHAND, SpellCatalog.FOGSTEP.id()), Map.of(UNHAND, new SpellCooldown(1_000L, 40)),
                 Optional.of(UUID.randomUUID()), Optional.of(UUID.randomUUID()),
                 Set.of(UUID.randomUUID(), UUID.randomUUID()), 1_000L);
@@ -47,7 +47,7 @@ class WizardDataTest {
         WizardData data = WizardData.createDefault();
         assertEquals(100.0F, data.mana());
         assertEquals(100.0F, data.maxMana());
-        assertEquals(Optional.empty(), data.order());
+        assertEquals(Optional.empty(), data.house());
         assertEquals(5, data.knownSpells().size());
         assertTrue(data.knows(data.selectedSpell()));
         assertFalse(data.knows(SpellCatalog.ECLIPSE_LANCE.id()));
@@ -81,7 +81,7 @@ class WizardDataTest {
         WizardData after = data.refreshed();
         assertEquals(180.0F, after.mana());
         assertTrue(after.cooldowns().isEmpty());
-        assertEquals(data.order(), after.order());
+        assertEquals(data.house(), after.house());
         assertEquals(data.knownSpells(), after.knownSpells());
         assertEquals(data.boundBroom(), after.boundBroom());
     }

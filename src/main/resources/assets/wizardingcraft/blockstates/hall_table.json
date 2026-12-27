@@ -1,0 +1,32 @@
+{
+  "variants": {
+    "axis=x,part=single": {
+      "model": "wizardingcraft:block/hall_table"
+    },
+    "axis=x,part=left": {
+      "model": "wizardingcraft:block/hall_table_left"
+    },
+    "axis=x,part=middle": {
+      "model": "wizardingcraft:block/hall_table_middle"
+    },
+    "axis=x,part=right": {
+      "model": "wizardingcraft:block/hall_table_right"
+    },
+    "axis=z,part=single": {
+      "model": "wizardingcraft:block/hall_table",
+      "y": 90
+    },
+    "axis=z,part=left": {
+      "model": "wizardingcraft:block/hall_table_left",
+      "y": 90
+    },
+    "axis=z,part=middle": {
+      "model": "wizardingcraft:block/hall_table_middle",
+      "y": 90
+    },
+    "axis=z,part=right": {
+      "model": "wizardingcraft:block/hall_table_right",
+      "y": 90
+    }
+  }
+}

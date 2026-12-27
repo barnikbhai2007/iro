@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "wizardingcraft:block/deck_planks_0"
+  }
+}

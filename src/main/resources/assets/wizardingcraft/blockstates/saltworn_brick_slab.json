@@ -1,0 +1,38 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "wizardingcraft:block/saltworn_brick_slab",
+        "weight": 4
+      },
+      {
+        "model": "wizardingcraft:block/saltworn_brick_slab_1",
+        "weight": 2
+      }
+    ],
+    "type=double": [
+      {
+        "model": "wizardingcraft:block/saltworn_bricks_0",
+        "weight": 4
+      },
+      {
+        "model": "wizardingcraft:block/saltworn_bricks_1",
+        "weight": 2
+      },
+      {
+        "model": "wizardingcraft:block/saltworn_bricks_2",
+        "weight": 2
+      }
+    ],
+    "type=top": [
+      {
+        "model": "wizardingcraft:block/saltworn_brick_slab_top",
+        "weight": 4
+      },
+      {
+        "model": "wizardingcraft:block/saltworn_brick_slab_1_top",
+        "weight": 2
+      }
+    ]
+  }
+}

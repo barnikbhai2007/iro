@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "wizardingcraft:block/deck_planks_0",
+    "side": "wizardingcraft:block/deck_planks_0",
+    "top": "wizardingcraft:block/deck_planks_0"
+  }
+}

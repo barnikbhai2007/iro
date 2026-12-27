@@ -1,0 +1,32 @@
+{
+  "variants": {
+    "axis=x,part=single": {
+      "model": "wizardingcraft:block/hall_bench"
+    },
+    "axis=x,part=left": {
+      "model": "wizardingcraft:block/hall_bench_left"
+    },
+    "axis=x,part=middle": {
+      "model": "wizardingcraft:block/hall_bench_middle"
+    },
+    "axis=x,part=right": {
+      "model": "wizardingcraft:block/hall_bench_right"
+    },
+    "axis=z,part=single": {
+      "model": "wizardingcraft:block/hall_bench",
+      "y": 90
+    },
+    "axis=z,part=left": {
+      "model": "wizardingcraft:block/hall_bench_left",
+      "y": 90
+    },
+    "axis=z,part=middle": {
+      "model": "wizardingcraft:block/hall_bench_middle",
+      "y": 90
+    },
+    "axis=z,part=right": {
+      "model": "wizardingcraft:block/hall_bench_right",
+      "y": 90
+    }
+  }
+}

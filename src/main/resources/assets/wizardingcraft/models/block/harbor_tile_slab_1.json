@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "wizardingcraft:block/harbor_tiles_1",
+    "side": "wizardingcraft:block/harbor_tiles_1",
+    "top": "wizardingcraft:block/harbor_tiles_1"
+  }
+}

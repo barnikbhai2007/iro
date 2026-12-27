@@ -3,7 +3,7 @@ package com.wizardingcraft.gametest;
 import com.mojang.authlib.GameProfile;
 import com.wizardingcraft.data.WizardData;
 import com.wizardingcraft.data.WizardDataManager;
-import com.wizardingcraft.order.MagicOrder;
+import com.wizardingcraft.house.House;
 import com.wizardingcraft.spell.SpellCatalog;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -16,7 +16,7 @@ import java.util.UUID;
 public final class WizardDataTests implements FabricGameTest {
     private static WizardData giveProgress(ServerPlayerEntity player) {
         return WizardDataManager.update(player, data -> data
-                .withOrder(MagicOrder.TIDE)
+                .withHouse(House.TIDE)
                 .withSpellsLearned(SpellCatalog.allIds())
                 .withSelectedSpell(SpellCatalog.THRESHER.id())
                 .withMaxMana(150.0F)

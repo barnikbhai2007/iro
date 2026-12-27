@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "wizardingcraft:block/harbor_tiles_0"
+      },
+      {
+        "model": "wizardingcraft:block/harbor_tiles_1"
+      }
+    ]
+  }
+}

@@ -13,19 +13,21 @@ Students keep the lamps lit, and the things that hunt in the dark want them out.
 rope and driftwood. Warm lamplight against teal and violet skies. Silhouettes are round and
 nautical: domes, buoys, bells, sails and spirals.
 
-## The four Orders
+## The four Houses
 
-| Order | Emblem | Base | Shadow | Metal | Highlight | Perk |
+Full names are *House Kiln*, *House Briar*, *House Comet* and *House Tide*.
+
+| House | Mascot | Base | Shadow | Metal | Highlight | Perk |
 |---|---|---|---|---|---|---|
-| **Kiln** | beehive kiln, door ajar | `#C4552D` | `#6E2A1A` | `#E08A4F` | `#FFD3A1` | +15% spell damage, +2 hearts below 50% health |
-| **Briar** | thistle in a ring of thorns | `#5E7A2F` | `#2F4019` | `#B65C9E` | `#F0C2E4` | +20% potion duration, shorter *Thresher* cooldown |
-| **Comet** | comet crossing a sextant arc | `#5A3E9B` | `#2C1D55` | `#D8CFAE` | `#FFF9E0` | +30 max mana, +20% mana regeneration |
-| **Tide** | scallop split by a wave | `#148A8A` | `#0A4549` | `#CFE9E4` | `#F4FFFC` | +25% defence, immune to poison and hunger |
+| **Kiln** | fire salamander climbing out of the flames | `#C4552D` | `#6E2A1A` | `#E08A4F` | `#FFD3A1` | +15% spell damage, +2 hearts below 50% health |
+| **Briar** | hare in a ring of thorns | `#5E7A2F` | `#2F4019` | `#B65C9E` | `#F0C2E4` | +20% potion duration, shorter *Thresher* cooldown |
+| **Comet** | moon moth flying up to a star | `#5A3E9B` | `#2C1D55` | `#D8CFAE` | `#FFF9E0` | +30 max mana, +20% mana regeneration |
+| **Tide** | sea turtle riding a wave | `#148A8A` | `#0A4549` | `#CFE9E4` | `#F4FFFC` | +25% defence, immune to poison and hunger |
 
-**Joining an Order.** The *Kindling Lantern* asks five questions. When the last is answered
-its flame takes the colour of the Order that fits you.
+**Joining a House.** The *Kindling Lantern* asks five questions. When the last is answered
+its flame takes the colour of the House that fits you.
 
-**Order points** are shown in the Lamp Hall by four *Tide-Columns*: glass pipes that fill with
+**House points** are shown in the Lamp Hall by four *Tide-Columns*: glass pipes that fill with
 glowing water as points come in.
 
 ## Materials
@@ -93,7 +95,7 @@ What each one does:
 6. **Safe Harbor** plants a domed lamp-house of light, 7 blocks in radius, for 10 s. Hostile creatures and projectiles stay out, allies inside heal slowly.
 7. **Hearthroar** opens an 8-block fan of furnace flame. Burns for 6 s, lights campfires and furnaces, melts ice.
 8. **Breakwater** throws an arcing jet of seawater. Puts out fires, shoves creatures back, scalds Endermen and Blazes, fills cauldrons.
-9. **Latchlift** turns the tumblers of iron doors, trapdoors, Order doors and locked chests inside widening brass rings.
+9. **Latchlift** turns the tumblers of iron doors, trapdoors, House doors and locked chests inside widening brass rings.
 10. **Stonestill** wraps a target in grey rune bands. No moving, jumping or attacking for 5 s.
 11. **Lantern Whale** calls a whale made of lamplight that breaches forward for 18 blocks. Scatters the undead, deals 30 damage to Snuffers, and clears Darkness and Blindness within 12 blocks.
 12. **Shoreshatter** lobs a white-hot orb that bursts with an expanding ring and a camera kick. 14 area damage. Block damage follows the config and is off inside the academy.
@@ -120,7 +122,7 @@ losing. Clicking faster, or holding the Lodestar, pushes it. The loser is thrown
 
 ## Galeball
 
-Two teams of four race on brooms over a 96 x 56 field ringed by four Order stands.
+Two teams of four race on brooms over a 96 x 56 field ringed by four House stands.
 
 - **Masts and gates.** Each end has one copper mast carrying three octagonal gates stacked like
   lighthouse storeys. They get smaller and worth more as they climb: low gate 5 points, middle
@@ -143,17 +145,17 @@ Positions: two *Runners*, one *Gatekeeper*, one *Stargazer*.
 | causeway | The Causeway | Arched stone approach over the surf, lined with brass braziers |
 | lamp_hall | The Lamp Hall | Four long tables under 24 drifting glass floats and a tideglass vault that shows an aurora through moving water |
 | clockwork_stair | The Clockwork Stair | Three brass bridge-arms that swing around the lamp shaft every 20 s and join different floors |
-| kiln_loft | Kiln Loft | Kiln quarters, behind a furnace door |
-| briar_glasshouse | Briar Glasshouse | Briar quarters, behind a living thorn gate |
-| comet_observatory | Comet Observatory | Comet quarters, behind an astrolabe lock |
-| tide_cellars | Tide Cellars | Tide quarters, behind a curtain of falling water |
+| kiln_loft | Kiln Loft | Kiln common room, behind a furnace door |
+| briar_glasshouse | Briar Glasshouse | Briar common room, behind a living thorn gate |
+| comet_observatory | Comet Observatory | Comet common room, behind an astrolabe lock |
+| tide_cellars | Tide Cellars | Tide common room, behind a curtain of falling water |
 | duelling_deck | The Duelling Deck | A ship's deck raised on trestles, with an *Old Figurehead* to practise on |
 | stillroom | The Stillroom | Cauldrons, drying racks and the brewing master |
 | lantern_gallery | The Lantern Gallery | The top of the lighthouse: the Great Lamp and a brass telescope |
 | wickmarket | Wickmarket | Harbour street of shops. Trade is in *Glims*, brass-rimmed pearl coins |
 | gnarlwood | The Gnarlwood | Wind-bent forest on the far stack |
 
-Shopkeepers: **Maren Oake**, wandwright, and **Captain Ysolde Gannet**, brooms and match gear.
+Keepers: **Maren Oake**, wandwright. **Captain Ysolde Gannet**, brooms and match gear. **Tobiah Fenn**, brewing master.
 
 ## Brews
 
@@ -189,4 +191,4 @@ Shopkeepers: **Maren Oake**, wandwright, and **Captain Ysolde Gannet**, brooms a
 
 ## Commands
 
-Everything sits under `/wiz`: `kit`, `spawn`, `tp`, `galeball`, `kindle`, `order`, `boss`, `cinematic`.
+Everything sits under `/wiz`: `kit`, `spawn`, `tp`, `galeball`, `kindle`, `house`, `boss`, `cinematic`.

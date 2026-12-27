@@ -67,7 +67,8 @@ processResources {
 tasks.withType(JavaCompile).configureEach {
     options.release = 21
     options.encoding = 'UTF-8'
-    options.compilerArgs.addAll(['-Xlint:all', '-Xlint:-processing', '-Xlint:-classfile', '-Xlint:-serial'])
+    // this-escape is off because every block sets its default state in its constructor, as the game does.
+    options.compilerArgs.addAll(['-Xlint:all', '-Xlint:-processing', '-Xlint:-classfile', '-Xlint:-serial', '-Xlint:-this-escape'])
 }
 
 java {

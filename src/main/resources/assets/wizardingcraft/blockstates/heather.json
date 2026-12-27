@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "wizardingcraft:block/heather_0"
+      },
+      {
+        "model": "wizardingcraft:block/heather_1"
+      }
+    ]
+  }
+}

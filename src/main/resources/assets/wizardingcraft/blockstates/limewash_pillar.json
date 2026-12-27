@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "wizardingcraft:block/limewash_pillar_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "wizardingcraft:block/limewash_pillar"
+    },
+    "axis=z": {
+      "model": "wizardingcraft:block/limewash_pillar_horizontal",
+      "x": 90
+    }
+  }
+}

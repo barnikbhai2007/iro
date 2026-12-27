@@ -1,8 +1,8 @@
 package com.wizardingcraft.gametest;
 
 import com.wizardingcraft.data.WizardDataManager;
-import com.wizardingcraft.order.MagicOrder;
-import com.wizardingcraft.order.OrderPointsState;
+import com.wizardingcraft.house.House;
+import com.wizardingcraft.house.HousePointsState;
 import com.wizardingcraft.sorting.SortingService;
 import com.wizardingcraft.travel.Tidewell;
 import com.wizardingcraft.travel.TidewellNetwork;
@@ -22,7 +22,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-/** Sorting, Order points and tidewell travel. */
+/** Sorting, House points and tidewell travel. */
 public final class SkerrywickServiceTests implements FabricGameTest {
     private static final List<Integer> TIDE_ANSWERS = List.of(3, 2, 0, 1, 2);
     private static final List<Integer> KILN_ANSWERS = List.of(0, 1, 3, 2, 0);
@@ -31,32 +31,32 @@ public final class SkerrywickServiceTests implements FabricGameTest {
     public void answersOnlyCountDuringACeremony(TestContext context) {
         ServerPlayerEntity player = TestPlayers.join(context);
         SortingService.handleAnswers(player, TIDE_ANSWERS);
-        context.assertEquals(WizardDataManager.get(player).order(), Optional.empty(), "Order without a ceremony");
+        context.assertEquals(WizardDataManager.get(player).house(), Optional.empty(), "House without a ceremony");
 
         SortingService.beginCeremony(player);
         SortingService.handleAnswers(player, List.of(0, 0, 0, 0, 9));
-        context.assertEquals(WizardDataManager.get(player).order(), Optional.empty(), "Order after invalid answers");
+        context.assertEquals(WizardDataManager.get(player).house(), Optional.empty(), "House after invalid answers");
         SortingService.handleAnswers(player, TIDE_ANSWERS);
-        context.assertEquals(WizardDataManager.get(player).order(), Optional.of(MagicOrder.TIDE), "Order after the ceremony");
+        context.assertEquals(WizardDataManager.get(player).house(), Optional.of(House.TIDE), "House after the ceremony");
 
         SortingService.handleAnswers(player, KILN_ANSWERS);
-        context.assertEquals(WizardDataManager.get(player).order(), Optional.of(MagicOrder.TIDE), "Order after answering again");
+        context.assertEquals(WizardDataManager.get(player).house(), Optional.of(House.TIDE), "House after answering again");
         TestPlayers.leave(player);
         context.complete();
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
-    public void orderPointsStayInRangeAndAreSaved(TestContext context) {
+    public void housePointsStayInRangeAndAreSaved(TestContext context) {
         MinecraftServer server = context.getWorld().getServer();
-        context.assertEquals(OrderPointsState.set(server, MagicOrder.BRIAR, 250), 250, "points after set");
-        context.assertEquals(OrderPointsState.add(server, MagicOrder.BRIAR, -900), 0, "points after a large deduction");
-        context.assertEquals(OrderPointsState.add(server, MagicOrder.BRIAR, Integer.MAX_VALUE), OrderPointsState.MAX_POINTS,
+        context.assertEquals(HousePointsState.set(server, House.BRIAR, 250), 250, "points after set");
+        context.assertEquals(HousePointsState.add(server, House.BRIAR, -900), 0, "points after a large deduction");
+        context.assertEquals(HousePointsState.add(server, House.BRIAR, Integer.MAX_VALUE), HousePointsState.MAX_POINTS,
                 "points after a huge award");
-        context.assertTrue(OrderPointsState.get(server).isDirty(), "points should be marked for saving");
+        context.assertTrue(HousePointsState.get(server).isDirty(), "points should be marked for saving");
 
-        NbtCompound saved = OrderPointsState.get(server).writeNbt(new NbtCompound(), server.getRegistryManager());
-        context.assertEquals(saved.getInt("briar"), OrderPointsState.MAX_POINTS, "saved points");
-        OrderPointsState.set(server, MagicOrder.BRIAR, 0);
+        NbtCompound saved = HousePointsState.get(server).writeNbt(new NbtCompound(), server.getRegistryManager());
+        context.assertEquals(saved.getInt("briar"), HousePointsState.MAX_POINTS, "saved points");
+        HousePointsState.set(server, House.BRIAR, 0);
         context.complete();
     }
 
@@ -110,7 +110,7 @@ public final class SkerrywickServiceTests implements FabricGameTest {
 
         context.runAtTick(3, () -> {
             SortingService.handleAnswers(player, TIDE_ANSWERS);
-            context.assertEquals(WizardDataManager.get(player).order(), Optional.empty(), "Order after leaving mid-ceremony");
+            context.assertEquals(WizardDataManager.get(player).house(), Optional.empty(), "House after leaving mid-ceremony");
             Vec3d before = player.getPos();
             TidewellTravelService.travel(player, there.id());
             context.assertEquals(player.getPos(), before, "position after leaving an open well");

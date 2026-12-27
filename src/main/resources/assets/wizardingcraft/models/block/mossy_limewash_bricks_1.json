@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "wizardingcraft:block/mossy_limewash_bricks_1"
+  }
+}

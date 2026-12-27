@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "part=lower": {
+      "model": "wizardingcraft:block/tide_tide_column_lower"
+    },
+    "part=middle": {
+      "model": "wizardingcraft:block/tide_tide_column_middle"
+    },
+    "part=upper": {
+      "model": "wizardingcraft:block/tide_tide_column_upper"
+    }
+  }
+}

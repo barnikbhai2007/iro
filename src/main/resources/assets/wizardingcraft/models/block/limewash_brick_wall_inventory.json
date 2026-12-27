@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "wizardingcraft:block/limewash_bricks_0"
+  }
+}

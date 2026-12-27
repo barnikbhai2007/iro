@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "wizardingcraft:block/harbor_tile_slab"
+      },
+      {
+        "model": "wizardingcraft:block/harbor_tile_slab_1"
+      }
+    ],
+    "type=double": [
+      {
+        "model": "wizardingcraft:block/harbor_tiles_0"
+      },
+      {
+        "model": "wizardingcraft:block/harbor_tiles_1"
+      }
+    ],
+    "type=top": [
+      {
+        "model": "wizardingcraft:block/harbor_tile_slab_top"
+      },
+      {
+        "model": "wizardingcraft:block/harbor_tile_slab_1_top"
+      }
+    ]
+  }
+}

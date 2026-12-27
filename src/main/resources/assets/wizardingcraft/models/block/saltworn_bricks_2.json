@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "wizardingcraft:block/saltworn_bricks_2"
+  }
+}

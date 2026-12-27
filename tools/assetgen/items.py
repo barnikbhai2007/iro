@@ -1,0 +1,28 @@
+"""Every item that is not a block: sculpted wands, brooms and gear, and flat 16x16 icons."""
+from . import gear, icons, wands
+from .displays import BROOM, TOOL, TRINKET, WAND
+
+ID = 'wizardingcraft:item/'
+
+# Icons that lie on top of another one, so that the game can tint them on their own.
+LAYERS = {'lesson_page_sign': 'lesson_page'}
+
+# Poses of single trinkets that differ from the common ones.
+SPECIAL = getattr(gear, 'POSES', {})
+
+
+def write(out):
+    for name, build in wands.WANDS.items():
+        out.model(f'item/{name}', build, (), WAND, True)
+    for name, build in gear.BROOMS.items():
+        out.model(f'item/{name}', build, (), BROOM, True)
+    for name, build in gear.TOOLS.items():
+        out.model(f'item/{name}', build, (), TOOL, True)
+    for name, build in gear.TRINKETS.items():
+        out.model(f'item/{name}', build, (), SPECIAL.get(name, TRINKET), True)
+    for name, image in icons.every().items():
+        out.image(f'textures/item/{name}', image)
+        if name not in LAYERS:
+            layers = [name, *(top for top, under in LAYERS.items() if under == name)]
+            out.json(f'models/item/{name}', {'parent': 'minecraft:item/generated',
+                                             'textures': {f'layer{n}': ID + layer for n, layer in enumerate(layers)}})

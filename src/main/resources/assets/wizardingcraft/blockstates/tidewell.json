@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "wizardingcraft:block/tidewell"
+    },
+    "lit=true": {
+      "model": "wizardingcraft:block/tidewell_lit"
+    }
+  }
+}

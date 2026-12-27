@@ -13,7 +13,9 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LightType;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Runs every effect and loose particle, and draws them after the clouds and the weather. Drawn any
@@ -28,6 +30,7 @@ public final class FxStage {
     private static final FxCanvas CANVAS = new FxCanvas();
     private static final List<Fx> EFFECTS = new ArrayList<>();
     private static final List<FxParticle> PARTICLES = new ArrayList<>();
+    private static final Map<Object, Sketch> SKETCHES = new LinkedHashMap<>();
     private static int age;
 
     private FxStage() {
@@ -39,6 +42,20 @@ public final class FxStage {
         } else {
             effect.stop();
         }
+    }
+
+    /** Something that is drawn for a single frame. */
+    @FunctionalInterface
+    public interface Sketch {
+        void draw(FxCanvas canvas);
+    }
+
+    /**
+     * Draws something in this frame only, for blocks and creatures that glow. A shader pack may draw
+     * the world twice, once from the sun for the shadows, so each owner gets one sketch per frame.
+     */
+    public static void sketch(Object owner, Sketch sketch) {
+        SKETCHES.put(owner, sketch);
     }
 
     static void add(FxParticle particle) {
@@ -61,11 +78,13 @@ public final class FxStage {
 
     public static void render(WorldRenderContext context) {
         WandTip.setWorldViewScale(context.projectionMatrix().m11());
-        if (EFFECTS.isEmpty() && PARTICLES.isEmpty()) {
+        if (EFFECTS.isEmpty() && PARTICLES.isEmpty() && SKETCHES.isEmpty()) {
             return;
         }
         float tickDelta = context.tickCounter().getTickDelta(false);
         CANVAS.begin(context.camera(), tickDelta, age + tickDelta, daylight(context));
+        SKETCHES.values().forEach(sketch -> sketch.draw(CANVAS));
+        SKETCHES.clear();
         EFFECTS.forEach(effect -> effect.draw(CANVAS));
         PARTICLES.forEach(particle -> particle.draw(CANVAS));
         CANVAS.finish();
@@ -80,6 +99,7 @@ public final class FxStage {
     public static void reset() {
         EFFECTS.clear();
         PARTICLES.clear();
+        SKETCHES.clear();
         Debris.clear();
     }
 

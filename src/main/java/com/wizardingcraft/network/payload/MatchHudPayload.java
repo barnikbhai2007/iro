@@ -3,7 +3,7 @@ package com.wizardingcraft.network.payload;
 import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.galeball.MatchAnnouncement;
 import com.wizardingcraft.galeball.MatchPhase;
-import com.wizardingcraft.order.MagicOrder;
+import com.wizardingcraft.house.House;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -39,9 +39,9 @@ public record MatchHudPayload(
             MatchHudPayload::new);
 
     /** One team and its score. */
-    public record Side(MagicOrder order, int score) {
+    public record Side(House house, int score) {
         public static final PacketCodec<ByteBuf, Side> PACKET_CODEC = PacketCodec.tuple(
-                MagicOrder.PACKET_CODEC, Side::order,
+                House.PACKET_CODEC, Side::house,
                 PacketCodecs.VAR_INT, Side::score,
                 Side::new);
     }

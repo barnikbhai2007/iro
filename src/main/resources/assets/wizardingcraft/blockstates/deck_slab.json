@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "wizardingcraft:block/deck_slab"
+      },
+      {
+        "model": "wizardingcraft:block/deck_slab_1"
+      }
+    ],
+    "type=double": [
+      {
+        "model": "wizardingcraft:block/deck_planks_0"
+      },
+      {
+        "model": "wizardingcraft:block/deck_planks_1"
+      },
+      {
+        "model": "wizardingcraft:block/deck_planks_2"
+      }
+    ],
+    "type=top": [
+      {
+        "model": "wizardingcraft:block/deck_slab_top"
+      },
+      {
+        "model": "wizardingcraft:block/deck_slab_1_top"
+      }
+    ]
+  }
+}

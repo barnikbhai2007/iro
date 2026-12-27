@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "base=false": {
+      "model": "wizardingcraft:block/galeball_mast"
+    },
+    "base=true": {
+      "model": "wizardingcraft:block/galeball_mast_base"
+    }
+  }
+}

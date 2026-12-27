@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "wizardingcraft:block/brass_lamp"
+    },
+    "hanging=true": {
+      "model": "wizardingcraft:block/brass_lamp_hanging"
+    }
+  }
+}

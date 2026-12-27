@@ -1,4 +1,6 @@
 """Noise and image maths shared by everything that paints pixels. All of it is deterministic."""
+from functools import lru_cache
+
 import numpy as np
 
 TAU = np.pi * 2.0
@@ -46,12 +48,17 @@ def perlin(u, v, period_x, period_y, seed):
     return lerp(top, bottom, sy) * 1.5
 
 
-def perlin3(x, y, z, seed):
-    """Gradient noise over three free coordinates, for animation frames. Does not tile."""
-    size = 64
-    rng = np.random.default_rng(seed)
-    grads = rng.normal(size=(size, size, size, 3))
-    grads /= np.linalg.norm(grads, axis=-1, keepdims=True)
+def _slopes(size, seed):
+    grads = np.random.default_rng(seed).normal(size=(size, size, size, 3))
+    return grads / np.linalg.norm(grads, axis=-1, keepdims=True)
+
+
+_few_slopes = lru_cache(maxsize=96)(_slopes)
+
+
+def perlin3(x, y, z, seed, size=64):
+    """Gradient noise over three free coordinates. Repeats every `size` units. Small sizes are kept for reuse."""
+    grads = _few_slopes(size, seed) if size <= 32 else _slopes(size, seed)
     x0, y0, z0 = (np.floor(c).astype(int) for c in (x, y, z))
     fx, fy, fz = x - x0, y - y0, z - z0
 

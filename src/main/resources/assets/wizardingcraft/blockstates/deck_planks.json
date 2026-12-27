@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "wizardingcraft:block/deck_planks_0"
+      },
+      {
+        "model": "wizardingcraft:block/deck_planks_1"
+      },
+      {
+        "model": "wizardingcraft:block/deck_planks_2"
+      }
+    ]
+  }
+}

@@ -65,10 +65,10 @@ iro/
 │   │       ├── SyncWizardDataPayload.java      P1  server → client
 │   │       ├── SpellVfxPayload.java            P1  server → client
 │   │       └── MatchHudPayload.java            P1  server → client
-│   ├── order/
-│   │   ├── MagicOrder.java                     P1  the four Orders and their colours
-│   │   ├── OrderPointsState.java               P1  saved world-wide points
-│   │   └── OrderPerks.java                     P6
+│   ├── house/
+│   │   ├── House.java                     P1  the four Houses and their colours
+│   │   ├── HousePointsState.java               P1  saved world-wide points
+│   │   └── HousePerks.java                     P6
 │   ├── sorting/
 │   │   ├── SortingQuiz.java                    P1  scoring
 │   │   ├── SortingService.java                 P1  ceremony rules
@@ -90,7 +90,7 @@ iro/
 │   ├── item/
 │   │   ├── WandItem.java, WandKind.java, WandwrightBoxItem.java                           P3
 │   │   ├── BroomItem.java, CinderItem.java, StormPaddleItem.java                          P5
-│   │   ├── OrderRobesItem.java, KindlingLanternItem.java, FerryTokenItem.java             P6
+│   │   ├── HouseRobesItem.java, KindlingLanternItem.java, FerryTokenItem.java             P6
 │   │   └── artifact/                           P7  Fogweave Mantle, Soundings Chart, Ebbglass,
 │   │                                               Moonsalt, Glimjar
 │   ├── effect/                                 P4  Bleeding, Stonestill, Rimebound, Tomfoolery
@@ -113,7 +113,7 @@ iro/
 │   │   ├── Tidewell.java, TidewellNetwork.java, TidewellTravelService.java                P1
 │   │   └── TidegatePortal.java                 P6
 │   ├── block/                                  P6  glass floats, tideglass, braziers, banners,
-│   │   │                                           Order doors, Tide-Columns, lectern, telescope
+│   │   │                                           House doors, Tide-Columns, lectern, telescope
 │   │   └── brewing/                            P7  Magical Cauldron, tidewell basin
 │   ├── brewing/                                P7  cauldron recipes and the five brews
 │   ├── world/

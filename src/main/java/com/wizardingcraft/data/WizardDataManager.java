@@ -2,7 +2,7 @@ package com.wizardingcraft.data;
 
 import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.network.payload.SyncWizardDataPayload;
-import com.wizardingcraft.order.OrderPointsState;
+import com.wizardingcraft.house.HousePointsState;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -68,7 +68,7 @@ public final class WizardDataManager {
         }
     }
 
-    /** Schedules a sync for everyone, for shared values such as Order points. */
+    /** Schedules a sync for everyone, for shared values such as House points. */
     public static void markEveryoneDirty(MinecraftServer server) {
         server.getPlayerManager().getPlayerList().forEach(player -> DIRTY.add(player.getUuid()));
     }
@@ -78,7 +78,7 @@ public final class WizardDataManager {
         DIRTY.remove(player.getUuid());
         if (ServerPlayNetworking.canSend(player, SyncWizardDataPayload.ID)) {
             ServerPlayNetworking.send(player, SyncWizardDataPayload.of(
-                    get(player), OrderPointsState.get(player.server).totals(), player.getWorld().getTime()));
+                    get(player), HousePointsState.get(player.server).totals(), player.getWorld().getTime()));
         }
     }
 

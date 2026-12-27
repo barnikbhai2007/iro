@@ -7,7 +7,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 
 /**
- * The fixed numbers of one spell. Wand and Order bonuses are applied on top when it is cast.
+ * The fixed numbers of one spell. Wand and House bonuses are applied on top when it is cast.
  *
  * @param manaCost       mana taken when the cast begins
  * @param manaPerSecond  upkeep while channelled, zero for every other mode

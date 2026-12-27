@@ -1,0 +1,43 @@
+{
+  "textures": {
+    "veil": "wizardingcraft:block/tidegate_veil",
+    "particle": "wizardingcraft:block/tidegate_veil"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        6.5
+      ],
+      "to": [
+        16,
+        16,
+        9.5
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#veil",
+          "tintindex": 15
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#veil",
+          "tintindex": 15
+        }
+      }
+    }
+  ]
+}

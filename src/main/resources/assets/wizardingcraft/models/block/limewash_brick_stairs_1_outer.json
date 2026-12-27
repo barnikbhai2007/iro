@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "wizardingcraft:block/limewash_bricks_1",
+    "side": "wizardingcraft:block/limewash_bricks_1",
+    "top": "wizardingcraft:block/limewash_bricks_1"
+  }
+}

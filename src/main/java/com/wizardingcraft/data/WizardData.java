@@ -2,7 +2,7 @@ package com.wizardingcraft.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.wizardingcraft.order.MagicOrder;
+import com.wizardingcraft.house.House;
 import com.wizardingcraft.spell.SpellCatalog;
 import com.wizardingcraft.spell.SpellCooldown;
 import net.minecraft.util.Identifier;
@@ -33,7 +33,7 @@ import java.util.function.UnaryOperator;
  * @param lastCastAt       world time of the last cast, which delays mana regeneration
  */
 public record WizardData(
-        Optional<MagicOrder> order,
+        Optional<House> house,
         float mana,
         float maxMana,
         Set<Identifier> knownSpells,
@@ -52,7 +52,7 @@ public record WizardData(
     private static final Codec<Set<UUID>> UUID_SET_CODEC = setOf(Uuids.INT_STREAM_CODEC);
 
     public static final Codec<WizardData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            MagicOrder.CODEC.optionalFieldOf("order").forGetter(WizardData::order),
+            House.CODEC.optionalFieldOf("house").forGetter(WizardData::house),
             Codec.FLOAT.optionalFieldOf("mana", BASE_MAX_MANA).forGetter(WizardData::mana),
             Codec.FLOAT.optionalFieldOf("max_mana", BASE_MAX_MANA).forGetter(WizardData::maxMana),
             ID_SET_CODEC.optionalFieldOf("known_spells", SpellCatalog.starterIds()).forGetter(WizardData::knownSpells),
@@ -90,12 +90,12 @@ public record WizardData(
         return cooldown != null && cooldown.isActive(now);
     }
 
-    public WizardData withOrder(MagicOrder order) {
-        return edit(draft -> draft.order(Optional.of(order)));
+    public WizardData withHouse(House house) {
+        return edit(draft -> draft.house(Optional.of(house)));
     }
 
-    public WizardData withoutOrder() {
-        return edit(draft -> draft.order(Optional.empty()));
+    public WizardData withoutHouse() {
+        return edit(draft -> draft.house(Optional.empty()));
     }
 
     /** Clamped to the player's maximum. */
@@ -180,7 +180,7 @@ public record WizardData(
 
     /** Mutable copy used to change a few fields without repeating all eleven. */
     private static final class Draft {
-        private Optional<MagicOrder> order;
+        private Optional<House> house;
         private float mana;
         private float maxMana;
         private Set<Identifier> knownSpells;
@@ -193,7 +193,7 @@ public record WizardData(
         private long lastCastAt;
 
         private Draft(WizardData source) {
-            this.order = source.order;
+            this.house = source.house;
             this.mana = source.mana;
             this.maxMana = source.maxMana;
             this.knownSpells = source.knownSpells;
@@ -206,8 +206,8 @@ public record WizardData(
             this.lastCastAt = source.lastCastAt;
         }
 
-        private Draft order(Optional<MagicOrder> value) {
-            this.order = value;
+        private Draft house(Optional<House> value) {
+            this.house = value;
             return this;
         }
 
@@ -262,7 +262,7 @@ public record WizardData(
         }
 
         private WizardData build() {
-            return new WizardData(order, mana, maxMana, knownSpells, selectedSpell, favoriteSpells, cooldowns,
+            return new WizardData(house, mana, maxMana, knownSpells, selectedSpell, favoriteSpells, cooldowns,
                     boundBroom, boundWand, knownTidewells, lastCastAt);
         }
     }

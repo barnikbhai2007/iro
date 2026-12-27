@@ -3,7 +3,7 @@ package com.wizardingcraft.client.state;
 import com.wizardingcraft.galeball.MatchAnnouncement;
 import com.wizardingcraft.galeball.MatchPhase;
 import com.wizardingcraft.network.payload.MatchHudPayload;
-import com.wizardingcraft.order.MagicOrder;
+import com.wizardingcraft.house.House;
 import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,8 +23,8 @@ public final class ClientMatchState {
 
     private static final MatchHudPayload NO_MATCH = new MatchHudPayload(
             MatchPhase.IDLE,
-            new MatchHudPayload.Side(MagicOrder.KILN, 0),
-            new MatchHudPayload.Side(MagicOrder.TIDE, 0),
+            new MatchHudPayload.Side(House.KILN, 0),
+            new MatchHudPayload.Side(House.TIDE, 0),
             0, 0.0F, Optional.empty());
 
     private static final Deque<MatchAnnouncement> QUEUE = new ArrayDeque<>();

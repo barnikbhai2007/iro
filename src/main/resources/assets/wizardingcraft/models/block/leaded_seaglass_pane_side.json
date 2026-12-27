@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_side",
+  "textures": {
+    "pane": "wizardingcraft:block/leaded_seaglass",
+    "edge": "wizardingcraft:block/brass_plating"
+  }
+}

@@ -1,29 +1,36 @@
-"""Textures for the spell effects renderer.
+"""Textures for the spell effects renderer, in the same pixel style as everything else.
 
-Most are plain white with the picture in the alpha channel, so one texture serves every spell and the
-game tints it. They are smooth and high resolution on purpose: light has no pixels.
+Most are white with the picture in the alpha channel, so one texture serves every spell and the game tints it.
+Bare light (glow, haze, shafts, the dark screen edge) is smooth. Whatever has a shape is made of pixels, with only
+a few steps of brightness.
 """
+import math
+
 import numpy as np
-from PIL import Image, ImageDraw
 
-from .noise import (TAU, blur, fbm, fbm3, grid, lerp, perlin, polar, ridged, smoothstep, worley)
+from .color import EMBER, Ramp
+from .noise import TAU, fbm, grid, perlin, polar, ridged, smoothstep, worley
+from .sprites import picture, sprite
 
-
-def white(alpha):
-    """A white texture whose alpha is the given 0 to 1 array."""
-    alpha = np.clip(alpha, 0.0, 1.0)
-    # A hair of noise hides the banding that eight bits would otherwise show in long gradients.
-    dither = np.random.default_rng(1).random(alpha.shape) - 0.5
-    a = np.clip(np.rint(alpha * 255 + dither * (alpha > 0.004)), 0, 255).astype(np.uint8)
-    rgba = np.full(alpha.shape + (4,), 255, np.uint8)
-    rgba[..., 3] = a
-    return Image.fromarray(rgba, 'RGBA')
+GREYS = Ramp('#303030', '#6A6A6A', '#969696', '#C4C4C4', '#FFFFFF', '#FFFFFF')
 
 
-def colored(rgb, alpha):
-    rgba = np.concatenate([np.clip(rgb, 0, 1), np.clip(alpha, 0, 1)[..., None]], -1)
-    return Image.fromarray(np.rint(rgba * 255).astype(np.uint8), 'RGBA')
+def light(alpha, steps=None):
+    """A white picture whose alpha is the given 0 to 1 array, smooth or in a few steps."""
+    alpha = np.clip(alpha, 0, 1)
+    if steps:
+        alpha = np.round(alpha * steps) / steps
+    return picture(np.dstack([np.ones(alpha.shape + (3,)), alpha]))
 
+
+def middle(width, height=None):
+    """Pixel positions counted from the middle of the picture, x to the right and y down."""
+    height = height or width
+    y, x = np.mgrid[0:height, 0:width] + 0.5
+    return x - width / 2, y - height / 2
+
+
+# ---------------------------------------------------------------- light
 
 def falloff(r, tightness):
     """Bright pinpoint with a long faint skirt that reaches exactly zero at r = 1, like real light."""
@@ -31,638 +38,413 @@ def falloff(r, tightness):
     return np.clip((1.0 / (1.0 + (r / tightness) ** 2) - edge) / (1.0 - edge), 0, 1)
 
 
-# ---------------------------------------------------------------- light
-
 def glow():
-    r, _, _, _ = polar(256)
-    return white(falloff(r, 0.2) * smoothstep(1.0, 0.55, r) ** 0.6)
+    r, _, _, _ = polar(128)
+    return light(falloff(r, 0.2) * smoothstep(1.0, 0.55, r) ** 0.6)
 
 
 def soft():
     """Wide even haze, for lighting up fog and the area around a flame."""
-    r, _, _, _ = polar(256)
-    return white(np.clip(1 - r, 0, 1) ** 2.2)
+    r, _, _, _ = polar(128)
+    return light(np.clip(1 - r, 0, 1) ** 2.2)
 
 
-def flare():
-    size = 512
-    r, angle, x, y = polar(size)
-    out = falloff(r, 0.09) * 1.1
+def shaft():
+    """A beam of light seen from the side, for columns. Fades upward."""
+    u, v = grid(32, 128)
+    s = np.abs(u * 2 - 1)
+    return light(np.exp(-(s / 0.38) ** 2) * smoothstep(1.0, 0.7, s) * smoothstep(0.0, 0.55, v) * smoothstep(1.0, 0.93, v))
 
-    def spike(px, py, reach, width):
-        along, across = np.abs(px), np.abs(py)
-        fade = np.clip(1 - along / reach, 0, 1) ** 2.4
-        return fade * np.exp(-(across / (width * (0.15 + fade))) ** 1.4)
 
-    out += spike(x, y, 1.0, 0.02) + 0.8 * spike(y, x, 0.8, 0.018)
-    dx, dy = (x + y) * np.sqrt(0.5), (x - y) * np.sqrt(0.5)
-    out += 0.4 * (spike(dx, dy, 0.5, 0.013) + spike(dy, dx, 0.5, 0.013))
-    turn = angle / TAU + 0.5
-    rays = np.clip(perlin(turn, np.zeros_like(turn) + 0.3, 46, 1, 5) + 0.15, 0, 1) ** 2
-    out += rays * np.clip(1 - r / 0.75, 0, 1) ** 2.2 * 0.5
-    out += np.exp(-((r - 0.42) / 0.018) ** 2) * 0.05
-    return white(out * smoothstep(1.0, 0.85, r))
+def vignette():
+    u, v = grid(256, 144)
+    edge = np.clip((np.abs(u * 2 - 1) ** 3.2 + np.abs(v * 2 - 1) ** 3.2) ** (1 / 3.2), 0, 1.3)
+    return light(smoothstep(0.42, 1.16, edge) ** 1.5)
+
+
+def flare(size=32):
+    """A star of light: four long rays, four short ones and a solid middle."""
+    x, y = middle(size)
+    r = np.hypot(x, y)
+    out = np.select([r < 3.2, r < 5.2, r < 7.4], [1.0, 0.6, 0.25], 0.0)
+    slant_x, slant_y = (x + y) * math.sqrt(0.5), (x - y) * math.sqrt(0.5)
+    for along, across, reach, wide in ((x, y, 16, 3.0), (y, x, 16, 3.0), (slant_x, slant_y, 9, 2.2), (slant_y, slant_x, 9, 2.2)):
+        thin = wide * np.clip(1 - np.abs(along) / reach, 0, 1)
+        out = np.maximum(out, np.select([np.abs(across) < thin * 0.6, np.abs(across) < thin], [1.0, 0.5], 0.0))
+    return light(out)
 
 
 def spark():
     """A comet: hot head at the right, tapering tail to the left. Stretched along its velocity."""
-    u, v = grid(256, 64)
-    y = np.abs(v * 2 - 1)
-    head = 0.86
-    behind = np.clip(u / head, 0, 1)
-    width = 0.04 + 0.34 * behind ** 2.2
-    tail = np.exp(-(y / width) ** 2) * behind ** 1.8 * smoothstep(0.99, head, u)
-    ball = falloff(np.hypot((u - head) * 7.0, y), 0.35)
-    return white(np.maximum(tail, ball) * smoothstep(0.0, 0.1, u))
-
-
-def shaft():
-    """A beam of light seen from the side, for columns and god rays. Fades upward."""
-    u, v = grid(128, 512)
-    s = np.abs(u * 2 - 1)
-    body = np.exp(-(s / 0.38) ** 2) * smoothstep(1.0, 0.7, s)
-    motes = 0.72 + 0.28 * fbm(u, v, 6, 1, 3, 31)
-    return white(body * motes * smoothstep(0.0, 0.55, v) * smoothstep(1.0, 0.93, v))
+    art = ('......1112222....', '..11112223334443.', '11222333444444444', '..11112223334443.', '......1112222....')
+    return light(np.array([[0.0 if mark == '.' else int(mark) / 4 for mark in row] for row in art]))
 
 
 # ---------------------------------------------------------------- energy, seamless along v
 
 def beam():
-    u, v = grid(128, 512)
-    s = u * 2 - 1
-    centre = 0.10 * perlin(np.zeros_like(v), v, 1, 5, 3) + 0.04 * perlin(np.zeros_like(v), v, 1, 14, 4)
-    d = np.abs(s - centre)
-    plasma = 0.5 + 0.5 * fbm(u * 0.5 + 0.12 * fbm(u, v, 2, 6, 2, 9), v, 4, 10, 4, 12)
-    core = np.exp(-(d / 0.085) ** 2)
-    body = np.exp(-(d / 0.30) ** 2) * (0.25 + 0.75 * plasma)
-    wisps = ridged(u + 0.10 * fbm(u, v, 2, 8, 2, 21), v, 3, 9, 3, 8) ** 2.2 * np.exp(-(s / 0.62) ** 2)
-    return white((core + 0.62 * body + 0.55 * wisps) * smoothstep(1.0, 0.72, np.abs(s)))
+    """A bolt: a solid core that wanders by a pixel now and then, in a ragged coat."""
+    x, _ = middle(16, 64)
+    u, v = grid(16, 64)
+    line = np.zeros_like(v)
+    d = np.abs(x - np.round(1.5 * perlin(line, v, 1, 5, 3)))
+    coat = 3.6 + 2.2 * perlin(u * 0.25, v, 1, 9, 12)
+    loose = (perlin(u, v, 4, 16, 8) > 0.34) & (d < 7)
+    return light(np.select([d < 1.6, d < 2.6, d < coat, loose], [1.0, 0.75, 0.4, 0.4], 0.0))
 
 
 def strand():
-    u, v = grid(64, 256)
-    s = np.abs(u * 2 - 1)
-    pulse = 0.78 + 0.22 * perlin(np.zeros_like(v), v, 1, 7, 6)
-    line = np.exp(-(s / 0.16) ** 2) + 0.42 * np.exp(-(s / 0.5) ** 2)
-    return white(line * pulse * smoothstep(1.0, 0.8, s))
+    """A thin thread of light."""
+    x, _ = middle(8, 32)
+    u, v = grid(8, 32)
+    swell = perlin(np.zeros_like(v), v, 1, 4, 6)
+    return light(np.select([np.abs(x) < 1, np.abs(x) < 2, np.abs(x) < 2.6 + swell], [1.0, 0.6, 0.25], 0.0))
 
 
 def wisp():
-    """Torn, smoky ribbon used for trails, wind and fog."""
-    u, v = grid(128, 512)
-    s = u * 2 - 1
-    warp = 0.22 * fbm(u, v, 2, 5, 3, 40)
-    fibres = ridged(u + warp, v, 4, 3, 4, 44) ** 1.6
-    mist = 0.5 + 0.5 * fbm(u + warp, v, 3, 6, 4, 47)
-    envelope = np.exp(-(s / 0.55) ** 2) * smoothstep(1.0, 0.65, np.abs(s))
-    return white((0.75 * fibres + 0.55 * mist ** 1.5) * envelope)
+    """Torn ribbon of mist, for trails and wind."""
+    u, v = grid(16, 64)
+    side = np.abs(u * 2 - 1)
+    fibres = 0.5 + 0.9 * perlin(u, v, 3, 3, 44) + 0.5 * perlin(u, v, 6, 8, 45)
+    return light(np.clip(fibres, 0, 1) * smoothstep(1.0, 0.2, side), 4)
 
 
 def caustics():
-    u, v = grid(256, 256)
-    u2 = u + 0.03 * fbm(u, v, 3, 3, 3, 60)
-    v2 = v + 0.03 * fbm(u, v, 3, 3, 3, 61)
-    total = np.zeros_like(u)
-    for cells, seed, weight in ((5, 62, 1.0), (9, 63, 0.5)):
-        f1, f2, _ = worley(u2, v2, cells, seed)
-        total += weight * np.exp(-(f2 - f1) * 9.0)
-    return white(blur(total, 0.8, wrap=True) * 0.8 + 0.05)
+    """The net of light on the bottom of shallow water."""
+    u, v = grid(32, 32)
+    near, far, _ = worley(u, v, 4, 62)
+    return light(np.select([far - near < 0.10, far - near < 0.22], [1.0, 0.45], 0.08))
 
 
 def facets():
-    """Cut sea-glass: flat panes of differing brightness with bright bevelled joints."""
-    u, v = grid(512, 512)
-    f1, f2, owner = worley(u, v, 7, 71)
-    shade = np.random.default_rng(72).random(49)[owner]
-    slope = np.random.default_rng(73).random((49, 2))[owner] - 0.5
-    sheen = (slope[..., 0] * (u * 7 % 1 - 0.5) + slope[..., 1] * (v * 7 % 1 - 0.5)) * 0.5
-    joint = np.exp(-((f2 - f1) / 0.05) ** 2)
-    bevel = np.exp(-((f2 - f1) / 0.16) ** 2) * 0.3
-    return white(0.10 + 0.24 * shade + sheen * 0.35 + joint * 0.85 + bevel)
-
-
-# ---------------------------------------------------------------- shapes on a plane
-
-def ring():
-    """Shock front: razor outer edge, streaks dragged along behind it."""
-    r, angle, _, _ = polar(512)
-    turn = angle / TAU + 0.5
-    front = 0.9
-    streaks = 0.5 + 0.5 * fbm(turn, r * 0.35, 40, 2, 3, 80)
-    fine = np.clip(perlin(turn, r * 0.2, 130, 2, 83), 0, 1)
-    behind = np.clip((front - r) / 0.62, 0, 1)
-    trail = (r < front) * (1 - behind) ** 3.2 * (0.18 + 0.7 * streaks ** 2 + 0.45 * fine)
-    edge = np.exp(-((r - front) / 0.012) ** 2) + 0.4 * np.exp(-((r - front) / 0.045) ** 2)
-    return white((trail * 0.8 + edge) * smoothstep(1.0, 0.95, r))
+    """Cut sea-glass: flat panes of differing brightness with bright joints."""
+    u, v = grid(48, 48)
+    near, far, owner = worley(u, v, 5, 71)
+    shade = np.random.default_rng(72).choice((0.12, 0.2, 0.3), 25)[owner]
+    return light(np.where(far - near < 0.07, 0.9, np.where(far - near < 0.16, shade + 0.15, shade)))
 
 
 def curtain():
     """Rays standing on a line and fading upward. Tiles sideways, so it can be bent into a ring."""
-    u, v = grid(512, 128)
-    height = 1 - v
-    flat = np.zeros_like(u)
-    rays = 0.5 + 0.5 * perlin(u, flat + 0.2, 26, 1, 160) + 0.35 * perlin(u, flat + 0.6, 71, 1, 161)
-    tall = 0.45 + 0.55 * np.clip(rays, 0, 1)
-    body = np.clip(1 - height / tall, 0, 1) ** 1.7 * (0.45 + 0.55 * np.clip(rays, 0, 1))
-    line = np.exp(-(height / 0.045) ** 2)
-    return white((body * 0.9 + line * 0.7) * smoothstep(0.0, 0.02, height))
+    rng = np.random.default_rng(160)
+    tall = np.repeat(rng.choice((3, 5, 7, 9, 12, 15), 32), 2)
+    y = 15 - np.mgrid[0:16, 0:64][0]
+    share = y / tall
+    return light(np.select([y == 0, share < 0.3, share < 0.65, share < 1], [1.0, 0.7, 0.4, 0.18], 0.0))
+
+
+# ---------------------------------------------------------------- shapes on a plane
+
+def ring(size=128):
+    """Shock front: a solid line with broken streaks dragged along behind it."""
+    x, y = middle(size)
+    r, turn = np.hypot(x, y), np.arctan2(y, x) / TAU + 0.5
+    front = 0.9 * size / 2
+    streak = np.random.default_rng(80).choice((3, 6, 9, 14, 20), 72)[np.floor(turn * 72).astype(int) % 72]
+    behind = front - r
+    return light(np.select([(behind > -1) & (behind < 1.2), (behind > 0) & (behind < 3), (behind > 0) & (behind < streak * 0.6), (behind > 0) & (behind < streak)],
+                           [1.0, 0.6, 0.35, 0.18], 0.0))
 
 
 def crescent():
     """A blade of light, sharp on the outside and feathered on the inside."""
-    size = 512
-    _, _, x, y = polar(size)
-    outer = np.hypot(x + 0.35, y) - 1.15
-    inner = np.hypot(x + 0.95, y * 0.93) - 1.42
-    inside = (outer < 0) & (inner > 0)
+    _, _, x, y = polar(64)
+    outer, inner = np.hypot(x + 0.35, y) - 1.15, np.hypot(x + 0.95, y * 0.93) - 1.42
     depth = np.clip(-outer / 0.33, 0, 1)
-    turn = np.arctan2(y, x + 0.35) / TAU + 0.5
-    grain = 0.55 + 0.45 * fbm(turn, depth * 0.3, 60, 2, 3, 91)
-    blade = inside * ((1 - depth) ** 2.4 * grain + np.exp(-(depth / 0.035) ** 2) * 0.9)
-    tips = smoothstep(1.0, 0.45, np.abs(y))
-    haze = blur(blade * tips, 9) * 0.7
-    return white(blade * tips + haze)
+    return light((outer < 0) * (inner > 0) * np.select([depth < 0.16, depth < 0.4, depth < 0.7], [1.0, 0.65, 0.35], 0.15) * (np.abs(y) < 0.95))
 
 
-def scorch():
-    r, angle, x, y = polar(256)
-    turn = angle / TAU + 0.5
-    ragged = r + 0.16 * fbm(turn, r * 0.4, 9, 2, 4, 95)
-    soot = smoothstep(0.92, 0.25, ragged) * (0.75 + 0.25 * fbm((x + 1) / 2, (y + 1) / 2, 6, 6, 4, 96))
-    shade = np.repeat((0.10 + 0.05 * fbm((x + 1) / 2, (y + 1) / 2, 9, 9, 3, 97))[..., None], 3, -1)
-    return colored(shade * np.array([1.05, 0.95, 1.0]), soot * 0.88)
+def scorch(size=48):
+    """Burnt ground: dark in the middle and loose specks towards the rim."""
+    u, v = grid(size, size)
+    r, _, _, _ = polar(size)
+    ragged = r + 0.28 * perlin(u, v, 6, 6, 95) + 0.16 * perlin(u, v, 16, 16, 96)
+    tone = 0.09 + 0.05 * (perlin(u, v, 12, 12, 97) > 0.2)
+    alpha = np.select([ragged < 0.45, ragged < 0.68, ragged < 0.82], [0.9, 0.65, 0.35], 0.0)
+    return picture(np.dstack([tone * 1.1, tone * 0.95, tone, alpha * (r < 1)]))
 
 
-def cracks():
+def cracks(size=48):
     """Glowing veins left in scorched ground."""
-    r, _, x, y = polar(256)
-    u, v = (x + 1) / 2, (y + 1) / 2
-    f1, f2, _ = worley(u + 0.04 * fbm(u, v, 5, 5, 3, 98), v + 0.04 * fbm(u, v, 5, 5, 3, 99), 7, 100)
-    veins = np.exp(-((f2 - f1) / 0.045) ** 2)
-    return white((veins + blur(veins, 3) * 0.8) * smoothstep(0.8, 0.12, r + 0.1 * fbm(u, v, 4, 4, 2, 101)))
+    u, v = grid(size, size)
+    r, _, _, _ = polar(size)
+    near, far, _ = worley(u, v, 6, 100)
+    reach = r + 0.2 * perlin(u, v, 5, 5, 101)
+    return light(np.select([(far - near < 0.13) & (reach < 0.5), (far - near < 0.13) & (reach < 0.78)], [1.0, 0.5], 0.0))
 
 
-def frost():
-    """Six-armed ice ferns grown over each other."""
-    size = 1024
-    image = Image.new('L', (size, size), 0)
-    draw = ImageDraw.Draw(image)
+def frost(size=64):
+    """Six-armed ice ferns, over a thin even sheet of white."""
+    out = np.full((size, size), 0.18)
     rng = np.random.default_rng(110)
 
-    def fern(x, y, angle, length, width, depth):
-        x2, y2 = x + np.cos(angle) * length, y + np.sin(angle) * length
-        draw.line((x, y, x2, y2), fill=int(95 + 55 * depth), width=max(1, int(width)))
-        if depth == 0:
-            return
-        steps = 7
-        for i in range(1, steps):
-            t = i / steps
-            for side in (-1, 1):
-                fern(lerp(x, x2, t), lerp(y, y2, t), angle + side * np.pi / 3,
-                     length * 0.40 * (1.05 - t), width * 0.6, depth - 1)
+    def stroke(x, y, angle, length, level):
+        for step in np.arange(0, length, 0.5):
+            px, py = int(x + math.cos(angle) * step) % size, int(y + math.sin(angle) * step) % size
+            out[py, px] = max(out[py, px], level)
 
-    for i in range(9):
-        cx, cy = (i % 3 + rng.random()) / 3 * size, (i // 3 + rng.random()) / 3 * size
-        turn, reach = rng.random() * TAU, size * (0.15 + 0.15 * rng.random())
+    for n in range(6):
+        x, y = (n % 3 + 0.2 + 0.6 * rng.random()) * size / 3, (n // 3 + 0.2 + 0.6 * rng.random()) * size / 2
+        turn, reach = rng.random() * TAU / 6, rng.uniform(9, 15)
         for arm in range(6):
-            fern(cx, cy, turn + arm * TAU / 6, reach, 7, 2)
-    ferns = np.asarray(image.resize((512, 512), Image.LANCZOS)) / 255.0
-    u, v = grid(512, 512)
-    sheet = 0.16 + 0.12 * fbm(u, v, 4, 4, 5, 111)
-    return white(np.clip(ferns + blur(ferns, 2.5) * 0.5, 0, 1) * 0.95 + sheet)
+            angle = turn + arm * TAU / 6
+            stroke(x, y, angle, reach, 0.95)
+            for share in (0.4, 0.7):
+                for side in (-1, 1):
+                    stroke(x + math.cos(angle) * reach * share, y + math.sin(angle) * reach * share, angle + side * TAU / 6, reach * 0.3, 0.6)
+    return light(out)
 
 
 # ---------------------------------------------------------------- animation sheets, 4 x 4 frames
 
-def _sheet(frame_size, paint):
-    frames = [paint(i, i / 15.0) for i in range(16)]
-    rows = [np.concatenate(frames[row * 4:row * 4 + 4], 1) for row in range(4)]
-    return np.concatenate(rows, 0)
+def film(paint):
+    frames = [paint(n / 16) for n in range(16)]
+    return picture(np.concatenate([np.concatenate(frames[row * 4:row * 4 + 4], 1) for row in range(4)], 0))
 
 
-def smoke():
-    size = 160
-    _, _, x, y = polar(size)
-    px, py = 0.8 * x + 0.6 * y, -0.6 * x + 0.8 * y
-
-    def paint(index, t):
-        radius = lerp(0.62, 1.0, t ** 0.55)
-        z = np.full_like(x, t * 1.1 + 4)
-        curl = fbm3(px * 1.1 + 40, py * 1.1 + 40, z, 3, 121)
-        swell = fbm3(px * 1.9 + 0.5 * curl + 9, py * 1.9 - t * 0.7 + 0.5 * curl + 9, z, 6, 120, 0.56)
-        r = np.hypot(x, y)
-        density = np.clip(1 - r / radius + 0.62 * swell, 0, 1) * smoothstep(1.0, 0.72, r)
-        density = blur(density, 1.1)
-        thickness = blur(density, 6)
-        light = np.gradient(thickness, axis=0) * 13 + np.gradient(thickness, axis=1) * 6
-        shade = np.clip(0.70 + light + 0.30 * swell, 0.30, 1.0)
-        # Holes open in the cloud as it thins, so it tears apart instead of just turning transparent.
-        torn = smoothstep(0.02 + 0.42 * t, 0.42 + 0.42 * t, density)
-        return np.dstack([shade, shade, shade, torn * (1 - t) ** 0.65 * smoothstep(-0.05, 0.08, t)])
-
-    sheet = _sheet(size, paint)
-    return colored(sheet[..., :3], sheet[..., 3])
+def puff(size, spread, seed):
+    """A cloud built from balls. Returns how far every pixel lies in front of its middle plane, and how bright it is."""
+    x, y = middle(size)
+    rng = np.random.default_rng(seed)
+    front, lit = np.full((size, size), -1.0), np.zeros((size, size))
+    for n in range(8):
+        angle = n * TAU / 7 + rng.random()
+        away = 0 if n == 7 else spread * size * 0.22 * (0.8 + 0.4 * rng.random())
+        reach = size * (0.15 + 0.05 * rng.random()) * (0.6 + 0.55 * spread) * (1.35 if n == 7 else 1)
+        px, py = math.cos(angle) * away, math.sin(angle) * away
+        depth = reach ** 2 - (x - px) ** 2 - (y - py) ** 2
+        height = np.sqrt(np.clip(depth, 0, None))
+        closer = (depth > 0) & (height > front)
+        front = np.where(closer, height, front)
+        lit = np.where(closer, (height * 0.55 - (x - px) * 0.45 - (y - py) * 0.7) / reach, lit)
+    return front, lit
 
 
-def _heat(t):
-    """Temperature 0 to 1 as the colour of burning gas."""
-    stops = np.array([0.0, 0.22, 0.45, 0.68, 0.86, 1.0])
-    ramp = np.array([(0.18, 0.03, 0.05), (0.62, 0.10, 0.05), (0.98, 0.36, 0.07),
-                     (1.0, 0.68, 0.20), (1.0, 0.92, 0.58), (1.0, 1.0, 0.94)])
-    return np.stack([np.interp(t, stops, ramp[:, c]) for c in range(3)], -1)
-
-
-def fireball():
-    size = 160
-    r, _, x, y = polar(size)
-    px, py = 0.8 * x + 0.6 * y, -0.6 * x + 0.8 * y
-
-    def paint(index, t):
-        radius = lerp(0.42, 0.98, 1 - (1 - t) ** 3)
-        z = np.full_like(x, t * 1.4 + 3)
-        curl = fbm3(px * 1.3 + 50, py * 1.3 + 50, z, 3, 131)
-        n = fbm3(px * 2.3 + 0.7 * curl + 20, py * 2.3 + t * 0.7 + 0.7 * curl + 20, z, 6, 130, 0.56)
-        body = np.clip(1.15 - r / radius + 0.75 * n, 0, 1) * smoothstep(1.0, 0.78, r)
-        heat = np.clip(body * (1.75 - 1.35 * t) - 0.12 + 0.30 * n * (0.3 + t), 0, 1)
-        alpha = smoothstep(0.03 + 0.10 * t, 0.30 + 0.35 * t, body) * smoothstep(1.02, 0.66, t)
-        return np.dstack([_heat(heat), alpha])
-
-    sheet = _sheet(size, paint)
-    return colored(sheet[..., :3], sheet[..., 3])
-
-
-def flame():
-    """A licking tongue of fire. Loops, because the noise travels around a circle in time."""
-    size = 160
+def holes(size, seed):
+    """Noise from 0 to 1. Pixels vanish one after another as a cloud thins, instead of the whole cloud fading."""
     u, v = grid(size, size)
-    x = u * 2 - 1
-    height = 1 - v
+    value = perlin(u, v, 5, 5, seed) + 0.6 * perlin(u, v, 11, 11, seed + 1)
+    return np.argsort(np.argsort(value, None)).reshape(size, size) / size ** 2
 
-    def paint(index, _):
-        a = index / 16.0 * TAU
-        z = np.sin(a) * 0.7 + 6 + np.zeros_like(x)
-        drift = fbm3(x * 1.5 + 30 + np.cos(a) * 0.5, v * 1.7 + 30, z, 5, 140, 0.55)
-        fine = fbm3(x * 4.0 + 60, v * 3.2 + 60 + np.cos(a) * 0.8, z * 1.5, 4, 141)
-        sway = x + drift * 0.85 * height ** 1.05
-        width = 0.66 * np.clip(1 - height, 0, 1) ** 0.72 * smoothstep(-0.03, 0.24, height)
-        body = smoothstep(width, width * 0.10, np.abs(sway) + 0.22 * fine * height)
-        heat = np.clip(body * (1.22 - 0.80 * height) + 0.20 * drift + 0.10 * fine, 0, 1)
-        alpha = body * smoothstep(1.0, 0.78, height) * smoothstep(0.02, 0.10, height)
-        return np.dstack([_heat(heat), alpha])
 
-    sheet = _sheet(size, paint)
-    return colored(sheet[..., :3], sheet[..., 3])
+def smoke(size=32):
+    order = holes(size, 120)
+
+    def paint(t):
+        front, lit = puff(size, 0.45 + 0.75 * t ** 0.6, 121)
+        tone = np.select([lit > 0.75, lit > 0.3, lit > -0.15], [1.0, 0.86, 0.7], 0.55)
+        there = (front > 0) & (order > np.clip((t - 0.35) / 0.65, 0, 1) ** 1.4)
+        return np.dstack([tone, tone, tone, there * np.round((0.95 - 0.55 * t) * 5) / 5])
+
+    return film(paint)
+
+
+def fireball(size=32):
+    order = holes(size, 130)
+    fire = Ramp('#3A1A16', '#8A2408', *EMBER.stops[2:])
+
+    def paint(t):
+        front, lit = puff(size, 0.3 + 0.9 * (1 - (1 - t) ** 2.5), 131)
+        heat = 5.4 - 5.6 * t + 1.3 * lit - 1.2 * order * t
+        there = (front > 0) & (order > np.clip((t - 0.45) / 0.55, 0, 1) ** 1.3)
+        return np.dstack([fire.stops[np.clip(np.round(heat), 0, 5).astype(int)], there * 1.0])
+
+    return film(paint)
+
+
+def flame(size=32):
+    """A licking tongue of fire that loops."""
+    x, _ = middle(size)
+    up = 1 - (np.mgrid[0:size, 0:size][0] + 0.5) / size
+    u, v = grid(size, size)
+
+    def paint(t):
+        sway = np.sin(TAU * (t - up)) * 3.2 * up
+        lick = perlin(u, (v - 0.0 + t) % 1.0, 4, 4, 140)
+        half = 11 * np.sqrt(np.clip(up * 5, 0, 1)) * np.clip(1 - up, 0, 1) ** 0.8
+        depth = half + 4.0 * lick * np.clip(up * 2, 0, 1) - np.abs(x - sway)
+        heat = np.clip(np.round(1.4 + depth * 0.42 - 0.8 * up), 1, 5).astype(int)
+        return np.dstack([EMBER.stops[heat], (depth > 0) * 1.0])
+
+    return film(paint)
+
+
+# Things that scatter out of a spell, in the order of the Shape enum.
+SHAPES = {
+    'sparkle': '...2.... ...3.... ...4.... 2344432. ...4.... ...3.... ...2.... ........',
+    'star': '...44... ...43... 44444333 .444333. ..4433.. .444333. .44..33. 43....32',
+    'petal': '........ ..44.... .4443... .44433.. ..44333. ...3332. ....22.. ........',
+    'leaf': '......4. ...4443. ..44343. .443433. .434333. .34333.. .2333... 2.......',
+    'snowflake': '...43... .4.43.3. ..4433.. 44444333 44443333 ..4433.. .4.43.3. ...43...',
+    'feather': '.....44. ....444. ...4434. ..44343. ..43433. ..3433.. ..433... .3......',
+    'heart': '........ .44..33. 44443333 44443333 .444333. ..4433.. ...43... ........',
+    'bubble': '..3333.. .3....3. 3.44...2 3.4....2 3......2 3......2 .3....2. ..2222..',
+    'droplet': '...4.... ...4.... ..443... ..443... .44433.. .44333.. .43333.. ..332...',
+    'curl': '..44.... ...44... ....44.. ...33... ..33.... ...44... ....44.. ...33...',
+    'chip': '........ .44444.. .444433. .444333. .443333. ..33333. ........ ........',
+    'shard': '....4... ...443.. ...443.. ..4433.. ..4333.. ..4332.. ...32... ...2....',
+    'zed': '........ .444444. ....443. ...443.. ..443... .443.... .444333. ........',
+    'moon': '..444... .443.... 443..... 443..... 443..... .4433..3 ..44333. ...333..',
+    'link': '..4443.. .44..33. .4....3. .4....3. .4....3. .4....3. .43..33. ..3333..',
+    'dot': '........ ..4444.. .444443. .444433. .444333. .443333. ..3333.. ........',
+}
 
 
 def shapes():
-    """Small sprites, 8 to a row: things that scatter out of a spell."""
-    cell, scale = 64, 8
-    big = cell * scale
-    names = []
-    sheet = Image.new('L', (cell * 8, cell * 2), 0)
-
-    def add(name, paint, soften=0.6, halo=0.0):
-        tile = Image.new('L', (big, big), 0)
-        paint(ImageDraw.Draw(tile), big / 2, big * 0.42)
-        small = np.asarray(tile.resize((cell, cell), Image.LANCZOS)) / 255.0
-        small = np.clip(blur(small, soften) + halo * blur(small, 4), 0, 1)
-        i = len(names)
-        sheet.paste(Image.fromarray((small * 255).astype(np.uint8)), ((i % 8) * cell, (i // 8) * cell))
-        names.append(name)
-
-    def star(points, inner, turn=-np.pi / 2):
-        def paint(d, c, r):
-            d.polygon([(c + np.cos(turn + i * np.pi / points) * r * (1 if i % 2 == 0 else inner),
-                        c + np.sin(turn + i * np.pi / points) * r * (1 if i % 2 == 0 else inner))
-                       for i in range(points * 2)], fill=255)
-        return paint
-
-    def petal(d, c, r):
-        d.polygon([(c + r * 0.62 * np.sin(t) * (0.55 + 0.45 * np.cos(t * 0.5) ** 2) * (1 if t < np.pi else 1),
-                    c - r * np.cos(t)) for t in np.linspace(0, TAU, 60)], fill=225)
-        d.line((c, c + r * 0.9, c, c - r * 0.35), fill=150, width=10)
-
-    def leaf(d, c, r):
-        side = [(c + r * 0.5 * np.sin(np.pi * t) ** 0.8, c - r + 2 * r * t) for t in np.linspace(0, 1, 30)]
-        d.polygon(side + [(2 * c - x, y) for x, y in reversed(side)], fill=215)
-        d.line((c, c - r * 0.8, c, c + r), fill=110, width=12)
-        for t in (0.3, 0.5, 0.7):
-            y = c - r + 2 * r * t
-            for s in (-1, 1):
-                d.line((c, y, c + s * r * 0.33, y - r * 0.24), fill=120, width=8)
-
-    def snowflake(d, c, r):
-        for arm in range(6):
-            a = arm * TAU / 6 + np.pi / 6
-            px, py = np.cos(a), np.sin(a)
-            d.line((c, c, c + px * r, c + py * r), fill=255, width=20)
-            for t in (0.45, 0.72):
-                for s in (-1, 1):
-                    b = a + s * np.pi / 3
-                    d.line((c + px * r * t, c + py * r * t, c + px * r * t + np.cos(b) * r * 0.3,
-                            c + py * r * t + np.sin(b) * r * 0.3), fill=255, width=16)
-
-    def feather(d, c, r):
-        spine = [(c - r * 0.25 + r * 0.5 * t ** 1.5, c + r - 2 * r * t) for t in np.linspace(0, 1, 24)]
-        for i, (x, y) in enumerate(spine[4:]):
-            w = r * 0.42 * np.sin(np.pi * (i + 1) / 21) ** 0.7
-            d.line((x, y, x - w, y - w * 0.8), fill=205, width=13)
-            d.line((x, y, x + w, y - w * 0.5), fill=235, width=13)
-        d.line(spine, fill=255, width=12)
-
-    def heart(d, c, r):
-        d.polygon([(c + r * 0.95 * np.sin(t) ** 3,
-                    c - r * (0.80 * np.cos(t) - 0.33 * np.cos(2 * t) - 0.12 * np.cos(3 * t) - 0.05 * np.cos(4 * t)))
-                   for t in np.linspace(0, TAU, 80)], fill=235)
-        d.ellipse((c - r * 0.6, c - r * 0.6, c - r * 0.25, c - r * 0.25), fill=255)
-
-    def bubble(d, c, r):
-        d.ellipse((c - r, c - r, c + r, c + r), fill=36, outline=215, width=18)
-        d.arc((c - r * 0.74, c - r * 0.74, c + r * 0.74, c + r * 0.74), 190, 265, fill=255, width=22)
-        d.ellipse((c + r * 0.3, c + r * 0.34, c + r * 0.5, c + r * 0.54), fill=200)
-
-    def droplet(d, c, r):
-        d.polygon([(c + r * 0.55 * np.sin(t) * np.sin(t / 2) ** 1.4, c - r * np.cos(t)) for t in np.linspace(0, TAU, 60)],
-                  fill=215)
-        d.ellipse((c - r * 0.28, c + r * 0.25, c - r * 0.05, c + r * 0.55), fill=255)
-
-    def curl(d, c, r):
-        d.line([(c + r * 0.3 * np.sin(t * 2.2), c - r + 2 * r * t / 5.0) for t in np.linspace(0, 5, 60)], fill=240, width=52)
-
-    def chip(d, c, r):
-        d.polygon([(c - r * 0.55, c - r * 0.8), (c + r * 0.6, c - r * 0.6), (c + r * 0.5, c + r * 0.8), (c - r * 0.65, c + r * 0.55)],
-                  fill=235)
-
-    def shard(d, c, r):
-        d.polygon([(c, c - r), (c + r * 0.34, c - r * 0.1), (c + r * 0.12, c + r), (c - r * 0.3, c + r * 0.2)], fill=170)
-        d.polygon([(c, c - r), (c + r * 0.34, c - r * 0.1), (c + r * 0.02, c + r * 0.1)], fill=255)
-
-    def zed(d, c, r):
-        d.line((c - r * 0.6, c - r * 0.7, c + r * 0.6, c - r * 0.7, c - r * 0.6, c + r * 0.7, c + r * 0.6, c + r * 0.7),
-               fill=255, width=58, joint='curve')
-
-    def moon(d, c, r):
-        d.ellipse((c - r, c - r, c + r, c + r), fill=245)
-        d.ellipse((c - r * 0.45, c - r * 1.1, c + r * 1.35, c + r * 0.75), fill=0)
-
-    def link(d, c, r):
-        d.rounded_rectangle((c - r * 0.45, c - r, c + r * 0.45, c + r), r * 0.45, outline=245, width=54)
-
-    add('sparkle', star(4, 0.13), 0.7, 0.7)
-    add('star', star(5, 0.45), 0.6, 0.25)
-    add('petal', petal)
-    add('leaf', leaf)
-    add('snowflake', snowflake, 0.5, 0.2)
-    add('feather', feather)
-    add('heart', heart)
-    add('bubble', bubble)
-    add('droplet', droplet)
-    add('curl', curl)
-    add('chip', chip)
-    add('shard', shard)
-    add('zed', zed)
-    add('moon', moon)
-    add('link', link)
-    add('dot', lambda d, c, r: d.ellipse((c - r * 0.6, c - r * 0.6, c + r * 0.6, c + r * 0.6), fill=255), 3.0, 0.5)
-    return white(np.asarray(sheet) / 255.0)
+    """The small shapes on one sheet, 8 to a row."""
+    tiles = [np.asarray(sprite('\n'.join(art.split()), GREYS, size=8), float) / 255 for art in SHAPES.values()]
+    return picture(np.concatenate([np.concatenate(tiles[row * 8:row * 8 + 8], 1) for row in range(2)], 0))
 
 
 # ---------------------------------------------------------------- rune circles
 
+GLYPHS = [glyph.split() for glyph in (
+    '..#.. .#.#. #...# .#.#. ..#..', '#...# .#.#. ..#.. ..#.. ..#..', '#.#.# #.#.# .###. ..#.. ..#..', '..#.. .###. #.#.# ..#.. ..#..',
+    '###.. ..#.. ..#.. ..#.. ..###', '#...# ##..# #.#.# #..## #...#', '..#.. .###. ..#.. #.#.# .###.', '.###. #...# ..... #...# .###.',
+    '#..#. #.#.. ##... #.#.. #..#.', '..### .#... ###.. .#... ..###', '#.#.. #.#.. ##### ..#.# ..#.#', '..#.. ..#.. #.#.# .###. ..#..')]
+
+
 class Circle:
-    """Draws line art around a centre at four times the final size."""
+    """Draws crisp lines around the middle of a square."""
 
-    def __init__(self, size=1024, scale=2):
-        self.size, self.big = size, size * scale
-        self.image = Image.new('L', (self.big, self.big), 0)
-        self.draw = ImageDraw.Draw(self.image)
-        self.c = self.big / 2
-        self.unit = self.big / 2 * 0.97
+    def __init__(self, size):
+        self.x, self.y = middle(size)
+        self.r, self.angle = np.hypot(self.x, self.y), np.arctan2(self.y, self.x)
+        self.alpha = np.zeros((size, size))
+        self.half = size // 2
 
-    def at(self, angle, radius):
-        return self.c + np.cos(angle) * radius * self.unit, self.c + np.sin(angle) * radius * self.unit
+    def paint(self, where, level=1.0):
+        self.alpha[where] = level
 
-    def ring(self, radius, width, level=255):
-        r, w = radius * self.unit, width * self.unit
-        self.draw.ellipse((self.c - r - w / 2, self.c - r - w / 2, self.c + r + w / 2, self.c + r + w / 2),
-                          outline=level, width=max(1, round(w)))
+    def ring(self, radius, wide=1.0, level=1.0):
+        self.paint(np.abs(self.r - radius) < wide / 2, level)
 
-    def arc(self, radius, width, start, end, level=255):
-        r = radius * self.unit
-        self.draw.arc((self.c - r, self.c - r, self.c + r, self.c + r), np.degrees(start), np.degrees(end),
-                      fill=level, width=max(1, round(width * self.unit)))
+    def line(self, a, b, wide=1.0, level=1.0):
+        (ax, ay), (bx, by) = a, b
+        dx, dy = bx - ax, by - ay
+        t = np.clip(((self.x - ax) * dx + (self.y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+        self.paint(np.hypot(self.x - ax - t * dx, self.y - ay - t * dy) < wide / 2, level)
 
-    def line(self, points, width, level=255, closed=False):
-        points = list(points) + ([points[0], points[1]] if closed else [])
-        self.draw.line(points, fill=level, width=max(1, round(width * self.unit)), joint='curve')
+    def shape(self, *points, level=1.0):
+        """A filled polygon without dents."""
+        sides = [(bx - ax) * (self.y - ay) - (by - ay) * (self.x - ax) for (ax, ay), (bx, by) in zip(points, points[1:] + points[:1])]
+        self.paint(np.all([s >= 0 for s in sides], 0) | np.all([s <= 0 for s in sides], 0), level)
 
-    def fill(self, points, level=255):
-        self.draw.polygon(points, fill=level)
+    def disc(self, x, y, radius, level=1.0):
+        self.paint(np.hypot(self.x - x, self.y - y) < radius, level)
 
-    def dot(self, angle, radius, size, level=255, hollow=0.0):
-        x, y = self.at(angle, radius)
-        s = size * self.unit
-        self.draw.ellipse((x - s, y - s, x + s, y + s), fill=0 if hollow else level, outline=level,
-                          width=max(1, round((hollow or size) * self.unit)))
+    def stamp(self, rows, x, y):
+        """Lays a small drawing in # marks with its middle at x, y."""
+        left, top = round(self.half + x - len(rows[0]) / 2), round(self.half + y - len(rows) / 2)
+        for v, row in enumerate(rows):
+            for u, mark in enumerate(row):
+                if mark != '.':
+                    self.alpha[top + v, left + u] = 0.55 if mark == '+' else 1.0
 
-    def ticks(self, count, inner, outer, width, level=255, skip=None):
-        for i in range(count):
-            if skip and i % skip == 0:
-                continue
-            a = i * TAU / count
-            self.draw.line((*self.at(a, inner), *self.at(a, outer)), fill=level, width=max(1, round(width * self.unit)))
+    def picture(self):
+        return light(self.alpha)
 
-    def star(self, points, step, radius, width, turn=-np.pi / 2, level=255):
-        """A star polygon such as an octagram, drawn as one or more closed loops."""
-        seen = set()
-        for start in range(points):
-            if start in seen:
-                continue
-            loop, i = [], start
-            while i not in seen:
-                seen.add(i)
-                loop.append(self.at(turn + i * TAU / points, radius))
-                i = (i + step) % points
-            self.line(loop, width, level, closed=True)
 
-    def rose(self, points, long, short, waist, turn=-np.pi / 2):
-        """Compass rose with each point split into a lit and a shaded half."""
-        for i in range(points):
-            a = turn + i * TAU / points
-            reach = long if i % 2 == 0 else short
-            tip, middle = self.at(a, reach), self.at(a, 0.0)
-            left, right = self.at(a - np.pi / points, waist), self.at(a + np.pi / points, waist)
-            self.fill([tip, left, middle], 235)
-            self.fill([tip, right, middle], 90)
-            self.line([left, tip, right], 0.006, 255)
-
-    def runes(self, count, radius, size, seed, level=255, width=0.0075):
-        """A band of invented letters. Each is built from a stave and a few strokes on a small grid."""
-        rng = np.random.default_rng(seed)
-        nodes = [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2)]
-        for i in range(count):
-            a = i * TAU / count
-            strokes = [((0.5, 0), (0.5, 2))] if rng.random() < 0.7 else [((0, 0), (0, 2))]
-            for _ in range(rng.integers(2, 4)):
-                p, q = rng.choice(6, 2, replace=False)
-                strokes.append((nodes[p], nodes[q]))
-            out, along = np.array([np.cos(a), np.sin(a)]), np.array([-np.sin(a), np.cos(a)])
-
-            def place(p):
-                x, y = (p[0] - 0.5) * size * 0.62, (1 - p[1]) * size * 0.5
-                q = out * (radius + y) + along * x
-                return self.c + q[0] * self.unit, self.c + q[1] * self.unit
-
-            for p, q in strokes:
-                self.line([place(p), place(q)], width, level)
-            if rng.random() < 0.4:
-                x, y = place((rng.choice([-0.1, 1.1]), rng.choice([0.4, 1.6])))
-                s = width * self.unit * 1.1
-                self.draw.ellipse((x - s, y - s, x + s, y + s), fill=level)
-
-    def texture(self, bloom=0.55):
-        line = np.asarray(self.image.resize((self.size, self.size), Image.LANCZOS)) / 255.0
-        halo = blur(line, self.size / 220) * 0.8 + blur(line, self.size / 60) * 0.9
-        return white(np.clip(line + bloom * halo, 0, 1))
+def spot(angle, radius):
+    return math.cos(angle) * radius, math.sin(angle) * radius
 
 
 def circle_outer():
-    """The band every circle shares: degree marks and two rows of runes, like a ship's compass card."""
-    c = Circle()
-    c.ring(0.985, 0.010)
-    c.ring(0.955, 0.004)
-    c.ticks(120, 0.925, 0.955, 0.0035, 200)
-    c.ticks(24, 0.905, 0.955, 0.007)
-    c.runes(44, 0.835, 0.085, 7)
-    c.ring(0.770, 0.005)
-    c.ring(0.750, 0.010)
-    for i in range(8):
-        a = i * TAU / 8
-        c.dot(a, 0.985, 0.020, hollow=0.007)
-        c.dot(a, 0.985, 0.007)
-    return c.texture()
+    """The band every circle shares: two hoops with a row of signs between them."""
+    c = Circle(96)
+    c.ring(46.6, 1.6)
+    c.ring(37.4, 1.3)
+    for n, glyph in enumerate(GLYPHS):
+        c.stamp(glyph, *spot(n * TAU / 12, 42))
+    for n in range(12):
+        c.disc(*spot((n + 0.5) * TAU / 12, 42), 1.2, 0.7)
+    return c.picture()
 
 
 def circle_compass():
-    c = Circle()
-    c.ring(0.98, 0.006)
-    c.star(8, 3, 0.965, 0.0075, level=210)
-    c.ring(0.60, 0.005)
-    c.ring(0.57, 0.010)
-    c.runes(20, 0.505, 0.075, 19)
-    c.ring(0.44, 0.006)
-    c.rose(8, 0.42, 0.25, 0.10, 0.0)
-    c.ring(0.10, 0.012)
-    return c.texture()
+    """The usual one: a compass rose with a lit and a shaded half in each point."""
+    c = Circle(72)
+    c.ring(34.6, 1.4)
+    c.ring(20, 1.0, 0.6)
+    for start, reach, waist in ((TAU / 8, 19, 5), (0, 33, 6.5)):
+        for n in range(4):
+            angle = start + n * TAU / 4
+            for side, level in ((-1, 1.0), (1, 0.45)):
+                c.shape((0, 0), spot(angle, reach), spot(angle + side * TAU / 8, waist), level=level)
+    return c.picture()
+
+
+LANTERN = ('....#####.... ....#...#.... ....#...#.... ...#######... ..#########.. .###########. ..##.....##.. ..#...#...#.. ..#..###..#.. '
+           '..#..###..#.. ..#..###..#.. ..#...#...#.. ..##.....##.. .###########. ..#########..').split()
+KEYHOLE = '..###.. .#####. .#####. .#####. ..###.. ..###.. ..###.. .#####. .#####.'.split()
+WAVE = ('.......#####....... .....########...... ....####...###..... ...####......##.... ..####....##.##.... ..####....##.##.... '
+        '..####.....###..... .#####............. .######.......###.. ########....######. ################### ................... '
+        '.###...###...###... ##.##.##.##.##.##.# #...###...###...###').split()
 
 
 def circle_ward():
-    """Shields and shelters: a rosette of overlapping rings around a lantern."""
-    c = Circle()
-    c.ring(0.98, 0.009)
-    for i in range(12):
-        a = i * TAU / 12
-        c.dot(a, 0.60, 0.355, level=170 if i % 2 else 235, hollow=0.0055)
-    # The hollow dots above blank what they cover, so the rings are laid over again as plain outlines.
-    for i in range(12):
-        x, y = c.at(i * TAU / 12, 0.60)
-        r = 0.355 * c.unit
-        c.draw.ellipse((x - r, y - r, x + r, y + r), outline=170 if i % 2 else 235, width=max(1, round(0.0055 * c.unit)))
-    for i in range(12):
-        a = i * TAU / 12
-        c.fill([c.at(a, 0.965), c.at(a - 0.035, 0.90), c.at(a, 0.835), c.at(a + 0.035, 0.90)], 245)
-    middle = 0.485 * c.unit
-    c.draw.ellipse((c.c - middle, c.c - middle, c.c + middle, c.c + middle), fill=0)
-    c.ring(0.485, 0.010)
-    c.runes(18, 0.415, 0.072, 23)
-    c.ring(0.345, 0.006)
-    c.ring(0.320, 0.010)
-
-    def local(points):
-        return [(c.c + x * c.unit, c.c + y * c.unit) for x, y in points]
-
-    c.line(local([(-0.12, 0.17), (-0.155, -0.05), (-0.075, -0.17), (0.075, -0.17), (0.155, -0.05), (0.12, 0.17)]), 0.012, closed=True)
-    c.line(local([(-0.06, -0.17), (0, -0.265), (0.06, -0.17)]), 0.010)
-    c.fill(local([(0, -0.125), (0.052, 0.0), (0.048, 0.08), (0, 0.125), (-0.048, 0.08), (-0.052, 0.0)]))
-    return c.texture()
+    """Shields and shelters: two crossed squares around a lantern."""
+    c = Circle(72)
+    c.ring(34.6, 1.4)
+    for start in (0, TAU / 8):
+        corners = [spot(start + n * TAU / 4, 33.5) for n in range(4)]
+        for a, b in zip(corners, corners[1:] + corners[:1]):
+            c.line(a, b, 1.5)
+    c.paint(c.r < 15.5, 0)
+    c.ring(15.4, 1.4)
+    c.stamp(LANTERN, 0, 0)
+    return c.picture()
 
 
 def circle_lock():
     """Latchlift: the wards and tumblers of a great lock."""
-    c = Circle()
-    rng = np.random.default_rng(29)
-    c.ring(0.98, 0.010)
-    for i in range(36):
-        a = i * TAU / 36
-        depth = 0.05 + 0.10 * rng.random()
-        half = TAU / 36 * 0.34
-        c.fill([c.at(a - half, 0.965), c.at(a + half, 0.965), c.at(a + half, 0.965 - depth), c.at(a - half, 0.965 - depth)], 190)
-    for radius, gaps in ((0.74, 5), (0.62, 3), (0.50, 4)):
-        for i in range(gaps):
-            start = i * TAU / gaps + radius * 7
-            c.arc(radius, 0.032, start, start + TAU / gaps * 0.74, 225)
-            c.dot(start, radius - 0.016, 0.026)
-    c.ring(0.40, 0.007)
-    c.dot(0, 0.0, 0.17, hollow=0.014)
-    c.dot(-np.pi / 2, 0.045, 0.065)
-    c.fill([(c.c - 0.035 * c.unit, c.c), (c.c + 0.035 * c.unit, c.c), (c.c + 0.06 * c.unit, c.c + 0.13 * c.unit), (c.c - 0.06 * c.unit, c.c + 0.13 * c.unit)])
-    return c.texture()
+    c = Circle(72)
+    c.ring(34.6, 1.4)
+    for n in range(16):
+        angle = n * TAU / 16
+        c.line(spot(angle, 34), spot(angle, 31 if n % 2 else 28.5), 2.2, 0.8)
+    for radius, gaps in ((24, 4), (18.5, 3), (13, 2)):
+        share = (c.angle / TAU * gaps + radius * 0.13) % 1
+        c.paint((np.abs(c.r - radius) < 1.5) & (share < 0.78))
+    c.stamp(KEYHOLE, 0, 0)
+    return c.picture()
 
 
 def circle_tide():
-    """Healing and movement: eight moon phases above interlaced waves."""
-    c = Circle()
-    c.ring(0.98, 0.008)
-    c.ring(0.70, 0.006)
-    for i in range(8):
-        a = -np.pi / 2 + i * TAU / 8
-        x, y = c.at(a, 0.84)
-        r = 0.095 * c.unit
-        c.draw.ellipse((x - r, y - r, x + r, y + r), fill=235)
-        if i:
-            shift = (i / 4.0 - 1.0) * 2 * r if i != 4 else 0
-            side = r * 0.94
-            c.draw.ellipse((x + shift - side, y - side, x + shift + side, y + side), fill=0)
-            c.draw.ellipse((x - r, y - r, x + r, y + r), outline=150, width=max(1, round(0.004 * c.unit)))
-    for phase in range(3):
-        wave = [c.at(t, 0.56 + 0.085 * np.sin(t * 9 + phase * TAU / 3)) for t in np.linspace(0, TAU, 720)]
-        c.line(wave, 0.009, 235 - phase * 40, closed=True)
-    c.ring(0.42, 0.006)
-    c.runes(16, 0.345, 0.07, 41)
-    c.ring(0.27, 0.010)
-    for arm in range(3):
-        c.line([c.at(arm * TAU / 3 + t * 2.6, 0.025 + 0.215 * t) for t in np.linspace(0, 1, 60)], 0.016)
-    return c.texture()
+    """Healing and movement: the moon from new to full and back, around a wave."""
+    c = Circle(72)
+    for n in range(8):
+        x, y = spot(n * TAU / 8 - TAU / 4, 27.5)
+        c.disc(x, y, 4.6)
+        if n:
+            # The shadow slides across the moon from one side to the other.
+            c.disc(x + (n - 4) * 2.1, y, 3.4 if n == 4 else 3.9, 0.0)
+    c.ring(34.6, 1.4)
+    c.ring(20.4, 1.4)
+    c.stamp(WAVE, 0, 0)
+    return c.picture()
 
 
 def circle_strike():
-    """Attacks: hard angles and barbs pointing outward."""
-    c = Circle()
-    c.ring(0.98, 0.006)
-    c.star(9, 4, 0.965, 0.007, level=215)
-    for i in range(9):
-        a = -np.pi / 2 + i * TAU / 9
-        c.fill([c.at(a, 0.965), c.at(a - 0.07, 0.80), c.at(a, 0.845), c.at(a + 0.07, 0.80)], 245)
-    c.ring(0.52, 0.010)
-    c.runes(18, 0.455, 0.075, 53)
-    c.ring(0.385, 0.005)
-    c.star(3, 1, 0.37, 0.013)
-    c.star(3, 1, 0.37, 0.007, turn=np.pi / 2, level=180)
-    c.dot(0, 0.0, 0.075, hollow=0.013)
-    c.dot(0, 0.0, 0.028)
-    return c.texture()
+    """Attacks: barbs that point outward and a wheel of four blades."""
+    c = Circle(72)
+    c.ring(34.6, 1.4)
+    c.ring(21, 1.2)
+    for n in range(8):
+        angle = n * TAU / 8
+        c.shape(spot(angle, 33), spot(angle - 0.16, 24.5), spot(angle + 0.16, 24.5))
+    for n in range(4):
+        angle = n * TAU / 4
+        c.shape((0, 0), spot(angle, 19), spot(angle + 0.75, 8))
+        c.shape((0, 0), spot(angle, 19), spot(angle - 0.12, 7), level=0.5)
+    c.disc(0, 0, 2.2, 0.0)
+    return c.picture()
 
 
-def vignette():
-    u, v = grid(512, 288)
-    x, y = (u * 2 - 1), (v * 2 - 1)
-    edge = np.clip((np.abs(x) ** 3.2 + np.abs(y) ** 3.2) ** (1 / 3.2), 0, 1.3)
-    smoky = 0.09 * fbm(u, v, 5, 3, 4, 150)
-    return white(smoothstep(0.42, 1.16, edge + smoky) ** 1.5)
-
-
-# Everything else keeps to the inside of its picture and must not wrap round at the edges.
+# These repeat, so they may run over the edge of their picture. Everything else keeps inside.
 SEAMLESS = {'beam', 'strand', 'wisp', 'caustics', 'facets', 'frost', 'curtain'}
+# The smooth ones. FxTexture has the same list.
+SMOOTH = {'glow', 'soft', 'shaft', 'vignette'}
 
 TEXTURES = {
     'glow': glow, 'soft': soft, 'flare': flare, 'spark': spark, 'shaft': shaft, 'curtain': curtain,
@@ -676,4 +458,4 @@ TEXTURES = {
 
 def write(out):
     for name, paint in TEXTURES.items():
-        out.image(f'textures/fx/{name}', paint, {'texture': {'blur': True, 'clamp': name not in SEAMLESS}})
+        out.image(f'textures/fx/{name}', paint, {'texture': {'blur': name in SMOOTH, 'clamp': name not in SEAMLESS}})

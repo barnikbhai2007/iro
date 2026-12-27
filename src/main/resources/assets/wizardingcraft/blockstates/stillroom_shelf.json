@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wizardingcraft:block/stillroom_shelf"
+    },
+    "facing=east": {
+      "model": "wizardingcraft:block/stillroom_shelf",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wizardingcraft:block/stillroom_shelf",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wizardingcraft:block/stillroom_shelf",
+      "y": 270
+    }
+  }
+}

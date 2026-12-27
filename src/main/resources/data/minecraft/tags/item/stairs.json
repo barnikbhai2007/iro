@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "wizardingcraft:limewash_brick_stairs",
+    "wizardingcraft:saltworn_brick_stairs",
+    "wizardingcraft:verdigris_tile_stairs",
+    "wizardingcraft:harbor_tile_stairs",
+    "wizardingcraft:deck_stairs"
+  ]
+}

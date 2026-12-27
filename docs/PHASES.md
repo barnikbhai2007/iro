@@ -23,7 +23,7 @@ Gradle project, entrypoints, config file, all eight packets, saved player data, 
   brooms, the Straystar, the Cinder, the Storm Paddle, the Kindling Lantern and the artifacts.
 - Wands point forward along the crosshair in first and third person.
 - Blocks: glass float (light 14, no gravity, flickering flame), goal mast with octagonal gates in three
-  sizes, Order banners and shields with 32x32 crests, cauldron with animated liquid, lectern, pedestal,
+  sizes, House banners and shields with 32x32 crests, cauldron with animated liquid, lectern, pedestal,
   academy building blocks.
 - 16x16 item icons, 32x32 spell sigils and crests: light from the top left, three tones, dark saturated
   outlines and no pure black.
@@ -33,7 +33,7 @@ Gradle project, entrypoints, config file, all eight packets, saved player data, 
 ## Phase 3: wands and spells 1 to 10
 
 - Four wands with their stats, and the Wandwright's Box that picks one to suit its owner.
-- Mana: 100, or 150 in Order robes. Comes back at 12 per second after 1.5 s without casting.
+- Mana: 100, or 150 in House robes. Comes back at 12 per second after 1.5 s without casting.
 - Right-click casts. Mirrorward, Driftgrasp, Lantern Whale and Fogstep are held.
 - Hold `R` for the spell wheel (two pages, sigils, cost, cooldown sweep, release to choose).
   `V` or Shift + scroll steps through favourites.
@@ -51,7 +51,7 @@ Gradle project, entrypoints, config file, all eight packets, saved player data, 
 - Flight: W speeds up, S brakes and hovers, looking up or down climbs or dives, Space lifts, Ctrl boosts
   with speed lines and whistling wind. Smooth roll up to 28 degrees, a gentle bob when still, 3 s of slow
   falling after jumping off in mid-air. Shift + Lodecall or `B` calls your broom.
-- Field 96 x 56 with four Order stands. Goals are counted when the ball crosses the plane of a gate, and
+- Field 96 x 56 with four House stands. Goals are counted when the ball crosses the plane of a gate, and
   set off fireworks, a horn, cheering and a banner on the HUD.
 - The Cinder is carried under the arm. Hold right-click to charge a throw, with a preview of its arc.
 - Two Thunderheads that rumble for a second before they strike. A Storm Paddle sends them at the nearest rival.
@@ -64,9 +64,9 @@ Gradle project, entrypoints, config file, all eight packets, saved player data, 
   the edge of the Gnarlwood.
 - `/wiz spawn academy` builds the academy over about 40 ticks with a progress bar and puts you on the causeway.
 - Lamp Hall 42 x 22 x 20: four set tables, 24 bobbing floats, living ceiling, dais with lectern and pedestal,
-  four Tide-Columns that show the real Order points.
+  four Tide-Columns that show the real House points.
 - Clockwork Stair: three stairs that swing every 20 s and carry whoever stands on them.
-- Four Order quarters that open to members or to Latchlift, duelling deck, stillroom with a brewing master,
+- Four House common rooms that open to members or to Latchlift, duelling deck, stillroom with a brewing master,
   lantern gallery with a brass telescope, market with two traders.
 - The Kindling: five questions, drumroll, title, fireworks, robes and a lasting perk.
 
@@ -78,7 +78,7 @@ Gradle project, entrypoints, config file, all eight packets, saved player data, 
 
 ## Phase 8: showcase tools
 
-- The whole `/wiz` command set: `kit`, `spawn`, `tp`, `galeball`, `kindle`, `order`, `boss`, `cinematic`.
+- The whole `/wiz` command set: `kit`, `spawn`, `tp`, `galeball`, `kindle`, `house`, `boss`, `cinematic`.
 - One creative tab in order: wands, brooms and sport, robes and artifacts, brews and ingredients, academy
   blocks, spawn eggs.
 - Survival recipes, advancements, final build and run checks, and a checklist for filming.

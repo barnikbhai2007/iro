@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "wizardingcraft:block/verdigris_tiles_0",
+    "side": "wizardingcraft:block/verdigris_tiles_0",
+    "top": "wizardingcraft:block/verdigris_tiles_0"
+  }
+}

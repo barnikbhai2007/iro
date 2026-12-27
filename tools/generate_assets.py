@@ -1,21 +1,42 @@
 #!/usr/bin/env python3
-"""Draws every texture, model, blockstate and language file of Wizarding Craft.
+"""Makes every texture, model, blockstate, language file, loot table and tag of Wizarding Craft.
 
     python3 -m pip install -r tools/requirements.txt
     python3 tools/generate_assets.py
 
-The results go straight into src/main/resources/assets/wizardingcraft. Running it again gives the
-same files, byte for byte, so only real changes show up in git.
+The results go straight into src/main/resources. Running it again gives the same files, byte for
+byte, so only real changes show up in git.
+
+To redo only some parts, name them: effects, menus, items, blocks, words, data.
+
+    python3 tools/generate_assets.py items blocks
 """
-from assetgen import fx, lang
+import argparse
+import time
+
+from assetgen import blocks, data, fx, items, lang, menus
 from assetgen.output import Output
+
+PARTS = {'effects': fx, 'menus': menus, 'items': items, 'blocks': blocks, 'words': lang, 'data': data}
 
 
 def main():
+    options = argparse.ArgumentParser(description='Makes the art and data files of Wizarding Craft.')
+    options.add_argument('parts', nargs='*', metavar='part', help='what to redo: ' + ', '.join(PARTS) + '. Everything if left out.')
+    options.add_argument('--times', action='store_true', help='show which pictures and models took longest')
+    chosen = options.parse_args()
+    unknown = [part for part in chosen.parts if part not in PARTS]
+    if unknown:
+        options.error(f"there is no part called {', '.join(unknown)}")
+    start = time.perf_counter()
     out = Output()
-    fx.write(out)
-    lang.write(out)
-    out.save()
+    for name, part in PARTS.items():
+        if not chosen.parts or name in chosen.parts:
+            part.write(out)
+    slowest = out.save(complete=not chosen.parts)
+    print(f'Done in {time.perf_counter() - start:.0f} s.')
+    if chosen.times:
+        print('\n'.join(f'{seconds:6.1f} s  {name}' for seconds, name in slowest[:25]))
 
 
 if __name__ == '__main__':

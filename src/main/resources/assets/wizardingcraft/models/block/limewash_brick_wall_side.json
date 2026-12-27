@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_wall_side",
+  "textures": {
+    "wall": "wizardingcraft:block/limewash_bricks_0"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wizardingcraft:block/brass_telescope"
+    },
+    "facing=east": {
+      "model": "wizardingcraft:block/brass_telescope",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wizardingcraft:block/brass_telescope",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wizardingcraft:block/brass_telescope",
+      "y": 270
+    }
+  }
+}

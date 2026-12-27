@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "wizardingcraft:block/brass_brazier_unlit"
+    },
+    "lit=true": {
+      "model": "wizardingcraft:block/brass_brazier"
+    }
+  }
+}

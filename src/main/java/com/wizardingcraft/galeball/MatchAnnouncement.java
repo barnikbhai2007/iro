@@ -1,6 +1,6 @@
 package com.wizardingcraft.galeball;
 
-import com.wizardingcraft.order.MagicOrder;
+import com.wizardingcraft.house.House;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -11,13 +11,13 @@ import java.util.Optional;
 /**
  * A banner shown over the scoreboard.
  *
- * @param order  the team it is about, empty when it concerns both
+ * @param house  the team it is about, empty when it concerns both
  * @param points points gained, zero when it is not a score
  */
-public record MatchAnnouncement(Kind kind, Optional<MagicOrder> order, int points) {
+public record MatchAnnouncement(Kind kind, Optional<House> house, int points) {
     public static final PacketCodec<ByteBuf, MatchAnnouncement> PACKET_CODEC = PacketCodec.tuple(
             Kind.PACKET_CODEC, MatchAnnouncement::kind,
-            PacketCodecs.optional(MagicOrder.PACKET_CODEC), MatchAnnouncement::order,
+            PacketCodecs.optional(House.PACKET_CODEC), MatchAnnouncement::house,
             PacketCodecs.VAR_INT, MatchAnnouncement::points,
             MatchAnnouncement::new);
 

@@ -59,6 +59,6 @@ Lightning Flashes*. Both are in the Accessibility settings.
 - [ ] **Phase 3.** Wands, mana, spell wheel, spells 1 to 10
 - [ ] **Phase 4.** Spells 11 to 20, spell clashes, training dummy
 - [ ] **Phase 5.** Brooms and Galeball, with bots for solo matches
-- [ ] **Phase 6.** The academy, the realm, the moving stair, Orders and shops
+- [ ] **Phase 6.** The academy, the realm, the moving stair, Houses and shops
 - [ ] **Phase 7.** Brewing, artifacts and creatures
 - [ ] **Phase 8.** Commands, creative tab, recipes, showcase checklist

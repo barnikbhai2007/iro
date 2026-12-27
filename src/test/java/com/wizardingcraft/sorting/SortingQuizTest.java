@@ -2,7 +2,7 @@ package com.wizardingcraft.sorting;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.wizardingcraft.order.MagicOrder;
+import com.wizardingcraft.house.House;
 import net.minecraft.text.TranslatableTextContent;
 import org.junit.jupiter.api.Test;
 
@@ -20,17 +20,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SortingQuizTest {
     @Test
-    void everyOrderIsReachedByAnsweringForIt() {
-        assertEquals(Optional.of(MagicOrder.KILN), SortingQuiz.evaluate(List.of(0, 1, 3, 2, 0)));
-        assertEquals(Optional.of(MagicOrder.BRIAR), SortingQuiz.evaluate(List.of(1, 3, 2, 0, 3)));
-        assertEquals(Optional.of(MagicOrder.COMET), SortingQuiz.evaluate(List.of(2, 0, 1, 3, 1)));
-        assertEquals(Optional.of(MagicOrder.TIDE), SortingQuiz.evaluate(List.of(3, 2, 0, 1, 2)));
+    void everyHouseIsReachedByAnsweringForIt() {
+        assertEquals(Optional.of(House.KILN), SortingQuiz.evaluate(List.of(0, 1, 3, 2, 0)));
+        assertEquals(Optional.of(House.BRIAR), SortingQuiz.evaluate(List.of(1, 3, 2, 0, 3)));
+        assertEquals(Optional.of(House.COMET), SortingQuiz.evaluate(List.of(2, 0, 1, 3, 1)));
+        assertEquals(Optional.of(House.TIDE), SortingQuiz.evaluate(List.of(3, 2, 0, 1, 2)));
     }
 
-    /** Someone answering at random should have a fair chance at each Order. */
+    /** Someone answering at random should have a fair chance at each House. */
     @Test
     void allAnswerSetsSpreadEvenly() {
-        Map<MagicOrder, Integer> tally = new EnumMap<>(MagicOrder.class);
+        Map<House, Integer> tally = new EnumMap<>(House.class);
         int total = (int) Math.pow(SortingQuiz.ANSWER_COUNT, SortingQuiz.QUESTION_COUNT);
         for (int code = 0; code < total; code++) {
             Integer[] answers = new Integer[SortingQuiz.QUESTION_COUNT];
@@ -41,9 +41,9 @@ class SortingQuizTest {
             }
             tally.merge(SortingQuiz.evaluate(List.of(answers)).orElseThrow(), 1, Integer::sum);
         }
-        for (MagicOrder order : MagicOrder.values()) {
-            double share = (double) tally.getOrDefault(order, 0) / total;
-            assertEquals(0.25, share, 0.03, order + " is chosen " + Math.round(share * 100) + "% of the time");
+        for (House house : House.values()) {
+            double share = (double) tally.getOrDefault(house, 0) / total;
+            assertEquals(0.25, share, 0.03, house + " is chosen " + Math.round(share * 100) + "% of the time");
         }
     }
 

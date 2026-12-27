@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wizardingcraft:block/comet_armchair"
+    },
+    "facing=east": {
+      "model": "wizardingcraft:block/comet_armchair",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wizardingcraft:block/comet_armchair",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wizardingcraft:block/comet_armchair",
+      "y": 270
+    }
+  }
+}

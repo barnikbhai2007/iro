@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "wizardingcraft:item/lesson_page",
+    "layer1": "wizardingcraft:item/lesson_page_sign"
+  }
+}

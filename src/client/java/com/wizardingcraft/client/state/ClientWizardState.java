@@ -2,7 +2,7 @@ package com.wizardingcraft.client.state;
 
 import com.wizardingcraft.data.WizardData;
 import com.wizardingcraft.network.payload.SyncWizardDataPayload;
-import com.wizardingcraft.order.MagicOrder;
+import com.wizardingcraft.house.House;
 import com.wizardingcraft.spell.SpellCatalog;
 import com.wizardingcraft.spell.SpellDefinition;
 import net.minecraft.util.Identifier;
@@ -59,8 +59,8 @@ public final class ClientWizardState {
         return synced;
     }
 
-    public static Optional<MagicOrder> order() {
-        return data.order();
+    public static Optional<House> house() {
+        return data.house();
     }
 
     public static float mana() {
@@ -103,8 +103,8 @@ public final class ClientWizardState {
         return MathHelper.clamp(remaining / cooldown.totalTicks(), 0.0F, 1.0F);
     }
 
-    public static int orderPoints(MagicOrder order) {
-        return data.orderPoints().getOrDefault(order, 0);
+    public static int housePoints(House house) {
+        return data.housePoints().getOrDefault(house, 0);
     }
 
     private static SyncWizardDataPayload initial() {

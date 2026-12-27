@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "wizardingcraft:block/limewash_bricks_0",
+        "weight": 6
+      },
+      {
+        "model": "wizardingcraft:block/limewash_bricks_1",
+        "weight": 2
+      },
+      {
+        "model": "wizardingcraft:block/limewash_bricks_2",
+        "weight": 2
+      },
+      {
+        "model": "wizardingcraft:block/limewash_bricks_3",
+        "weight": 2
+      }
+    ]
+  }
+}

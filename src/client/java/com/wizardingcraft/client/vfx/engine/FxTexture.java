@@ -10,7 +10,8 @@ import net.minecraft.util.Identifier;
 import java.util.Locale;
 
 /**
- * The smooth, high-resolution effect textures. Within a blend they are drawn in this order.
+ * The effect textures. Within a blend they are drawn in this order. Bare light is smooth, everything with a
+ * shape shows its pixels like the rest of the game.
  *
  * <p>Both render layers use the game's own shaders: the beacon beam's for {@link Blend#BODY} and the
  * spider eyes' for {@link Blend#GLOW}. Neither cuts off faint pixels, and shader packs already treat
@@ -18,12 +19,12 @@ import java.util.Locale;
  */
 public enum FxTexture {
     SCORCH, CRACKS,
-    SMOKE(4, 4), WISP, SOFT,
+    SMOKE(4, 4), WISP, SOFT(true),
     CAUSTICS, FACETS, FROST,
     CIRCLE_OUTER, CIRCLE_COMPASS, CIRCLE_WARD, CIRCLE_LOCK, CIRCLE_TIDE, CIRCLE_STRIKE,
-    RING, CURTAIN, SHAFT, FLAME(4, 4), FIREBALL(4, 4),
+    RING, CURTAIN, SHAFT(true), FLAME(4, 4), FIREBALL(4, 4),
     BEAM, STRAND, CRESCENT,
-    SHAPES(8, 2), SPARK, GLOW, FLARE;
+    SHAPES(8, 2), SPARK, GLOW(true), FLARE;
 
     private static final int BUFFER_BYTES = 1536;
 
@@ -33,17 +34,25 @@ public enum FxTexture {
     private final RenderLayer glow;
 
     FxTexture() {
-        this(1, 1);
+        this(1, 1, false);
+    }
+
+    FxTexture(boolean smooth) {
+        this(1, 1, smooth);
     }
 
     FxTexture(int columns, int rows) {
+        this(columns, rows, false);
+    }
+
+    FxTexture(int columns, int rows, boolean smooth) {
         this.columns = columns;
         this.rows = rows;
         String name = name().toLowerCase(Locale.ROOT);
         Identifier file = WizardingCraft.id("textures/fx/" + name + ".png");
-        this.body = layer("fx_body_" + name, file, VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL,
+        this.body = layer("fx_body_" + name, file, smooth, VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL,
                 RenderPhase.BEACON_BEAM_PROGRAM, RenderPhase.TRANSLUCENT_TRANSPARENCY, true);
-        this.glow = layer("fx_glow_" + name, file, VertexFormats.POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL,
+        this.glow = layer("fx_glow_" + name, file, smooth, VertexFormats.POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL,
                 RenderPhase.EYES_PROGRAM, RenderPhase.LIGHTNING_TRANSPARENCY, false);
     }
 
@@ -72,12 +81,12 @@ public enum FxTexture {
         return 1.0F / rows;
     }
 
-    private static RenderLayer layer(String name, Identifier file, VertexFormat format, RenderPhase.ShaderProgram program,
-                                     RenderPhase.Transparency transparency, boolean sorted) {
+    private static RenderLayer layer(String name, Identifier file, boolean smooth, VertexFormat format,
+                                     RenderPhase.ShaderProgram program, RenderPhase.Transparency transparency, boolean sorted) {
         return RenderLayer.of(WizardingCraft.MOD_ID + "_" + name, format, VertexFormat.DrawMode.QUADS, BUFFER_BYTES, false, sorted,
                 RenderLayer.MultiPhaseParameters.builder()
                         .program(program)
-                        .texture(new RenderPhase.Texture(file, true, false))
+                        .texture(new RenderPhase.Texture(file, smooth, false))
                         .transparency(transparency)
                         .cull(RenderPhase.DISABLE_CULLING)
                         .writeMaskState(RenderPhase.COLOR_MASK)

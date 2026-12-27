@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "wizardingcraft:block/cracked_limewash_bricks_0"
+      },
+      {
+        "model": "wizardingcraft:block/cracked_limewash_bricks_1"
+      }
+    ]
+  }
+}

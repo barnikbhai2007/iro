@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "side": "wizardingcraft:block/limewash_pillar",
+    "end": "wizardingcraft:block/limewash_pillar_top"
+  }
+}

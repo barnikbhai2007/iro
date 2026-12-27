@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "wizardingcraft:block/saltworn_bricks_0",
+        "weight": 4
+      },
+      {
+        "model": "wizardingcraft:block/saltworn_bricks_1",
+        "weight": 2
+      },
+      {
+        "model": "wizardingcraft:block/saltworn_bricks_2",
+        "weight": 2
+      }
+    ]
+  }
+}

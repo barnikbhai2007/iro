@@ -1,18 +1,18 @@
 package com.wizardingcraft.sorting;
 
-import com.wizardingcraft.order.MagicOrder;
+import com.wizardingcraft.house.House;
 import net.minecraft.text.Text;
 
 import java.util.List;
 import java.util.Optional;
 
-import static com.wizardingcraft.order.MagicOrder.BRIAR;
-import static com.wizardingcraft.order.MagicOrder.COMET;
-import static com.wizardingcraft.order.MagicOrder.KILN;
-import static com.wizardingcraft.order.MagicOrder.TIDE;
+import static com.wizardingcraft.house.House.BRIAR;
+import static com.wizardingcraft.house.House.COMET;
+import static com.wizardingcraft.house.House.KILN;
+import static com.wizardingcraft.house.House.TIDE;
 
 /**
- * The Kindling Lantern's five questions. Each answer speaks mostly for one Order and a little for
+ * The Kindling Lantern's five questions. Each answer speaks mostly for one House and a little for
  * another, so mixed answers still lean somewhere. The wording is in the language file.
  */
 public final class SortingQuiz {
@@ -22,7 +22,7 @@ public final class SortingQuiz {
     private static final int MAIN_WEIGHT = 3;
     private static final int LEANING_WEIGHT = 1;
 
-    private record Answer(MagicOrder main, MagicOrder leaning) {
+    private record Answer(House main, House leaning) {
     }
 
     private static final List<List<Answer>> QUESTIONS = List.of(
@@ -36,15 +36,15 @@ public final class SortingQuiz {
     }
 
     /**
-     * Finds the Order that fits a full set of answers, or empty if the answers are not usable. When
-     * Orders tie, the one the player chose most recently wins.
+     * Finds the House that fits a full set of answers, or empty if the answers are not usable. When
+     * Houses tie, the one the player chose most recently wins.
      */
-    public static Optional<MagicOrder> evaluate(List<Integer> answers) {
+    public static Optional<House> evaluate(List<Integer> answers) {
         if (answers.size() != QUESTION_COUNT) {
             return Optional.empty();
         }
 
-        int[] scores = new int[MagicOrder.values().length];
+        int[] scores = new int[House.values().length];
         int[] lastChosen = new int[scores.length];
         for (int question = 0; question < QUESTION_COUNT; question++) {
             int choice = answers.get(question);
@@ -57,11 +57,11 @@ public final class SortingQuiz {
             lastChosen[answer.main().ordinal()] = question + 1;
         }
 
-        MagicOrder best = KILN;
-        for (MagicOrder order : MagicOrder.values()) {
-            int lead = scores[order.ordinal()] - scores[best.ordinal()];
-            if (lead > 0 || lead == 0 && lastChosen[order.ordinal()] > lastChosen[best.ordinal()]) {
-                best = order;
+        House best = KILN;
+        for (House house : House.values()) {
+            int lead = scores[house.ordinal()] - scores[best.ordinal()];
+            if (lead > 0 || lead == 0 && lastChosen[house.ordinal()] > lastChosen[best.ordinal()]) {
+                best = house;
             }
         }
         return Optional.of(best);

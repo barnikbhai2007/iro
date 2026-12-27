@@ -12,7 +12,7 @@ import com.wizardingcraft.network.payload.SortingChoicePayload;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.network.payload.SyncWizardDataPayload;
 import com.wizardingcraft.network.payload.TidewellTravelPayload;
-import com.wizardingcraft.order.MagicOrder;
+import com.wizardingcraft.house.House;
 import com.wizardingcraft.spell.RuneCircle;
 import com.wizardingcraft.spell.SpellCatalog;
 import com.wizardingcraft.spell.VfxPoint;
@@ -69,13 +69,13 @@ class PayloadCodecTest {
     @Test
     void serverToClient() {
         WizardData data = WizardData.createDefault()
-                .withOrder(MagicOrder.BRIAR)
+                .withHouse(House.BRIAR)
                 .withSpellsLearned(SpellCatalog.allIds())
                 .withFavoriteSpells(List.of(SpellCatalog.UNHAND.id(), SpellCatalog.SQUALL.id()))
                 .withBoundBroom(Optional.of(UUID.randomUUID()))
                 .afterCast(SpellCatalog.UNHAND.id(), 15.0F, 40, 500L);
         SyncWizardDataPayload sync = roundTrip(SyncWizardDataPayload.CODEC,
-                SyncWizardDataPayload.of(data, Map.of(MagicOrder.BRIAR, 120, MagicOrder.TIDE, 999_999), 510L));
+                SyncWizardDataPayload.of(data, Map.of(House.BRIAR, 120, House.TIDE, 999_999), 510L));
         assertEquals(new SyncWizardDataPayload.Cooldown(30, 40), sync.cooldowns().get(SpellCatalog.UNHAND.id()));
 
         roundTrip(SyncWizardDataPayload.CODEC, SyncWizardDataPayload.of(WizardData.createDefault(), Map.of(), 0L));
@@ -94,9 +94,9 @@ class PayloadCodecTest {
         }
         for (MatchPhase phase : MatchPhase.values()) {
             roundTrip(MatchHudPayload.CODEC, new MatchHudPayload(phase,
-                    new MatchHudPayload.Side(MagicOrder.KILN, 45), new MatchHudPayload.Side(MagicOrder.TIDE, 130),
+                    new MatchHudPayload.Side(House.KILN, 45), new MatchHudPayload.Side(House.TIDE, 130),
                     2_400, 0.75F,
-                    Optional.of(new MatchAnnouncement(MatchAnnouncement.Kind.GOAL, Optional.of(MagicOrder.TIDE), 20))));
+                    Optional.of(new MatchAnnouncement(MatchAnnouncement.Kind.GOAL, Optional.of(House.TIDE), 20))));
         }
     }
 

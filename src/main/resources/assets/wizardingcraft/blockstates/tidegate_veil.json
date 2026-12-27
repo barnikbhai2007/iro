@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "wizardingcraft:block/tidegate_veil"
+    },
+    "axis=z": {
+      "model": "wizardingcraft:block/tidegate_veil",
+      "y": 90
+    }
+  }
+}

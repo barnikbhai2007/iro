@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "wizardingcraft:deck_planks",
+    "wizardingcraft:hall_table",
+    "wizardingcraft:hall_bench",
+    "wizardingcraft:stillroom_shelf",
+    "wizardingcraft:herb_rack",
+    "wizardingcraft:harbor_crate",
+    "wizardingcraft:deck_stairs",
+    "wizardingcraft:deck_slab",
+    "wizardingcraft:kiln_armchair",
+    "wizardingcraft:briar_armchair",
+    "wizardingcraft:comet_armchair",
+    "wizardingcraft:tide_armchair",
+    "wizardingcraft:kiln_awning",
+    "wizardingcraft:briar_awning",
+    "wizardingcraft:comet_awning",
+    "wizardingcraft:tide_awning",
+    "wizardingcraft:kiln_banner",
+    "wizardingcraft:briar_banner",
+    "wizardingcraft:comet_banner",
+    "wizardingcraft:tide_banner"
+  ]
+}

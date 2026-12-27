@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wizardingcraft:block/tide_shield"
+    },
+    "facing=east": {
+      "model": "wizardingcraft:block/tide_shield",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wizardingcraft:block/tide_shield",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wizardingcraft:block/tide_shield",
+      "y": 270
+    }
+  }
+}

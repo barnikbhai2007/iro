@@ -2,7 +2,7 @@ package com.wizardingcraft.spell;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.wizardingcraft.order.MagicOrder;
+import com.wizardingcraft.house.House;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableTextContent;
 import org.junit.jupiter.api.Test;
@@ -79,8 +79,8 @@ class SpellCatalogTest {
         for (SpellDefinition spell : SpellCatalog.all()) {
             assertTranslated(language, spell.displayName());
         }
-        for (MagicOrder order : MagicOrder.values()) {
-            assertTranslated(language, order.displayName());
+        for (House house : House.values()) {
+            assertTranslated(language, house.displayName());
         }
         for (CastRefusal refusal : CastRefusal.values()) {
             assertTranslated(language, refusal.message(SpellCatalog.WICKLIGHT));

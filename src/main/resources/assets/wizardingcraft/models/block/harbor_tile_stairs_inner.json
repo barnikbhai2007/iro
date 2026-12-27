@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "wizardingcraft:block/harbor_tiles_0",
+    "side": "wizardingcraft:block/harbor_tiles_0",
+    "top": "wizardingcraft:block/harbor_tiles_0"
+  }
+}

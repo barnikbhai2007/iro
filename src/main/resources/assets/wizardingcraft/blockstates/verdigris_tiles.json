@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "wizardingcraft:block/verdigris_tiles_0",
+        "weight": 2
+      },
+      {
+        "model": "wizardingcraft:block/verdigris_tiles_1"
+      }
+    ]
+  }
+}

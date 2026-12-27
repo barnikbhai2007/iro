@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "wizardingcraft:block/tidegate_stone"
+    },
+    "lit=true": {
+      "model": "wizardingcraft:block/tidegate_stone_lit"
+    }
+  }
+}

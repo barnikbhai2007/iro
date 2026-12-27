@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "filled=false": {
+      "model": "wizardingcraft:block/harbor_crate"
+    },
+    "filled=true": {
+      "model": "wizardingcraft:block/harbor_crate_filled"
+    }
+  }
+}

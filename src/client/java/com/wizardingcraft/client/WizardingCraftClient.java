@@ -1,6 +1,7 @@
 package com.wizardingcraft.client;
 
 import com.wizardingcraft.client.network.ClientPayloadReceivers;
+import com.wizardingcraft.client.render.WizardRenderers;
 import com.wizardingcraft.client.state.ClientMatchState;
 import com.wizardingcraft.client.state.ClientWizardState;
 import com.wizardingcraft.client.vfx.CameraShake;
@@ -21,6 +22,7 @@ public final class WizardingCraftClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientPayloadReceivers.register();
+        WizardRenderers.register();
         WorldRenderEvents.AFTER_ENTITIES.register(Debris::render);
         WorldRenderEvents.LAST.register(FxStage::render);
         HudRenderCallback.EVENT.register(ScreenFlash::render);
