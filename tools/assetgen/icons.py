@@ -1,4 +1,5 @@
 """16x16 item icons."""
+from .academy import door_icon
 from .color import BRASS, HEATHER, HOUSES, LEATHER, OAK, PARCHMENT, STARLIGHT, VERDIGRIS, WHALEBONE, Ramp
 from .sigils import small_emblem
 from .sprites import paste, sprite
@@ -458,4 +459,5 @@ def every():
         for piece, art in CLOTHES.items():
             icons[f'{name}_{piece}'] = sprite(art, house.cloth, house.trim, K='#17131C')
         icons[f'{name}_banner'] = banner(name)
+        icons[f'{name}_door'] = door_icon(name)
     return icons

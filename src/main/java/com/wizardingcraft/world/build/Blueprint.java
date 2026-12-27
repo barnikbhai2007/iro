@@ -3,9 +3,18 @@ package com.wizardingcraft.world.build;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.ChestBlock;
+import net.minecraft.entity.Entity;
+import net.minecraft.loot.LootTable;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.ServerWorldAccess;
+import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -21,6 +30,44 @@ public final class Blueprint {
     private final Long2ObjectLinkedOpenHashMap<BlockState> blocks = new Long2ObjectLinkedOpenHashMap<>();
     private final Long2ObjectLinkedOpenHashMap<BlockState> footings = new Long2ObjectLinkedOpenHashMap<>();
     private final List<BlockBox> cleared = new ArrayList<>();
+    private final Long2ObjectLinkedOpenHashMap<RegistryKey<LootTable>> chests = new Long2ObjectLinkedOpenHashMap<>();
+    private final List<Resident> residents = new ArrayList<>();
+
+    /** Makes the creature that lives somewhere. */
+    @FunctionalInterface
+    public interface Arrival {
+        @Nullable Entity in(World world);
+    }
+
+    /**
+     * Someone who belongs to the building.
+     *
+     * @param place counted like the blocks, so that whole numbers are the middles of blocks
+     * @param yaw   where they look, 180 being the front of the plan
+     */
+    public record Resident(Vec3d place, float yaw, Arrival arrival) {
+        Resident turned(int x, int y, int z, BlockRotation turn) {
+            Vec3d at = switch (turn) {
+                case NONE -> place;
+                case CLOCKWISE_90 -> new Vec3d(-place.z, place.y, place.x);
+                case CLOCKWISE_180 -> new Vec3d(-place.x, place.y, -place.z);
+                case COUNTERCLOCKWISE_90 -> new Vec3d(place.z, place.y, -place.x);
+            };
+            float turned = yaw + 90.0F * turn.ordinal();
+            return new Resident(at.add(x, y, z), turned, arrival);
+        }
+
+        /** Lets them move in, unless they cannot live in this world. */
+        public void moveIn(ServerWorldAccess world) {
+            Entity entity = arrival.in(world.toServerWorld());
+            if (entity != null) {
+                entity.refreshPositionAndAngles(place.x + 0.5, place.y, place.z + 0.5, yaw, 0.0F);
+                entity.setHeadYaw(yaw);
+                entity.setBodyYaw(yaw);
+                world.spawnEntity(entity);
+            }
+        }
+    }
 
     public Blueprint set(int x, int y, int z, BlockState state) {
         blocks.put(BlockPos.asLong(x, y, z), state);
@@ -70,6 +117,18 @@ public final class Blueprint {
         return this;
     }
 
+    /** Puts down a chest. What is in it is only decided when somebody opens it. */
+    public Blueprint chest(int x, int y, int z, Direction front, RegistryKey<LootTable> loot) {
+        chests.put(BlockPos.asLong(x, y, z), loot);
+        return set(x, y, z, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, front));
+    }
+
+    /** Gives somebody a home here. */
+    public Blueprint resident(double x, double y, double z, float yaw, Arrival arrival) {
+        residents.add(new Resident(new Vec3d(x, y, z), yaw, arrival));
+        return this;
+    }
+
     /** Copies another plan into this one, turned about its own middle. */
     public Blueprint stamp(Blueprint part, int x, int y, int z, BlockRotation turn) {
         part.blocks.forEach((place, state) -> {
@@ -80,6 +139,8 @@ public final class Blueprint {
             BlockPos at = BlockPos.fromLong(place).rotate(turn);
             footing(at.getX() + x, at.getY() + y, at.getZ() + z, state.rotate(turn));
         });
+        part.chests.forEach((place, loot) -> chests.put(BlockPos.fromLong(place).rotate(turn).add(x, y, z).asLong(), loot));
+        part.residents.forEach(resident -> residents.add(resident.turned(x, y, z, turn)));
         for (BlockBox box : part.cleared) {
             BlockPos low = new BlockPos(box.getMinX(), box.getMinY(), box.getMinZ()).rotate(turn);
             BlockPos high = new BlockPos(box.getMaxX(), box.getMaxY(), box.getMaxZ()).rotate(turn);
@@ -96,11 +157,20 @@ public final class Blueprint {
         return Collections.unmodifiableList(cleared);
     }
 
-    void eachBlock(BiConsumer<BlockPos, BlockState> action) {
+    /** Those who live here once the plan's middle stands at an origin in the world. */
+    public List<Resident> residents(BlockPos origin, BlockRotation turn) {
+        return residents.stream().map(resident -> resident.turned(origin.getX(), origin.getY(), origin.getZ(), turn)).toList();
+    }
+
+    public void eachChest(BiConsumer<BlockPos, RegistryKey<LootTable>> action) {
+        chests.forEach((place, loot) -> action.accept(BlockPos.fromLong(place), loot));
+    }
+
+    public void eachBlock(BiConsumer<BlockPos, BlockState> action) {
         blocks.forEach((place, state) -> action.accept(BlockPos.fromLong(place), state));
     }
 
-    void eachFooting(BiConsumer<BlockPos, BlockState> action) {
+    public void eachFooting(BiConsumer<BlockPos, BlockState> action) {
         footings.forEach((place, state) -> action.accept(BlockPos.fromLong(place), state));
     }
 }

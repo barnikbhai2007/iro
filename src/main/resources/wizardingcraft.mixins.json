@@ -6,10 +6,13 @@
   "mixins": [
     "ArrowAccessor",
     "ContainerLockAccessor",
+    "EntityMixin",
     "FurnaceAccessor",
     "LivingEntityMixin",
     "PlayerEntityMixin",
-    "TrapdoorInvoker"
+    "ServerPlayNetworkHandlerMixin",
+    "TrapdoorInvoker",
+    "WorldMixin"
   ],
   "injectors": {
     "defaultRequire": 1

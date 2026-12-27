@@ -1,13 +1,17 @@
 package com.wizardingcraft.client.network;
 
 import com.wizardingcraft.client.render.CrowdRenderer;
+import com.wizardingcraft.client.screen.KindlingScreen;
 import com.wizardingcraft.client.state.ClientMatchState;
 import com.wizardingcraft.client.state.ClientWizardState;
+import com.wizardingcraft.client.state.TelescopeView;
 import com.wizardingcraft.client.vfx.FloatingTexts;
 import com.wizardingcraft.client.vfx.SpellVfxDirector;
 import com.wizardingcraft.network.payload.CrowdPayload;
 import com.wizardingcraft.network.payload.FloatingTextPayload;
+import com.wizardingcraft.network.payload.LookThroughPayload;
 import com.wizardingcraft.network.payload.MatchHudPayload;
+import com.wizardingcraft.network.payload.OpenKindlingPayload;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.network.payload.SyncWizardDataPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -28,5 +32,9 @@ public final class ClientPayloadReceivers {
                 (payload, context) -> ClientMatchState.accept(payload));
         ClientPlayNetworking.registerGlobalReceiver(CrowdPayload.ID,
                 (payload, context) -> CrowdRenderer.accept(payload));
+        ClientPlayNetworking.registerGlobalReceiver(OpenKindlingPayload.ID,
+                (payload, context) -> context.client().setScreen(new KindlingScreen()));
+        ClientPlayNetworking.registerGlobalReceiver(LookThroughPayload.ID,
+                (payload, context) -> TelescopeView.open(payload));
     }
 }

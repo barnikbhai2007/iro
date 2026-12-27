@@ -1,16 +1,22 @@
 package com.wizardingcraft.client.render;
 
+import com.wizardingcraft.client.render.block.ClockworkStairRenderer;
 import com.wizardingcraft.client.render.block.GateRenderer;
 import com.wizardingcraft.client.render.block.GlassFloatRenderer;
+import com.wizardingcraft.client.render.block.GreatLampRenderer;
 import com.wizardingcraft.client.render.block.HouseBannerRenderer;
+import com.wizardingcraft.client.render.block.HouseDoorRenderer;
+import com.wizardingcraft.client.render.block.TideColumnRenderer;
 import com.wizardingcraft.client.render.entity.BallRenderer;
 import com.wizardingcraft.client.render.entity.BroomRenderer;
 import com.wizardingcraft.client.render.entity.FlyerRenderer;
 import com.wizardingcraft.client.render.entity.LanternWhaleRenderer;
 import com.wizardingcraft.client.render.entity.OldFigureheadRenderer;
+import com.wizardingcraft.client.render.entity.RiderCloakFeature;
 import com.wizardingcraft.client.render.entity.ThunderheadRenderer;
 import com.wizardingcraft.client.render.mesh.Meshes;
 import com.wizardingcraft.client.render.model.WizardModels;
+import com.wizardingcraft.house.HouseClothes;
 import com.wizardingcraft.item.LessonPageItem;
 import com.wizardingcraft.registry.ModBlockEntities;
 import com.wizardingcraft.registry.ModBlocks;
@@ -20,11 +26,14 @@ import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import net.minecraft.client.render.entity.EmptyEntityRenderer;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.ResourceType;
 
@@ -45,12 +54,20 @@ public final class WizardRenderers {
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.SHIELDS.values().toArray(Block[]::new));
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.ARMCHAIRS.values().toArray(Block[]::new));
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.AWNINGS.values().toArray(Block[]::new));
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.TIDE_COLUMNS.values().toArray(Block[]::new));
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), ModBlocks.KINDLING_LANTERN, ModBlocks.KINDLING_PEDESTAL, ModBlocks.CORMORANT_LECTERN,
+                ModBlocks.BRASS_TELESCOPE, ModBlocks.CLOCKWORK_STAIR, ModBlocks.GREAT_LAMP, ModBlocks.TIDEGATE_STONE);
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.TIDEGATE_VEIL, RenderLayer.getTranslucent());
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModBlocks.LEADED_SEAGLASS, ModBlocks.LEADED_SEAGLASS_PANE,
                 ModBlocks.RIME_ICE);
 
         BlockEntityRendererFactories.register(ModBlockEntities.GLASS_FLOAT, GlassFloatRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.HOUSE_BANNER, HouseBannerRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.GATE, GateRenderer::new);
+        BlockEntityRendererFactories.register(ModBlockEntities.HOUSE_DOOR, HouseDoorRenderer::new);
+        BlockEntityRendererFactories.register(ModBlockEntities.CLOCKWORK_STAIR, ClockworkStairRenderer::new);
+        BlockEntityRendererFactories.register(ModBlockEntities.GREAT_LAMP, GreatLampRenderer::new);
+        BlockEntityRendererFactories.register(ModBlockEntities.TIDE_COLUMN, TideColumnRenderer::new);
 
         EntityRendererRegistry.register(ModEntities.SEAT, EmptyEntityRenderer::new);
         // Drawn by BoltFx and DomeFx, which start when these entities arrive.
@@ -63,6 +80,13 @@ public final class WizardRenderers {
         EntityRendererRegistry.register(ModEntities.STRAYSTAR, context -> new BallRenderer<>(context, ModItems.STRAYSTAR, 0.55F, true));
         EntityRendererRegistry.register(ModEntities.THUNDERHEAD, ThunderheadRenderer::new);
         EntityRendererRegistry.register(ModEntities.FLYER, FlyerRenderer::new);
+
+        // Whoever wears the robes of a House also wears its cloak, which flutters in flight.
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, features, context) -> {
+            if (renderer instanceof PlayerEntityRenderer player) {
+                features.register(new RiderCloakFeature<>(player, wearer -> HouseClothes.worn(wearer.getEquippedStack(EquipmentSlot.CHEST))));
+            }
+        });
 
         ColorProviderRegistry.ITEM.register(WizardRenderers::colorOfLesson, ModItems.LESSON_PAGE);
     }

@@ -19,6 +19,7 @@ import com.wizardingcraft.client.state.BallWatch;
 import com.wizardingcraft.client.state.BroomCamera;
 import com.wizardingcraft.client.state.ClientMatchState;
 import com.wizardingcraft.client.state.ClientWizardState;
+import com.wizardingcraft.client.state.TelescopeView;
 import com.wizardingcraft.client.vfx.AimGuide;
 import com.wizardingcraft.client.vfx.CameraShake;
 import com.wizardingcraft.client.vfx.FloatingTexts;
@@ -54,6 +55,7 @@ public final class WizardingCraftClient implements ClientModInitializer {
         WorldRenderEvents.LAST.register(AimGuide::prepare);
         WorldRenderEvents.LAST.register(FxStage::render);
         WorldRenderEvents.LAST.register(FloatingTexts::render);
+        HudRenderCallback.EVENT.register(TelescopeView::render);
         HudRenderCallback.EVENT.register(ScreenGloom::render);
         HudRenderCallback.EVENT.register(ScreenFlash::render);
         HudRenderCallback.EVENT.register(BallHud::render);
@@ -85,6 +87,7 @@ public final class WizardingCraftClient implements ClientModInitializer {
         ClashHud.tick();
         CastingPose.tick();
         BroomCamera.tick(client);
+        TelescopeView.tick(client);
         FxStage.tick(client.world);
         SpellVfxDirector.tick();
         TransientLights.tick(client.world);
@@ -109,6 +112,7 @@ public final class WizardingCraftClient implements ClientModInitializer {
         CastingPose.reset();
         FrozenPoses.reset();
         BroomCamera.reset();
+        TelescopeView.reset();
         WandTip.reset();
         FxStage.reset();
         SpellVfxDirector.reset();

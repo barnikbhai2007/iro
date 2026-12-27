@@ -3,6 +3,7 @@ package com.wizardingcraft.client.mixin;
 import com.wizardingcraft.broom.BroomEntity;
 import com.wizardingcraft.client.render.entity.CarryPose;
 import com.wizardingcraft.client.render.entity.CastingPose;
+import com.wizardingcraft.client.state.TelescopeView;
 import com.wizardingcraft.client.vfx.WandTip;
 import com.wizardingcraft.galeball.Carrying;
 import com.wizardingcraft.spell.SpellFocus;
@@ -50,11 +51,11 @@ abstract class HeldItemRendererMixin {
         }
     }
 
-    /** A free hand holds on to the broomstick, and is drawn there. */
+    /** A free hand holds on to the broomstick, and is drawn there. At a telescope both hands are on the tube. */
     @Inject(method = "renderFirstPersonItem", at = @At("HEAD"), cancellable = true)
     private void wizardingcraft$holdOn(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand, float swingProgress, ItemStack item,
                                        float equipProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
-        if (item.isEmpty() && swingProgress == 0.0F && player.getVehicle() instanceof BroomEntity) {
+        if (TelescopeView.isOpen() || item.isEmpty() && swingProgress == 0.0F && player.getVehicle() instanceof BroomEntity) {
             ci.cancel();
         }
     }

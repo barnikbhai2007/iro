@@ -8,19 +8,22 @@ import com.wizardingcraft.galeball.GateKind;
 import com.wizardingcraft.house.House;
 import com.wizardingcraft.registry.ModBlocks;
 import com.wizardingcraft.world.build.Blueprint;
-import net.minecraft.block.Block;
+import com.wizardingcraft.world.build.Mason;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LanternBlock;
 import net.minecraft.block.LightBlock;
 import net.minecraft.block.SlabBlock;
-import net.minecraft.block.StairsBlock;
 import net.minecraft.block.enums.BlockHalf;
 import net.minecraft.block.enums.SlabType;
-import net.minecraft.state.property.Properties;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+
+import static com.wizardingcraft.world.build.Mason.cloth;
+import static com.wizardingcraft.world.build.Mason.facing;
+import static com.wizardingcraft.world.build.Mason.hangingLamp;
+import static com.wizardingcraft.world.build.Mason.paint;
+import static com.wizardingcraft.world.build.Mason.stairs;
 
 /** The drawing of a Galeball field: a striped oval, a mast at each end, a wall with bowls of fire, and four stands. */
 public final class FieldPlan {
@@ -103,15 +106,9 @@ public final class FieldPlan {
             return (light ? ModBlocks.PALE_MOWN_TURF : ModBlocks.MOWN_TURF).getDefaultState();
         }
         if (isWithin(x, z, PATH) || Math.abs(x) <= 2 && !isWithin(x, z, 0.0)) {
-            return (speck(x, z) < 3 ? ModBlocks.MOSSY_SALTWORN_BRICKS : ModBlocks.SALTWORN_BRICKS).getDefaultState();
+            return Mason.weathered(x, 0, z).getDefaultState();
         }
         return Blocks.GRASS_BLOCK.getDefaultState();
-    }
-
-    /** From 0 to 15, always the same for the same place. */
-    private static int speck(int x, int z) {
-        int mixed = x * 734_287 ^ z * 912_271;
-        return (mixed ^ mixed >>> 9 ^ mixed >>> 17) & 15;
     }
 
     private static void drawMarks(Blueprint plan) {
@@ -124,7 +121,7 @@ public final class FieldPlan {
                 } else if (isOnRing(x, z, 6) || isOnRing(x, z, 5)) {
                     // A quarter of the ring points to the stand of each House.
                     House house = z >= 0 ? x < 0 ? House.KILN : House.BRIAR : x < 0 ? House.COMET : House.TIDE;
-                    plan.set(x, TURF, z, x == 0 || z == 0 ? white : paint(house));
+                    plan.set(x, TURF, z, x == 0 || z == 0 ? white : paint(house).getDefaultState());
                 }
             }
         }
@@ -137,26 +134,6 @@ public final class FieldPlan {
 
     private static boolean isOnRing(int x, int z, int radius) {
         return Math.round(Math.hypot(x, z)) == radius;
-    }
-
-    private static BlockState paint(House house) {
-        Block block = switch (house) {
-            case KILN -> Blocks.ORANGE_CONCRETE;
-            case BRIAR -> Blocks.LIME_CONCRETE;
-            case COMET -> Blocks.PURPLE_CONCRETE;
-            case TIDE -> Blocks.LIGHT_BLUE_CONCRETE;
-        };
-        return block.getDefaultState();
-    }
-
-    private static BlockState cloth(House house) {
-        Block block = switch (house) {
-            case KILN -> Blocks.ORANGE_WOOL;
-            case BRIAR -> Blocks.LIME_WOOL;
-            case COMET -> Blocks.PURPLE_WOOL;
-            case TIDE -> Blocks.LIGHT_BLUE_WOOL;
-        };
-        return block.getDefaultState();
     }
 
     private static void drawWall(Blueprint plan) {
@@ -397,17 +374,5 @@ public final class FieldPlan {
         }
         plan.set(0, GaleballField.BELL_HEIGHT, 0, facing(ModBlocks.SHIP_BELL, Direction.NORTH));
         return plan;
-    }
-
-    private static BlockState facing(Block block, Direction front) {
-        return block.getDefaultState().with(Properties.HORIZONTAL_FACING, front);
-    }
-
-    private static BlockState stairs(Block block, Direction climbs, BlockHalf half) {
-        return block.getDefaultState().with(StairsBlock.FACING, climbs).with(StairsBlock.HALF, half);
-    }
-
-    private static BlockState hangingLamp() {
-        return ModBlocks.BRASS_LAMP.getDefaultState().with(LanternBlock.HANGING, true);
     }
 }

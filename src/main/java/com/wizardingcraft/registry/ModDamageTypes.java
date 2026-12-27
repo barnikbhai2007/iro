@@ -8,6 +8,8 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Set;
+
 /** The ways magic can hurt. What each one does is in {@code data/wizardingcraft/damage_type}. */
 public final class ModDamageTypes {
     public static final RegistryKey<DamageType> BOLT = of("bolt");
@@ -18,6 +20,8 @@ public final class ModDamageTypes {
     public static final RegistryKey<DamageType> ECLIPSE = of("eclipse");
     public static final RegistryKey<DamageType> THUNDERCLAP = of("thunderclap");
 
+    private static final Set<RegistryKey<DamageType>> SPELLS = Set.of(BOLT, FLAME, BRINE, BLAST, BLEED, ECLIPSE);
+
     private ModDamageTypes() {
     }
 
@@ -27,6 +31,10 @@ public final class ModDamageTypes {
      */
     public static DamageSource source(RegistryKey<DamageType> type, Entity source, @Nullable Entity attacker) {
         return source.getDamageSources().create(type, source, attacker);
+    }
+
+    public static boolean isSpell(DamageSource source) {
+        return source.getTypeRegistryEntry().getKey().filter(SPELLS::contains).isPresent();
     }
 
     /** Harm that comes from the victim's own condition, with nobody to blame. */

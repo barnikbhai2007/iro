@@ -119,6 +119,21 @@ MESSAGES = {
     'travel.refused.unknown': "You haven't found that tidewell yet",
     'travel.refused.unreachable': 'The way to that tidewell is closed',
     'kindling.result': 'The lantern burns for you',
+    'kindling.title': 'The Kindling',
+    'kindling.progress': 'Question %s of %s',
+    'kindling.thinking': 'The lantern thinks about you...',
+    'kindling.has_house': 'You already belong to %s. The lantern asks again.',
+    'house.standings': 'How the Houses stand:',
+    'house.standing': '%s: %s points',
+    'house.kiln.perk': 'Your spells burn hotter: 15% more damage, and two more hearts when it gets tight',
+    'house.briar.perk': 'Good brews last a fifth longer for you, and you need less rest after the sharpest spells',
+    'house.comet.perk': '30 more mana, and it comes back a fifth faster',
+    'house.tide.perk': 'A quarter more defence, and neither poison nor hunger can touch you',
+    'block.house_door.closed': 'This door only opens for %s. Or for those who know Latchlift.',
+    'travel.no_arch': 'The arch is not closed all around',
+    'item.ferry_token.hint': 'Hold it against an arch of tidegate stone',
+    'item.robes.mana': 'All four pieces together: 50 more mana',
+    'telescope.hint': 'Scroll to look closer. Sneak to step back.',
     'lesson.learned': 'You have learned %s',
     'lesson.known': 'You already know %s',
     'wand.chosen': '%s has chosen you',
@@ -178,6 +193,9 @@ MESSAGES = {
     'tooltip.straystar': 'A fallen star that does not care for being caught',
     'tooltip.storm_paddle': 'Swing it at a Thunderhead to send it to somebody else',
     'command.spawn.busy': 'Something is still being built. Wait until it stands.',
+    'command.spawn.academy': 'Skerrywick rises before you...',
+    'command.spawn.academy.progress': 'Skerrywick rises',
+    'command.spawn.academy.done': 'Welcome to Skerrywick. The Lamp Hall is straight ahead.',
     'command.spawn.field': 'A Galeball field rises out of the ground...',
     'command.spawn.field.done': 'The field is ready. Ring the ship\'s bell at the gateway to start a match.',
     'message.figurehead.still': 'The Old Figurehead stands still',
@@ -260,12 +278,14 @@ BLOCKS = {
     'tidegate_veil': 'Tidegate',
     'rime_ice': 'Rime Ice',
     'galeball_mast': 'Galeball Mast',
+    'clockwork_stair': 'Clockwork Stair',
+    'great_lamp': 'Great Lamp',
     'low_gate': 'Low Gate',
     'middle_gate': 'Middle Gate',
     'crown_gate': 'Crown Gate',
 }
 
-HOUSE_BLOCKS = {'shield': 'Shield', 'banner': 'Banner', 'armchair': 'Armchair', 'awning': 'Awning', 'tide_column': 'Tide-Column'}
+HOUSE_BLOCKS = {'shield': 'Shield', 'banner': 'Banner', 'armchair': 'Armchair', 'awning': 'Awning', 'tide_column': 'Tide-Column', 'door': 'Door'}
 
 ITEMS = {
     'driftwood_wand': 'Driftwood & Storm-Petrel Plume',

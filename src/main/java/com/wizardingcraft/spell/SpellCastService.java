@@ -4,6 +4,7 @@ import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.data.WizardData;
 import com.wizardingcraft.data.WizardDataManager;
 import com.wizardingcraft.effect.RestraintEffect;
+import com.wizardingcraft.house.HousePerks;
 import com.wizardingcraft.network.payload.CastSpellPayload;
 import com.wizardingcraft.network.payload.SpellVfxPayload;
 import com.wizardingcraft.spell.clash.SpellClashes;
@@ -109,7 +110,8 @@ public final class SpellCastService {
 
     private static void pay(SpellCastContext context, float mana) {
         SpellDefinition spell = context.spell();
-        int cooldown = Math.round(spell.cooldownTicks() * context.focus().cooldownMultiplier(context.focusStack(), spell));
+        int cooldown = Math.round(spell.cooldownTicks() * context.focus().cooldownMultiplier(context.focusStack(), spell)
+                * HousePerks.restFactor(context.caster(), spell));
         long now = context.world().getTime();
         WizardDataManager.update(context.caster(), data -> data.afterCast(spell.id(), mana, cooldown, now));
     }

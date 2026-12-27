@@ -4,20 +4,29 @@ import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.block.ArmchairBlock;
 import com.wizardingcraft.block.BenchBlock;
 import com.wizardingcraft.block.BrassLampBlock;
+import com.wizardingcraft.block.BrassTelescopeBlock;
 import com.wizardingcraft.block.BrazierBlock;
+import com.wizardingcraft.block.ClockworkStairBlock;
+import com.wizardingcraft.block.CormorantLecternBlock;
 import com.wizardingcraft.block.FacingPropBlock;
 import com.wizardingcraft.block.FeastPlatterBlock;
 import com.wizardingcraft.block.GaleballMastBlock;
 import com.wizardingcraft.block.GateBlock;
 import com.wizardingcraft.block.GlassFloatBlock;
+import com.wizardingcraft.block.GreatLampBlock;
 import com.wizardingcraft.block.HarborCrateBlock;
 import com.wizardingcraft.block.HeatherBlock;
 import com.wizardingcraft.block.HouseBannerBlock;
+import com.wizardingcraft.block.HouseDoorBlock;
+import com.wizardingcraft.block.KindlingLanternBlock;
 import com.wizardingcraft.block.PropBlock;
 import com.wizardingcraft.block.RimeIceBlock;
 import com.wizardingcraft.block.RunBlock;
 import com.wizardingcraft.block.ShipBellBlock;
 import com.wizardingcraft.block.Support;
+import com.wizardingcraft.block.TideColumnBlock;
+import com.wizardingcraft.block.TidegateStoneBlock;
+import com.wizardingcraft.block.TidegateVeilBlock;
 import com.wizardingcraft.block.TideglassBlock;
 import com.wizardingcraft.block.WicklightBlock;
 import com.wizardingcraft.galeball.GateKind;
@@ -34,6 +43,7 @@ import net.minecraft.block.TransparentBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.enums.NoteBlockInstrument;
 import net.minecraft.block.piston.PistonBehavior;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
@@ -131,6 +141,27 @@ public final class ModBlocks {
             VoxelShapes.union(cuboid(0, 9, 8, 16, 14, 16), cuboid(0, 2, 0, 16, 9, 8)), Support.NONE,
             AbstractBlock.Settings.create().mapColor(mapColor(house)).strength(0.8F).sounds(BlockSoundGroup.WOOL).nonOpaque().burnable()));
 
+    public static final Map<House, Block> TIDE_COLUMNS = perHouse("tide_column", house -> new TideColumnBlock(house,
+            brass().mapColor(mapColor(house)).nonOpaque().luminance(state -> 9)));
+    public static final Map<House, Block> HOUSE_DOORS = perHouse("door", house -> new HouseDoorBlock(house, AbstractBlock.Settings.create()
+            .mapColor(mapColor(house)).strength(4.0F, 1_200.0F).sounds(BlockSoundGroup.COPPER).nonOpaque().luminance(state -> 7)));
+
+    // What the academy lives on.
+    public static final Block KINDLING_PEDESTAL = register("kindling_pedestal", new PropBlock(
+            VoxelShapes.union(cuboid(1, 0, 1, 15, 3, 15), cuboid(4, 3, 4, 12, 12, 12), cuboid(1, 12, 1, 15, 16, 15)),
+            limewash().nonOpaque().luminance(state -> 7)));
+    public static final Block KINDLING_LANTERN = register("kindling_lantern", new KindlingLanternBlock(brass().nonOpaque().luminance(state -> 14)),
+            new Item.Settings().maxCount(1).equipmentSlot((wearer, lantern) -> EquipmentSlot.HEAD));
+    public static final Block CORMORANT_LECTERN = register("cormorant_lectern", new CormorantLecternBlock(brass().nonOpaque()));
+    public static final Block BRASS_TELESCOPE = register("brass_telescope", new BrassTelescopeBlock(brass().nonOpaque()));
+    public static final Block CLOCKWORK_STAIR = register("clockwork_stair", new ClockworkStairBlock(brass().nonOpaque().luminance(state -> 10)));
+    public static final Block GREAT_LAMP = register("great_lamp", new GreatLampBlock(brass().nonOpaque().luminance(state -> 15)));
+    public static final Block TIDEGATE_STONE = register("tidegate_stone", new TidegateStoneBlock(limewash().nonOpaque()
+            .luminance(state -> state.get(TidegateStoneBlock.LIT) ? 9 : 0)));
+    public static final Block TIDEGATE_VEIL = Registry.register(Registries.BLOCK, WizardingCraft.id("tidegate_veil"), new TidegateVeilBlock(
+            AbstractBlock.Settings.create().mapColor(MapColor.BRIGHT_TEAL).noCollision().strength(-1.0F).sounds(BlockSoundGroup.GLASS)
+                    .luminance(state -> 11).nonOpaque().dropsNothing().pistonBehavior(PistonBehavior.BLOCK)));
+
     // The match field.
     public static final Block MOWN_TURF = register("mown_turf", new Block(turf()));
     public static final Block PALE_MOWN_TURF = register("pale_mown_turf", new Block(turf().mapColor(MapColor.LIME)));
@@ -146,8 +177,12 @@ public final class ModBlocks {
     }
 
     static <T extends Block> T register(String name, T block) {
+        return register(name, block, new Item.Settings());
+    }
+
+    private static <T extends Block> T register(String name, T block, Item.Settings settings) {
         Registry.register(Registries.BLOCK, WizardingCraft.id(name), block);
-        BlockItem item = new BlockItem(block, new Item.Settings());
+        BlockItem item = new BlockItem(block, settings);
         Registry.register(Registries.ITEM, WizardingCraft.id(name), item);
         item.appendBlocks(Item.BLOCK_ITEMS, item);
         return block;

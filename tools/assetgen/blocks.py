@@ -1,5 +1,5 @@
 """Every block: its models, which model each state uses, and how it looks as an item."""
-from . import fixtures, props, surfaces
+from . import academy, fixtures, props, surfaces
 from .color import HOUSES
 from .displays import BLOCK, adjusted, pose
 
@@ -97,6 +97,7 @@ def write(out):
     _travel(b)
     _harbour(b)
     _sport(b)
+    academy.blocks(b)
 
 
 # ---------------------------------------------------------------- walls, roofs and floors

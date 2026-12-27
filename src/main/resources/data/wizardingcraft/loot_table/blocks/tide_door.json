@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "wizardingcraft:blocks/tide_door",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "wizardingcraft:tide_door"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "wizardingcraft:tide_door",
+          "properties": {
+            "part": "4"
+          }
+        }
+      ]
+    }
+  ]
+}

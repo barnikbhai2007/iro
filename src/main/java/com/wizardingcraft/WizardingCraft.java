@@ -9,6 +9,7 @@ import com.wizardingcraft.data.WizardDataManager;
 import com.wizardingcraft.effect.RestraintEffect;
 import com.wizardingcraft.galeball.Carrying;
 import com.wizardingcraft.galeball.Matches;
+import com.wizardingcraft.house.HousePerks;
 import com.wizardingcraft.mana.ManaEngine;
 import com.wizardingcraft.network.WizardingNetworking;
 import com.wizardingcraft.registry.ModAttributes;
@@ -64,6 +65,8 @@ public final class WizardingCraft implements ModInitializer {
         Constructions.registerLifecycle();
         Carrying.registerLifecycle();
         Matches.registerLifecycle();
+        // Before the mana, so that it is reckoned with what the House adds.
+        HousePerks.registerLifecycle();
         ManaEngine.registerLifecycle();
         // Last of those that change player data, so that what they change is sent in the same tick.
         WizardDataManager.registerLifecycle();

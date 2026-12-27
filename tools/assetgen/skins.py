@@ -179,7 +179,107 @@ def flyer(house, face):
     return sheet.image()
 
 
+# ---------------------------------------------------------------- clothes that players wear, on the game's sheets for armour
+
+ARM, LEG = ARMS[0], LEGS[0]
+
+
+def _hood(sheet, cloth, trim):
+    sheet.all(HEAD, cloth, 2.7)
+    sheet.around(HEAD, cloth, 1.9, slice(6, 8))
+    # Open for the face, with a hem around it and a clasp under the chin.
+    sheet.face(HEAD, 'front')[2:7, 1:7] = 0
+    sheet.paint(HEAD, 'front', trim, 3.2, slice(1, 2), slice(1, 7), flecks=0.0)
+    for column in (0, 7):
+        sheet.paint(HEAD, 'front', trim, 2.8, slice(1, 8), slice(column, column + 1), flecks=0.0)
+    sheet.paint(HEAD, 'front', BRASS, 3.4, slice(7, 8), slice(3, 5), flecks=0.0)
+
+
+def _badge(sheet, house, trim, row, column):
+    for i, line in enumerate(BADGES[house]):
+        for j, cell in enumerate(line):
+            if cell != '.':
+                sheet.dot(BODY, 'front', row + i, column + j, trim.stops[4 if cell == '#' else 5])
+
+
+def robes(house, layer):
+    cloth, trim = HOUSES[house].cloth, HOUSES[house].trim
+    sheet = _Sheet(2000 + 10 * list(HOUSES).index(house) + layer)
+    if layer == 2:
+        # The skirt of the robe.
+        sheet.around(BODY, cloth, 2.4, slice(8, 12))
+        sheet.all(LEG, cloth, 2.4)
+        sheet.around(LEG, trim, 3.0, slice(8, 10), flecks=0.1)
+        sheet.around(LEG, cloth, 1.2, slice(10, 12))
+        return _armour(sheet)
+    _hood(sheet, cloth, trim)
+    sheet.all(BODY, cloth, 3.0)
+    sheet.paint(BODY, 'front', trim, 3.0, slice(0, 12), slice(3, 5), flecks=0.1)
+    sheet.paint(BODY, 'front', cloth, 1.6, slice(1, 12), slice(5, 6), flecks=0.0)
+    sheet.around(BODY, trim, 3.2, slice(0, 1), flecks=0.0)
+    sheet.around(BODY, LEATHER, 2.4, slice(8, 9), flecks=0.2)
+    sheet.paint(BODY, 'front', BRASS, 3.8, slice(8, 9), slice(3, 5), flecks=0.0)
+    sheet.around(BODY, trim, 3.0, slice(11, 12), flecks=0.0)
+    sheet.paint(BODY, 'back', trim, 3.2, slice(2, 6), slice(2, 6), flecks=0.0)
+    sheet.paint(BODY, 'back', cloth, 3.4, slice(3, 5), slice(3, 5), flecks=0.0)
+    sheet.all(ARM, cloth, 3.0)
+    sheet.around(ARM, trim, 3.0, slice(8, 10), flecks=0.0)
+    sheet.face(ARM, 'bottom')[...] = 0
+    for side in ('right', 'front', 'left', 'back'):
+        sheet.face(ARM, side)[10:] = 0
+    sheet.around(LEG, LEATHER, 2.6, slice(8, 12))
+    sheet.around(LEG, trim, 3.0, slice(7, 8), flecks=0.0)
+    sheet.around(LEG, LEATHER, 1.0, slice(11, 12), flecks=0.0)
+    sheet.paint(LEG, 'bottom', LEATHER, 1.4)
+    return _armour(sheet)
+
+
+def jersey(house):
+    cloth, trim = HOUSES[house].cloth, HOUSES[house].trim
+    sheet = _Sheet(2100 + list(HOUSES).index(house))
+    sheet.all(BODY, cloth, 3.0)
+    sheet.around(BODY, trim, 3.0, slice(6, 7), flecks=0.1)
+    sheet.around(BODY, trim, 3.2, slice(0, 1), flecks=0.0)
+    _badge(sheet, house, trim, 2, 2)
+    sheet.paint(BODY, 'back', trim, 3.2, slice(2, 5), slice(2, 6), flecks=0.0)
+    sheet.around(BODY, LEATHER, 2.4, slice(10, 11), flecks=0.2)
+    sheet.all(ARM, cloth, 3.0)
+    sheet.around(ARM, trim, 2.8, slice(0, 2), flecks=0.1)
+    sheet.paint(ARM, 'top', trim, 3.0, flecks=0.0)
+    sheet.around(ARM, trim, 3.0, slice(7, 8), flecks=0.0)
+    sheet.around(ARM, LEATHER, 3.0, slice(8, 12))
+    sheet.paint(ARM, 'bottom', LEATHER, 3.0)
+    return _armour(sheet)
+
+
+def flying_clothes(layer):
+    sheet = _Sheet(2200 + layer)
+    if layer == 1:
+        _goggles(sheet)
+        sheet.around(LEG, LEATHER, 2.6, slice(5, 12))
+        sheet.around(LEG, BRASS, 3.2, slice(6, 7), flecks=0.0)
+        sheet.around(LEG, LEATHER, 1.0, slice(11, 12), flecks=0.0)
+        sheet.paint(LEG, 'bottom', LEATHER, 1.4)
+    else:
+        sheet.around(BODY, LEATHER, 2.4, slice(10, 11), flecks=0.2)
+        sheet.around(BODY, BREECHES, 2.8, slice(11, 12))
+        sheet.all(LEG, BREECHES, 3.0)
+        sheet.around(LEG, BREECHES, 2.2, slice(5, 6))
+        sheet.around(LEG, WHALEBONE, 3.4, slice(9, 10), flecks=0.0)
+    return _armour(sheet)
+
+
+def _armour(sheet):
+    return sheet.image().crop((0, 0, 64, 32))
+
+
 def write(out):
+    for house in HOUSES:
+        for layer in (1, 2):
+            out.image(f'textures/models/armor/{house}_layer_{layer}', robes, args=(house, layer))
+        out.image(f'textures/models/armor/{house}_jersey_layer_1', jersey, args=(house,))
+    for layer in (1, 2):
+        out.image(f'textures/models/armor/flying_layer_{layer}', flying_clothes, args=(layer,))
     for house, people in PEOPLE.items():
         for face in range(len(people)):
             out.image(f'textures/entity/flyer/{house}_{face}', flyer, args=(house, face))

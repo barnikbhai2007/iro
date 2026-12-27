@@ -2,9 +2,12 @@ package com.wizardingcraft.registry;
 
 import com.wizardingcraft.WizardingCraft;
 import com.wizardingcraft.broom.BroomKind;
+import com.wizardingcraft.house.House;
+import com.wizardingcraft.house.HouseClothes;
 import com.wizardingcraft.item.BallItem;
 import com.wizardingcraft.item.BroomItem;
 import com.wizardingcraft.item.CinderItem;
+import com.wizardingcraft.item.FerryTokenItem;
 import com.wizardingcraft.item.LessonPageItem;
 import com.wizardingcraft.item.OldFigureheadItem;
 import com.wizardingcraft.item.StormPaddleItem;
@@ -15,12 +18,15 @@ import com.wizardingcraft.spell.SpellCatalog;
 import com.wizardingcraft.spell.SpellDefinition;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.block.Block;
+import net.minecraft.item.ArmorItem;
+import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
 import net.minecraft.util.Rarity;
 
@@ -42,6 +48,21 @@ public final class ModItems {
     public static final Item STRAYSTAR = register("straystar", new BallItem<>(ModEntities.STRAYSTAR, new Item.Settings().maxCount(16).rarity(Rarity.RARE)));
     public static final Item STORM_PADDLE = register("storm_paddle", new StormPaddleItem(new Item.Settings().maxCount(1)
             .attributeModifiers(StormPaddleItem.createAttributeModifiers())));
+
+    // Clothes.
+    public static final Map<House, Map<ArmorItem.Type, Item>> ROBES = robes();
+    public static final Map<House, Item> JERSEYS = jerseys();
+    private static final RegistryEntry<ArmorMaterial> FLYING = HouseClothes.material("flying");
+    public static final Item FLYING_GOGGLES = register("flying_goggles",
+            new ArmorItem(FLYING, ArmorItem.Type.HELMET, HouseClothes.uniformSettings(ArmorItem.Type.HELMET)));
+    public static final Item FLYING_BREECHES = register("flying_breeches",
+            new ArmorItem(FLYING, ArmorItem.Type.LEGGINGS, HouseClothes.uniformSettings(ArmorItem.Type.LEGGINGS)));
+    public static final Item FLYING_BOOTS = register("flying_boots",
+            new ArmorItem(FLYING, ArmorItem.Type.BOOTS, HouseClothes.uniformSettings(ArmorItem.Type.BOOTS)));
+
+    /** The coin of Wickmarket: a pearl in a brass rim. */
+    public static final Item GLIM = register("glim", new Item(new Item.Settings()));
+    public static final Item FERRY_TOKEN = register("ferry_token", new FerryTokenItem(new Item.Settings().maxCount(16)));
 
     public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, WizardingCraft.id("main"),
             FabricItemGroup.builder()
@@ -67,6 +88,15 @@ public final class ModItems {
         entries.add(THUNDERHEAD);
         entries.add(STRAYSTAR);
         entries.add(STORM_PADDLE);
+        for (House house : House.values()) {
+            ROBES.get(house).values().forEach(entries::add);
+            entries.add(JERSEYS.get(house));
+        }
+        entries.add(FLYING_GOGGLES);
+        entries.add(FLYING_BREECHES);
+        entries.add(FLYING_BOOTS);
+        entries.add(GLIM);
+        entries.add(FERRY_TOKEN);
         for (SpellDefinition spell : SpellCatalog.all()) {
             entries.add(LessonPageItem.teaching(spell));
         }
@@ -75,6 +105,27 @@ public final class ModItems {
                 entries.add(block);
             }
         }
+    }
+
+    private static Map<House, Map<ArmorItem.Type, Item>> robes() {
+        Map<House, Map<ArmorItem.Type, Item>> robes = new EnumMap<>(House.class);
+        for (House house : House.values()) {
+            RegistryEntry<ArmorMaterial> cloth = HouseClothes.material(house.asString());
+            Map<ArmorItem.Type, Item> set = new EnumMap<>(ArmorItem.Type.class);
+            HouseClothes.PIECES.forEach((type, name) -> set.put(type, register(house.asString() + "_" + name,
+                    new HouseClothes.HouseClothesItem(house, cloth, type, HouseClothes.robeSettings(type)))));
+            robes.put(house, Collections.unmodifiableMap(set));
+        }
+        return Collections.unmodifiableMap(robes);
+    }
+
+    private static Map<House, Item> jerseys() {
+        Map<House, Item> jerseys = new EnumMap<>(House.class);
+        for (House house : House.values()) {
+            jerseys.put(house, register(house.asString() + "_jersey", new HouseClothes.HouseClothesItem(house,
+                    HouseClothes.material(house.asString() + "_jersey"), ArmorItem.Type.CHESTPLATE, HouseClothes.uniformSettings(ArmorItem.Type.CHESTPLATE))));
+        }
+        return Collections.unmodifiableMap(jerseys);
     }
 
     private static Map<WandKind, Item> wands() {

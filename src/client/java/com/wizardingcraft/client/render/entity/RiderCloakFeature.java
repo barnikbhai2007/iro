@@ -12,6 +12,7 @@ import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.MathHelper;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
 
@@ -26,9 +27,10 @@ public final class RiderCloakFeature<T extends LivingEntity, M extends BipedEnti
     private static final float LIFTED = 0.9F;
     private static final float HANGS = 0.06F;
 
-    private final Function<T, House> houseOf;
+    /** Gives null for somebody without a cloak. */
+    private final Function<T, @Nullable House> houseOf;
 
-    public RiderCloakFeature(FeatureRendererContext<T, M> context, Function<T, House> houseOf) {
+    public RiderCloakFeature(FeatureRendererContext<T, M> context, Function<T, @Nullable House> houseOf) {
         super(context);
         this.houseOf = houseOf;
     }
@@ -40,6 +42,9 @@ public final class RiderCloakFeature<T extends LivingEntity, M extends BipedEnti
             return;
         }
         House house = houseOf.apply(wearer);
+        if (house == null) {
+            return;
+        }
         Mesh cloak = Meshes.get(SHAPE).rest();
         for (String part : CLOTH) {
             cloak.part(part).dye = 0xFF000000 | house.baseColor();

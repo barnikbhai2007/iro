@@ -1,14 +1,19 @@
 package com.wizardingcraft.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.wizardingcraft.effect.RestraintEffect;
+import com.wizardingcraft.house.HousePerks;
 import com.wizardingcraft.item.StormPaddleItem;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -22,6 +27,22 @@ abstract class LivingEntityMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;isImmobile()Z"))
     private boolean wizardingcraft$standStill(boolean immobile) {
         return immobile || RestraintEffect.emptiesHead((LivingEntity) (Object) this);
+    }
+
+    @ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)
+    private float wizardingcraft$askTheHouses(float amount, DamageSource source) {
+        return HousePerks.adjustDamage((LivingEntity) (Object) this, source, amount);
+    }
+
+    @ModifyVariable(method = "addStatusEffect(Lnet/minecraft/entity/effect/StatusEffectInstance;Lnet/minecraft/entity/Entity;)Z",
+            at = @At("HEAD"), argsOnly = true)
+    private StatusEffectInstance wizardingcraft$lastLonger(StatusEffectInstance effect) {
+        return HousePerks.adjustEffect((LivingEntity) (Object) this, effect);
+    }
+
+    @ModifyReturnValue(method = "canHaveStatusEffect", at = @At("RETURN"))
+    private boolean wizardingcraft$shrugOff(boolean can, StatusEffectInstance effect) {
+        return can && !HousePerks.shrugsOff((LivingEntity) (Object) this, effect);
     }
 
     /** A Storm Paddle hits whatever Thunderhead is near, wherever exactly the player aims. */

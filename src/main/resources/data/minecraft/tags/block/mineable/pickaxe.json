@@ -32,9 +32,24 @@
     "wizardingcraft:low_gate",
     "wizardingcraft:middle_gate",
     "wizardingcraft:crown_gate",
+    "wizardingcraft:kindling_lantern",
+    "wizardingcraft:kindling_pedestal",
+    "wizardingcraft:cormorant_lectern",
+    "wizardingcraft:brass_telescope",
+    "wizardingcraft:clockwork_stair",
+    "wizardingcraft:great_lamp",
+    "wizardingcraft:tidegate_stone",
     "wizardingcraft:kiln_shield",
     "wizardingcraft:briar_shield",
     "wizardingcraft:comet_shield",
-    "wizardingcraft:tide_shield"
+    "wizardingcraft:tide_shield",
+    "wizardingcraft:kiln_tide_column",
+    "wizardingcraft:briar_tide_column",
+    "wizardingcraft:comet_tide_column",
+    "wizardingcraft:tide_tide_column",
+    "wizardingcraft:kiln_door",
+    "wizardingcraft:briar_door",
+    "wizardingcraft:comet_door",
+    "wizardingcraft:tide_door"
   ]
 }

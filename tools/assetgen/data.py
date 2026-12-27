@@ -8,7 +8,8 @@ STONE = [name for name in CUBES if name.split('_')[-1] in ('limewash', 'bricks',
 SHAPES = {'stairs': [f'{name}_stairs' for name in STAIRS], 'slabs': [f'{name}_slab' for name in STAIRS], 'walls': [f'{name}_wall' for name in WALLS]}
 GATES = ['low_gate', 'middle_gate', 'crown_gate']
 SEAGLASS = ['leaded_seaglass', 'leaded_seaglass_pane', 'tideglass', 'glass_float']
-METAL = ['brass_railing', 'brass_brazier', 'brass_lamp', 'place_setting', 'feast_platter', 'ship_bell', 'galeball_mast', *GATES]
+METAL = ['brass_railing', 'brass_brazier', 'brass_lamp', 'place_setting', 'feast_platter', 'ship_bell', 'galeball_mast', *GATES,
+         'kindling_lantern', 'kindling_pedestal', 'cormorant_lectern', 'brass_telescope', 'clockwork_stair', 'great_lamp', 'tidegate_stone']
 TURF = ['mown_turf', 'pale_mown_turf']
 WOOD = ['deck_planks', 'hall_table', 'hall_bench', 'stillroom_shelf', 'herb_rack', 'harbor_crate']
 
@@ -37,12 +38,14 @@ def _each_house(kind):
 def write(out):
     shaped = [name for names in SHAPES.values() for name in names]
     deck = [name for name in shaped if name.startswith('deck')]
-    pickaxe = STONE + [name for name in shaped if name not in deck] + METAL + _each_house('shield')
+    pickaxe = STONE + [name for name in shaped if name not in deck] + METAL + _each_house('shield') + _each_house('tide_column') + _each_house('door')
     axe = WOOD + deck + _each_house('armchair') + _each_house('awning') + _each_house('banner')
     rest = SEAGLASS + ['heather', 'rope_coil']
 
     for name in pickaxe + axe + TURF + rest:
-        out.data(f'wizardingcraft/loot_table/blocks/{name}', _drops(name, name in SHAPES['slabs']))
+        # A House door is nine blocks, but only one door.
+        only = {'part': '4'} if name.endswith('_door') else None
+        out.data(f'wizardingcraft/loot_table/blocks/{name}', _drops(name, name in SHAPES['slabs'], only))
 
     def tag(path, names):
         out.data(f'minecraft/tags/{path}', {'replace': False, 'values': [ID + name for name in names]})
@@ -74,7 +77,7 @@ def write(out):
     out.data('wizardingcraft/tags/entity_type/light_shy', {'replace': False, 'values': LIGHT_SHY})
 
 
-def _drops(name, slab):
+def _drops(name, slab, only=None):
     entry = {'type': 'minecraft:item', 'name': ID + name}
     if slab:
         # A double slab is two of them.
@@ -86,4 +89,6 @@ def _drops(name, slab):
     pool = {'rolls': 1, 'entries': [entry]}
     if not slab:
         pool['conditions'] = [{'condition': 'minecraft:survives_explosion'}]
+    if only:
+        pool['conditions'].append({'condition': 'minecraft:block_state_property', 'block': ID + name, 'properties': only})
     return {'type': 'minecraft:block', 'random_sequence': f'{ID}blocks/{name}', 'pools': [pool]}

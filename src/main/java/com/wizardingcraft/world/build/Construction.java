@@ -3,6 +3,7 @@ package com.wizardingcraft.world.build;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.inventory.LootableInventory;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockBox;
@@ -45,6 +46,7 @@ public final class Construction {
     private final List<Placed> blocks = new ArrayList<>();
     private final Watcher watcher;
     private final Runnable whenDone;
+    private final Runnable furnish;
     private final int perTick;
     private int clearing;
     private int placing;
@@ -58,6 +60,10 @@ public final class Construction {
         this.world = world;
         this.watcher = watcher;
         this.whenDone = whenDone;
+        this.furnish = () -> {
+            plan.eachChest((place, loot) -> LootableInventory.setLootTable(world, world.random, place.rotate(turn).add(origin), loot));
+            plan.residents(origin, turn).forEach(resident -> resident.moveIn(world));
+        };
         for (BlockBox box : plan.cleared()) {
             BlockPos low = new BlockPos(box.getMinX(), box.getMinY(), box.getMinZ()).rotate(turn).add(origin);
             BlockPos high = new BlockPos(box.getMaxX(), box.getMaxY(), box.getMaxZ()).rotate(turn).add(origin);
@@ -131,6 +137,7 @@ public final class Construction {
                 return true;
             }
         }
+        furnish.run();
         whenDone.run();
         return false;
     }

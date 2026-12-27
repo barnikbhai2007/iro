@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.wizardingcraft.client.input.SpellWheel;
 import com.wizardingcraft.client.input.WandInput;
+import com.wizardingcraft.client.state.TelescopeView;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.Mouse;
 import net.minecraft.entity.player.PlayerInventory;
@@ -33,12 +34,14 @@ abstract class MouseMixin {
         if (SpellWheel.movePointer(cursorDeltaX / scale, cursorDeltaY / scale)) {
             ci.cancel();
         }
+        cursorDeltaX *= TelescopeView.steadies();
+        cursorDeltaY *= TelescopeView.steadies();
     }
 
     @WrapOperation(method = "onMouseScroll",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerInventory;scrollInHotbar(D)V"))
     private void wizardingcraft$scrollSpell(PlayerInventory inventory, double steps, Operation<Void> original) {
-        if (!WandInput.scroll(client, (int) Math.signum(steps))) {
+        if (!TelescopeView.scroll(steps) && !WandInput.scroll(client, (int) Math.signum(steps))) {
             original.call(inventory, steps);
         }
     }

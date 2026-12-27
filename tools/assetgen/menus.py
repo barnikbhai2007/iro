@@ -499,6 +499,50 @@ def sign(kind):
     return sprite(art, *ramps, outline=True, size=9)
 
 
+# ---------------------------------------------------------------- the Kindling and the telescope
+
+FLAME = '''
+    .......1........
+    .......21.......
+    ......221.......
+    ......2321......
+    .....23321......
+    ...1.233321.....
+    ..12.2343321....
+    ..1222344332.1..
+    ..12333443332 1.
+    ..123344d4333211
+    ..12344ded433221
+    ..12344eee443321
+    ...1234eed44321.
+    ...12334dd4321..
+    ....1223333221..
+    ......111111....'''
+
+
+def flame(lit):
+    art = FLAME.replace(' 1.', '.1.')
+    return sprite(art, EMBER if lit else SALTWORN, STARLIGHT if lit else SALTWORN)
+
+
+def eyepiece():
+    """What one sees with an eye to the telescope: a round picture in a brass ring, in big pixels."""
+    size = 64
+    y, x = np.mgrid[0:size, 0:size] + 0.5
+    away = np.hypot(x - size / 2, y - size / 2)
+    turn = np.degrees(np.arctan2(y - size / 2, x - size / 2)) % 45
+    picture_ = np.zeros((size, size, 4))
+    picture_[..., 3] = np.select([away < 23, away < 25, away < 27], [0.0, 0.16, 0.38], 1.0)
+    ring = (away >= 27) & (away < 31)
+    tone = np.select([away < 28, away < 30], [0.35, 0.72], 0.45) + 0.12 * np.sign(size - x - y)
+    picture_[ring, :3] = BRASS.at(np.clip(tone, 0, 1))[ring]
+    rivets = ring & (away >= 28) & (away < 30) & (np.abs(turn - 22.5) < 2.2)
+    picture_[rivets, :3] = BRASS.at(np.array(1.0))
+    outside = away >= 31
+    picture_[outside, :3] = COAL.at(np.array(0.0))
+    return picture(picture_).resize((256, 256), Image.NEAREST)
+
+
 # ---------------------------------------------------------------- the mod's own icon
 
 LIGHTHOUSE = '''
@@ -612,4 +656,7 @@ def write(out):
         add(f'chart/{kind}', blip, kind)
     for kind in SIGNS:
         add(f'sign/{kind}', sign, kind)
+    add('kindling/flame', flame, True)
+    add('kindling/wick', flame, False)
+    add('hud/eyepiece', eyepiece)
     out.image('icon', mod_icon)

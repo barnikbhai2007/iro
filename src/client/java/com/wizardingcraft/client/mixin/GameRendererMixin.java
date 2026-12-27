@@ -2,6 +2,7 @@ package com.wizardingcraft.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.wizardingcraft.client.state.BroomCamera;
+import com.wizardingcraft.client.state.TelescopeView;
 import com.wizardingcraft.client.vfx.CameraShake;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.GameRenderer;
@@ -29,6 +30,6 @@ abstract class GameRendererMixin {
 
     @ModifyReturnValue(method = "getFov", at = @At("RETURN"))
     private double wizardingcraft$widenWithSpeed(double fov, Camera camera, float tickDelta, boolean changingFov) {
-        return changingFov ? Math.min(150.0, fov * BroomCamera.width(tickDelta)) : fov;
+        return changingFov ? Math.min(150.0, fov * BroomCamera.width(tickDelta) * TelescopeView.width(tickDelta)) : fov;
     }
 }

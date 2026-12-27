@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "wizardingcraft:blocks/comet_door",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "wizardingcraft:comet_door"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "wizardingcraft:comet_door",
+          "properties": {
+            "part": "4"
+          }
+        }
+      ]
+    }
+  ]
+}

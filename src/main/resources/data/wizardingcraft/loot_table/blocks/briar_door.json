@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "wizardingcraft:blocks/briar_door",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "wizardingcraft:briar_door"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "wizardingcraft:briar_door",
+          "properties": {
+            "part": "4"
+          }
+        }
+      ]
+    }
+  ]
+}
