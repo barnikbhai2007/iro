@@ -17,7 +17,7 @@ const CONFIG = {
   // Toddler is the Toddler page; the others are choices on the General page.
   categories: [
     {id: "Domestic", title: "Domestic player", who: "Only for Dakshin Dinajpur", noFood: 300, twoDays: 450},
-    {id: "Toddler", title: "Toddler category", who: "Ages 8 to 13", noFood: 200, twoDays: 350},
+    {id: "Toddler", title: "Toddler category", who: "Under 13", noFood: 200, twoDays: 350},
     {id: "Overseas", title: "Overseas player", who: "From outside Dakshin Dinajpur", noFood: null, twoDays: 500}
   ],
   oneDayLunch: 100,   // added to the fee for lunch on one day
@@ -30,12 +30,12 @@ const CONFIG = {
   // Shown if someone gets stuck, e.g. "98xxxxxx10 (WhatsApp)"
   helpContact: "",
 
-  // The two pages. min and max: youngest and oldest age allowed, both included.
+  // The two pages. min and max: youngest and oldest age allowed. max 22 shows as "Under 23", max 12 as "Under 13".
   // on: the cut-off date (year, month, day) the age is counted on. null = not decided yet: the page
   // says so, and only turns away ages more than a year outside the range.
   ageRules: {
-    General: {label: "General +\u00a0Student", min: 14, max: 23, on: [2026, 8, 1]},
-    Toddler: {label: "Toddler", min: 8, max: 13, on: null}
+    General: {label: "General +\u00a0Student", min: 13, max: 22, on: [2026, 8, 1]},
+    Toddler: {label: "Toddler", min: 0, max: 12, on: null}
   },
 
   specialisations: ["General knowledge","History","Geography","Science","Mythology","Bengali literature","World literature",
@@ -437,7 +437,7 @@ const digits=s=>s.replace(/\D/g,"").replace(/^(?:0|91)(?=\d{10}$)/,"");
 const first=()=>A.name.trim().split(/\s+/)[0]||"";
 const dobOK=()=>{const d=new Date(A.y,A.m-1,A.d);return A.y&&A.m&&A.d&&d.getMonth()==A.m-1};
 const rule=()=>CONFIG.ageRules[A.type]||CONFIG.ageRules.General;
-const ages=type=>{const r=CONFIG.ageRules[type];return `${r.min} to ${r.max}`};
+const ages=type=>{const r=CONFIG.ageRules[type];return `under ${r.max+1}`};
 const ageAt=([y,m,d])=>y-A.y-((m<+A.m||(m==A.m&&d<+A.d))?1:0);
 const age=()=>rule().on&&ageAt(rule().on);
 const misfit=()=>{const r=rule(),a=ageAt(r.on||CONFIG.ageRules.General.on),slack=r.on?0:1;return a<r.min-slack||a>r.max+slack};
@@ -457,7 +457,7 @@ const dobText=()=>`${+A.d} ${MONTHS[A.m-1]} ${A.y}`;
 
 const CHECK={
  name:()=>A.name.trim().length<2&&["Please write your full name.","fName"],
- dob:()=>!(A.d&&A.m&&A.y)?["Pick the day, month and year.",A.d?A.m?"fYear":"fMonth":"fDay"]:!dobOK()?["That date doesn’t exist. Check the day.","fDay"]:born()>new Date?["That date is in the future.","fYear"]:misfit()&&[`${rule().label} is for ages ${ages(A.type)}${rule().on?" on "+onText():""}.${other()}`,"fYear"],
+ dob:()=>!(A.d&&A.m&&A.y)?["Pick the day, month and year.",A.d?A.m?"fYear":"fMonth":"fDay"]:!dobOK()?["That date doesn’t exist. Check the day.","fDay"]:born()>new Date?["That date is in the future.","fYear"]:misfit()&&[`${rule().label} is for players ${ageAt(rule().on||CONFIG.ageRules.General.on)<rule().min?`aged ${rule().min} or more`:ages(A.type)}${rule().on?" on "+onText():""}.${other()}`,"fYear"],
  home:()=>A.home.trim().length<5&&["Please write your address.","fHome"],
  cat:()=>!cat()&&["Pick your category.","cat0"],
  study:()=>!A.kind?["Pick one to continue.","kS"]:!A.edu?[A.kind==="student"?"Pick your class.":"Pick your qualification.","edu0"]:!edu()&&["Please write it in the box.","fEdu"],
@@ -555,7 +555,7 @@ const eduDraw=()=>{
 const ageDraw=pop=>{
   const g=$("age");g.classList.remove("pop");
   if(!dobOK()){g.innerHTML="";return}
-  if(!rule().on){g.innerHTML=`<p class="lead">Born on ${dobText()}. Toddler is for ages ${ages("Toddler")}. The cut-off date will be announced soon.</p>`;return}
+  if(!rule().on){g.innerHTML=`<p class="lead">Born on ${dobText()}. Toddler is for players ${ages("Toddler")}. The cut-off date will be announced soon.</p>`;return}
   g.innerHTML=`<b>${age()}</b><span>${age()===1?"year":"years"} old on ${onText().replaceAll(" ","\u00a0")}</span>`;
   if(pop){void g.offsetWidth;g.classList.add("pop")}
 };
@@ -598,7 +598,7 @@ const choose=type=>{
   $("crew").setAttribute("viewBox",type==="Toddler"?"0 20 2496 990":"0 0 1920 700");$("crew").innerHTML=$(type==="Toddler"?"rowT":"rowG").innerHTML;
   fill();mode();keep();
 };
-["T","G"].forEach(k=>{const type=k==="T"?"Toddler":"General";$("go"+k+"n").textContent=CONFIG.ageRules[type].label;$("go"+k+"a").textContent="Ages "+ages(type)});
+["T","G"].forEach(k=>{const type=k==="T"?"Toddler":"General";$("go"+k+"n").textContent=CONFIG.ageRules[type].label;$("go"+k+"a").textContent="U"+ages(type).slice(1)});
 $("goT").onclick=()=>{choose("Toddler");go("cover")};
 $("goG").onclick=()=>{choose("General");go("cover")};
 $("swap").onclick=()=>{choose(A.type==="Toddler"?"General":"Toddler");go("cover")};
