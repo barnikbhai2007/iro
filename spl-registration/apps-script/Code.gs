@@ -4,8 +4,8 @@
  */
 const HEAD = ['Reg. no.', 'Received', 'Name', 'Date of birth', 'Age at cut-off', 'Address', 'Category', 'Student?',
   'Class / qualification', 'WhatsApp', 'Phone', 'Specialisation', 'Lunch', 'Fee due (₹)', 'Photo', 'Payment proof', 'Payment checked', 'Entry id'];
-// Keep these the same as CONFIG in index.html. on: cut-off date, max: oldest age allowed on it (null = not set).
-const AGE_RULES = { General: { on: [2026, 8, 1], max: 22 }, Toddler: { on: null, max: null } };
+// Keep these the same as ageRules in index.html. on: null = cut-off not decided, so a year either side is let through.
+const AGE_RULES = { General: { min: 13, max: 22, on: [2026, 8, 1] }, Toddler: { min: 8, max: 13, on: null } };
 const ONE_DAY = 100;
 const FEES = { Domestic: { noFood: 300, twoDays: 450 }, Toddler: { noFood: 200, twoDays: 350 }, Overseas: { twoDays: 500 } };
 const LUNCH = { two: '2 days', one: '1 day', none: 'No food', '': 'Not answered' };
@@ -85,9 +85,10 @@ function check(d) {
   if (!m || new Date(Date.UTC(+m[1], m[2] - 1, +m[3])).getUTCMonth() !== m[2] - 1) no('Please check your date of birth.');
   o.dob = m[0];
   if (o.dob > new Date().toISOString().slice(0, 10)) no('Please check your date of birth.');
-  const rule = AGE_RULES[o.category === 'Toddler' ? 'Toddler' : 'General'], on = rule.on;
-  o.age = on ? on[0] - m[1] - (on[1] < +m[2] || (on[1] === +m[2] && on[2] < +m[3]) ? 1 : 0) : '';
-  if (on && rule.max != null && o.age > rule.max) no('This page is for players under ' + (rule.max + 1) + ' on ' + on.slice().reverse().join('.') + '.');
+  const rule = AGE_RULES[o.category === 'Toddler' ? 'Toddler' : 'General'], on = rule.on || AGE_RULES.General.on, slack = rule.on ? 0 : 1;
+  const age = on[0] - m[1] - (on[1] < +m[2] || (on[1] === +m[2] && on[2] < +m[3]) ? 1 : 0);
+  if (age < rule.min - slack || age > rule.max + slack) no('This date of birth is outside the age limit for this category.');
+  o.age = rule.on ? age : '';
   ['photo', 'payment'].forEach(function (k) {
     const g = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(d[k] || '');
     if (!g || g[1].length > 6000000) no(k === 'photo' ? 'Please add your photo again.' : 'Please add your payment screenshot again.');
