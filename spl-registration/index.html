@@ -13,12 +13,14 @@ const CONFIG = {
   // Web app link from Google Apps Script (see README). Empty = preview, nothing is sent.
   endpoint: "",
 
-  // Fees in rupees, numbers only. null shows "To be announced".
-  registrationFee: null,
-  foodFee: null,
-
-  // What the food fee covers, e.g. [["Lunch, 3 days", 300], ["Dinner, 2 nights", 200]]
-  foodBreakdown: [],
+  // Fees in rupees. noFood: null means lunch is always included.
+  categories: [
+    {id: "Domestic", title: "Domestic player", who: "Only for Dakshin Dinajpur", noFood: 300, twoDays: 450},
+    {id: "Toddler", title: "Toddler category", who: "For our youngest players", noFood: 200, twoDays: 350},
+    {id: "Overseas", title: "Overseas player", who: "From outside Dakshin Dinajpur", noFood: null, twoDays: 500}
+  ],
+  oneDayLunch: 100,   // added to the fee for lunch on one day
+  laterPerDay: 100,   // per day, if someone adds food later
 
   // Where to pay
   upiId: "",
@@ -30,10 +32,13 @@ const CONFIG = {
   // Age is counted on this date: year, month, day
   ageOn: [2026, 8, 1],
 
+  // Oldest age allowed on that date (Under-23)
+  maxAge: 22,
+
   specialisations: ["General knowledge","History","Geography","Science","Mythology","Bengali literature","World literature",
     "Bengal and Kolkata","Cinema","Music","Art and culture","Cricket","Football","Other sports","Current affairs",
     "Politics","Business and brands","Technology","Food","Pop culture"],
-  classes: ["Class 5 or below","Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12","Undergraduate","Postgraduate","Other"],
+  classes: ["Pre-primary","Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12","Undergraduate","Postgraduate","Other"],
   qualifications: ["Class 10","Class 12","Diploma","Graduate","Postgraduate","Doctorate","Other"]
 };
 /* ───────────────────────────────────────────────────────────── */
@@ -86,6 +91,8 @@ main section.on{visibility:visible;opacity:1;transition:opacity .2s .25s}
 .lead{margin-top:12px;font-size:19px;line-height:1.4;max-width:30em}
 .on .in>*{animation:rise .7s .3s cubic-bezier(.2,.8,.2,1) both}
 .on .in>:nth-child(2){animation-delay:.42s}.on .in>:nth-child(3){animation-delay:.54s}
+#cover .in>.lock{animation:none}
+main section:not(#cover,#done){-webkit-mask:linear-gradient(transparent 44px,#000 68px);mask:linear-gradient(transparent 44px,#000 68px)}
 @keyframes rise{from{opacity:0;transform:translateY(38px)}}
 .next,.ghost{min-height:60px;padding:8px 30px;border-radius:99px;font-weight:700;font-size:20px;line-height:1.2}
 .next{background:var(--ink);color:var(--bg);width:100%;transition:transform .15s}
@@ -122,6 +129,14 @@ select.box{appearance:none;padding-right:34px;background:#fffaf0 url("data:image
 .err:empty{display:none}
 .err:not(:empty){animation:nudge .35s}
 @keyframes nudge{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+.pick{display:grid;gap:12px}
+.pick label{position:relative;margin:0;cursor:pointer}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick span{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;min-height:76px;padding:12px 20px;border-radius:22px;background:#fffaf0;color:#15213f;box-shadow:0 5px 0 rgb(0 0 0/.16);transition:transform .2s,background .2s}
+.pick b{font-weight:700;font-size:20px;line-height:1.2}.pick small{grid-column:1;font-size:16px;font-weight:400;line-height:1.3}
+.pick em{grid-column:2;grid-row:1/3;font:700 27px/1 Laila,Georgia,serif;text-align:right}.pick em i{display:block;font:500 14px/1.2 Jost,sans-serif;margin-bottom:3px}
+.pick :checked+span{background:var(--pick);color:var(--picktext);transform:translateY(3px)}
 
 /* age */
 #age{display:flex;align-items:center;gap:16px;min-height:150px}
@@ -164,7 +179,17 @@ select.box{appearance:none;padding-right:34px;background:#fffaf0 url("data:image
 .when{position:absolute;left:33%;right:0;bottom:1%;text-align:center;color:#a94f04;font-weight:700;font-size:clamp(17px,2.7vmin,27px);line-height:1.25}
 .when sup{font-size:.6em;line-height:0}
 .when span{display:block;letter-spacing:.2em;margin-right:-.2em}
-#cover .fee{box-shadow:none;background:#fff;border:2px solid #dfae1b;padding:10px 18px}
+#cover table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:2px solid #dfae1b;border-radius:20px;overflow:hidden;text-align:left;line-height:1.2}
+#cover th,#cover td{padding:8px 4px;font-weight:600;font-size:16px}#cover th:first-child{padding-left:16px;width:56%}
+#cover thead th{background:#f2cf22;font-size:14px}
+#cover tbody tr+tr>*{border-top:1.5px solid #f0e2bd}
+#cover tbody small{display:block;font-size:14px;font-weight:400}
+#cover td{font:700 21px/1.1 Laila,Georgia,serif;color:#0b5a12;white-space:nowrap}#cover td small{white-space:normal;font-family:Jost,sans-serif;color:#15213f}
+#cover ul{margin:0;padding:0 0 0 18px;font-size:15px;line-height:1.4}
+#cover .press{position:sticky;bottom:16px;z-index:2}
+#about{position:relative;overflow:hidden;margin-top:18px;background:#0b4f14;color:#fff6df;border-radius:28px;padding:28px 24px 32px;font-size:18px}
+#about h2{font-size:34px;margin-bottom:12px}#about p+p{margin-top:12px}
+#about svg{position:absolute;right:-34px;top:-40px;width:150px;transform:rotate(25deg)}
 #cover .next{background:#0b5a12;color:#fff}
 .side{display:grid;gap:12px;padding-top:14px}
 .side .lab{margin:0;font:700 24px/1.1 Laila,Georgia,serif;color:#0b5a12}
@@ -193,6 +218,7 @@ select.box{appearance:none;padding-right:34px;background:#fffaf0 url("data:image
   .next{width:auto;min-width:210px;justify-self:start}
   #cover .in{padding:30px 5vw;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto;align-content:center;align-items:center}
   #cover .in>:first-child{grid-row:auto}
+  #about{grid-column:1/3;padding:44px 52px;font-size:20px;columns:2;column-gap:52px}#about h2{column-span:all;font-size:46px}#about p+p{margin-top:0;break-before:column}#about svg{width:210px}
   #cover .org{grid-column:1/3}.org img{width:150px}
   #cover .next{width:100%}
   #photoDrop{margin-left:8px}
@@ -202,7 +228,7 @@ select.box{appearance:none;padding-right:34px;background:#fffaf0 url("data:image
   #done .in>:nth-child(2){grid-column:2;grid-row:1/4}
   #done .in>:first-child{grid-row:auto;align-self:end}#done .foot{grid-column:1;align-self:start}
 }
-@media(min-width:860px) and (max-height:760px){.in{padding-block:76px 26px}.cardimg{width:min(100%,300px)}#list button{padding-block:7px;min-height:40px}}
+@media(min-width:860px) and (max-height:760px){.in{padding-block:76px 26px}.cardimg{width:min(100%,300px)}#list button{padding-block:5px;min-height:36px}}
 @media(max-width:380px){body{--f:12px}.in{padding-inline:15px}.chips span{padding-inline:14px;font-size:17px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -235,10 +261,15 @@ select.box{appearance:none;padding-right:34px;background:#fffaf0 url("data:image
   </div>
   <div class="side">
     <p class="lab">Registration fees</p>
-    <dl class="fee" id="fee0"></dl>
-    <button class="next" id="start">Register now</button>
+    <table id="fee0"></table>
+    <ul id="feeNotes"></ul>
+    <button class="next press" id="start">Register now</button>
     <p class="note" id="mode"></p>
   </div>
+  <div id="about"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#ea6a12" d="M40 6C62 0 78 16 72 40C68 56 56 62 58 74C60 82 70 82 71 75C72 70 67 69 65 72C62 64 74 58 82 66C92 78 80 94 60 94C28 96 8 74 10 44C12 22 24 10 40 6Z"/><g clip-path="url(#mc)"><path fill="none" stroke="#f7b53a" stroke-width="4.5" d="M-60 100L15 0M-47 100L28 0M-34 100L41 0M-21 100L54 0M-8 100L67 0M5 100L80 0M18 100L93 0M31 100L106 0M44 100L119 0M57 100L132 0M70 100L145 0M83 100L158 0M96 100L171 0"/></g></svg>
+    <h2>About the league</h2>
+    <p><strong>Sankalp Student Premier League – Season 4</strong> is a premier quiz league exclusively designed for students up to the Under-23 category. Featuring a distinctive league format, the tournament combines knowledge, strategy, and teamwork through player auctions, team formation, and competitive quiz battles.</p>
+    <p>More than just a competition, SPL provides young participants with a platform to showcase their talent, leadership, and presence of mind on a grand stage.</p></div>
 </div></section>
 
 <section id="name"><form class="in" novalidate>
@@ -256,6 +287,11 @@ select.box{appearance:none;padding-right:34px;background:#fffaf0 url("data:image
 <section id="home"><form class="in" novalidate>
   <div><h2 tabindex="-1">Where do you call home?</h2><p class="lead">Your residential address.</p></div>
   <div class="fields"><div><label for="fHome">Address</label><textarea class="box" id="fHome" autocomplete="street-address" maxlength="300" placeholder="House, street or para, town or village, district, PIN"></textarea></div></div>
+</form></section>
+
+<section id="cat"><form class="in" novalidate>
+  <div><h2 tabindex="-1">Which player are you?</h2><p class="lead">Your category sets your fee.</p></div>
+  <div class="fields"><fieldset class="pick" id="cats"><legend class="sr">Player category</legend></fieldset></div>
 </form></section>
 
 <section id="study"><form class="in" novalidate>
@@ -285,10 +321,8 @@ select.box{appearance:none;padding-right:34px;background:#fffaf0 url("data:image
 </form></section>
 
 <section id="food"><form class="in" novalidate>
-  <div><h2 tabindex="-1">Want food at the event?</h2><p class="lead">This one is optional. Not sure yet? Just press Next.</p></div>
-  <div class="fields"><fieldset class="two"><legend class="sr">Food</legend>
-    <label><input type="radio" name="food" id="foY" value="Yes"><span>Yes, include food</span></label><label><input type="radio" name="food" id="foN" value="No"><span>No food</span></label></fieldset>
-    <dl class="fee" id="fee1"></dl></div>
+  <div><h2 tabindex="-1" id="foodT"></h2><p class="lead" id="foodL"></p></div>
+  <div class="fields"><fieldset class="pick" id="foods"><legend class="sr">Lunch</legend></fieldset></div>
 </form></section>
 
 <section id="pay"><form class="in" novalidate>
@@ -324,6 +358,7 @@ const LOOK={
  name: {bg:"#0b4f14",ink:"#fff6df",r:["#2a6b14","#3a7a0d","#f3d420"],m:["#ea6a12","#f7b53a"],p:[[300,800,.5,.83,2.3,34],[.98,.6,190,20]],w:[[290,700,.2,.8,1.5,30],[.96,.2,260,30]]},
  dob:  {bg:"#f07a1a",ink:"#2b0f00",r:["#ffd42e","#f9b321","#f6d32c"],m:["#0b4f14","#8fb31d"],p:[[180,545,.62,.8,2.2,36],[.93,.94,210,-60]],w:[[200,560,.1,.72,1.5,34],[.06,.98,300,-40]]},
  home: {bg:"#f2cf22",ink:"#17340a",r:["#f9b321","#f39a1c","#3d7d0c"],m:["#e85d0c","#ffd9a0"],p:[[376,700,.62,.85,2,34],[.16,.9,180,200]],w:[[340,790,.16,.86,1.5,34],[.95,.14,230,190]]},
+ cat:  {bg:"#e2500f",ink:"#2b0f00",r:["#f07a1a","#f58f1c","#f2cf22"],m:["#0b4f14","#f2cf22"],p:[[300,800,.45,.9,2,34],[.97,.98,190,-30]],w:[[290,760,.2,.84,1.5,32],[.96,.95,260,-30]]},
  study:{bg:"#15213f",ink:"#fff6df",r:["#1c5f2c","#1f7530","#9fdc22"],m:["#f2cf22","#ea6a12"],p:[[230,860,.4,.94,2.2,32],[1,.9,180,60]],w:[[230,860,.22,.93,1.4,30],[.97,.95,260,60]]},
  phone:{bg:"#96b821",ink:"#0d2608",r:["#c3d63c","#e3d62c","#1f6b1a"],m:["#fff1cf","#ea6a12"],p:[[300,637,.5,.8,2.1,36],[.04,.95,190,-30]],w:[[300,660,.2,.8,1.5,34],[.95,.95,280,-20]]},
  topic:{bg:"#b8420a",ink:"#fff6df",r:["#96300a","#a3380a","#f2cf22"],m:["#f2cf22","#0b4f14"],p:[[430,390,.7,.93,2,32],[.06,.98,150,140]],w:[[260,820,.16,.86,1.6,32],[.97,.1,230,140]]},
@@ -346,9 +381,10 @@ const tile=(turn,vert)=>{
 [["t",0],["b",180],["l",270],["r",90]].forEach(([c,t])=>document.querySelector(".edge."+c).style.backgroundImage=tile(t,t%180));
 
 /* ── saved answers (this phone only, so paying in another app loses nothing) ── */
-const KEY="spl4-draft", blank=()=>({id:(crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2)),step:"cover",name:"",d:"",m:"",y:"",home:"",kind:"",edu:"",eduOther:"",wa:"",same:true,call:"",topics:[],topicOther:"",photo:"",food:"",pay:""});
+const KEY="spl4-draft", blank=()=>({id:(crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2)),step:"cover",name:"",d:"",m:"",y:"",home:"",cat:"",kind:"",edu:"",eduOther:"",wa:"",same:true,call:"",topics:[],topicOther:"",photo:"",food:"",pay:""});
 let A=blank(), cur="cover", busy=false, sent=false, cardURL="";
 try{A=Object.assign(A,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch{}
+if(!["none","one","two"].includes(A.food))A.food="";
 const keep=()=>{if(!sent)try{localStorage.setItem(KEY,JSON.stringify(A))}catch{}};
 
 /* ── answers worked out ── */
@@ -358,14 +394,20 @@ const dobOK=()=>{const d=new Date(A.y,A.m-1,A.d);return A.y&&A.m&&A.d&&d.getMont
 const age=()=>{const [y,m,d]=CONFIG.ageOn;return y-A.y-((m<+A.m||(m==A.m&&d<+A.d))?1:0)};
 const edu=()=>A.edu==="Other"?A.eduOther.trim():A.edu;
 const topics=()=>[...A.topics,...(A.topicOther.trim()?[A.topicOther.trim()]:[])];
-const rs=n=>n==null?"To be announced":"₹"+n.toLocaleString("en-IN");
+const rs=n=>"₹"+n.toLocaleString("en-IN");
+/* category and lunch decide the fee; no lunch answer counts as no food */
+const cat=()=>CONFIG.categories.find(c=>c.id===A.cat);
+const lunch=()=>cat()?.noFood==null?"two":A.food;
+const price=(c,f)=>c.noFood==null||f==="two"?c.twoDays:c.noFood+(f==="one"?CONFIG.oneDayLunch:0);
+const lunchText=()=>cat().noFood==null?"2 days (included)":{two:"2 days",one:"1 day",none:"No food"}[A.food]||"Not answered";
 const dobText=()=>`${+A.d} ${MONTHS[A.m-1]} ${A.y}`;
 const onText=`${CONFIG.ageOn[2]} ${MONTHS[CONFIG.ageOn[1]-1]} ${CONFIG.ageOn[0]}`;
 
 const CHECK={
  name:()=>A.name.trim().length<2&&["Please write your full name.","fName"],
- dob:()=>!(A.d&&A.m&&A.y)?["Pick the day, month and year.",A.d?A.m?"fYear":"fMonth":"fDay"]:!dobOK()&&["That date doesn’t exist. Check the day.","fDay"],
+ dob:()=>!(A.d&&A.m&&A.y)?["Pick the day, month and year.",A.d?A.m?"fYear":"fMonth":"fDay"]:!dobOK()?["That date doesn’t exist. Check the day.","fDay"]:(age()>CONFIG.maxAge||age()<0)&&[age()<0?"Check the year.":`SPL is for players under ${CONFIG.maxAge+1} on ${onText}.`,"fYear"],
  home:()=>A.home.trim().length<5&&["Please write your address.","fHome"],
+ cat:()=>!cat()&&["Pick your category.","cat0"],
  study:()=>!A.kind?["Pick one to continue.","kS"]:!A.edu?[A.kind==="student"?"Pick your class.":"Pick your qualification.","edu0"]:!edu()&&["Please write it in the box.","fEdu"],
  phone:()=>!/^[6-9]\d{9}$/.test(digits(A.wa))?["Enter a 10-digit WhatsApp number.","fWa"]:!A.same&&!/^[6-9]\d{9}$/.test(digits(A.call))&&["Enter a 10-digit phone number for calls.","fCall"],
  topic:()=>!topics().length&&["Pick at least one, or write your own.","topics0"],
@@ -442,8 +484,10 @@ const opt=(a,h)=>`<option value="">${h}</option>`+a.map(([v,t])=>`<option value=
 const span=(n,f)=>Array.from({length:n},(_,i)=>f(i));
 $("fDay").innerHTML=opt(span(31,i=>[i+1,i+1]),"Day");
 $("fMonth").innerHTML=opt(MONTHS.map((m,i)=>[i+1,m.slice(0,3)]),"Month");
-$("fYear").innerHTML=opt(span(85,i=>[CONFIG.ageOn[0]-4-i,CONFIG.ageOn[0]-4-i]),"Year");
+$("fYear").innerHTML=opt(span(40,i=>[CONFIG.ageOn[0]-2-i,CONFIG.ageOn[0]-2-i]),"Year");
 $("topics").innerHTML=CONFIG.specialisations.map((t,i)=>`<label><input type="checkbox" id="topics${i}" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("");
+const card3=(name,id,v,title,sub,em,on)=>`<label><input type="radio" name="${name}" id="${id}" value="${esc(v)}"${on?" checked":""}><span><b>${esc(title)}</b><small>${esc(sub)}</small><em>${em}</em></span></label>`;
+const catDraw=()=>{$("cats").innerHTML='<legend class="sr">Player category</legend>'+CONFIG.categories.map((c,i)=>card3("cat","cat"+i,c.id,c.title,c.who,(c.noFood==null?"<i>with lunch</i>":"<i>from</i>")+rs(c.noFood??c.twoDays),c.id===A.cat)).join("")};
 const eduDraw=()=>{
   $("eduBox").hidden=!A.kind;$("eduOther").hidden=A.edu!=="Other";
   $("eduLab").textContent=A.kind==="student"?"Current class":"Highest qualification";
@@ -460,10 +504,9 @@ const fill=()=>{
   for(const i in TEXT)$(i).value=A[TEXT[i]];
   $("kS").checked=A.kind==="student";$("kQ").checked=A.kind==="done";
   $("fSame").checked=A.same;$("callBox").hidden=A.same;
-  $("foY").checked=A.food==="Yes";$("foN").checked=A.food==="No";
   document.querySelectorAll("#topics input").forEach(c=>c.checked=A.topics.includes(c.value));
   pic("photoDrop",A.photo);pic("payDrop",A.pay);$("fPhoto").value=$("fPay").value="";
-  eduDraw();ageDraw();fees();
+  catDraw();eduDraw();ageDraw();fees();
 };
 document.querySelector("main").addEventListener("input",e=>{
   const t=e.target;if(t.type==="file")return;
@@ -471,26 +514,30 @@ document.querySelector("main").addEventListener("input",e=>{
   if(/^f(Day|Month|Year)$/.test(t.id))ageDraw(true);
   if(t.name==="kind"){A.kind=t.value;A.edu="";eduDraw()}
   if(t.name==="edu"){A.edu=t.value;$("eduOther").hidden=A.edu!=="Other"}
-  if(t.name==="food"){A.food=t.value;fees()}
+  if(t.name==="cat")A.cat=t.value;
+  if(t.name==="food")A.food=t.value;
   if(t.id==="fSame"){A.same=t.checked;$("callBox").hidden=A.same}
   if(t.closest("#topics"))A.topics=[...document.querySelectorAll("#topics :checked")].map(c=>c.value);
   const er=t.closest("section").querySelector(".err");if(er)er.textContent="";
   keep();
 });
 ["fWa","fCall"].forEach(i=>$(i).addEventListener("change",e=>{const d=digits(e.target.value);if(d.length===10){A[TEXT[i]]=d;e.target.value=d.slice(0,5)+" "+d.slice(5);keep()}}));
-/* a second tap on the chosen food answer clears it, as the question is optional */
-["foY","foN"].forEach(i=>$(i).addEventListener("click",()=>{if($(i).dataset.on){$(i).checked=false;A.food="";fees();keep()}["foY","foN"].forEach(j=>$(j).dataset.on=$(j).checked?"1":"")}));
+/* a second tap on the chosen lunch answer clears it, as the question is optional */
+$("foods").addEventListener("click",e=>{const i=e.target;if(i.name!=="food")return;if(i.dataset.on){i.checked=false;A.food="";keep()}document.querySelectorAll("#foods input").forEach(q=>q.dataset.on=q.checked?"1":"")});
 
 /* ── fees ── */
+$("fee0").innerHTML=`<thead><tr><th scope="col">Category</th><th scope="col">Without food</th><th scope="col">With lunch, 2 days</th></tr></thead><tbody>${CONFIG.categories.map(c=>`<tr><th scope="row">${esc(c.title)}<small>${esc(c.who)}</small></th>${c.noFood==null?`<td colspan="2">${rs(c.twoDays)}<small>Lunch included</small></td>`:`<td>${rs(c.noFood)}</td><td>${rs(c.twoDays)}</td>`}</tr>`).join("")}</tbody>`;
+$("feeNotes").innerHTML=`<li>Lunch for only one day: ${rs(CONFIG.oneDayLunch)} more than the fee without food.</li><li>Adding food later: ${rs(CONFIG.laterPerDay)} per day.</li>`;
 const fees=()=>{
-  const {registrationFee:r,foodFee:f,foodBreakdown:b}=CONFIG,row=(k,v,c="")=>`<div class="${c}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`;
-  const base=row("Registration",rs(r))+row("Food (optional)",rs(f))+b.map(([k,v])=>row(k,rs(v),"sub")).join("");
-  const both=r!=null&&f!=null;
-  $("fee0").innerHTML=base+(both?row("Total with food",rs(r+f),"sum"):"");
-  $("fee1").innerHTML=base+(both?row(A.food==="Yes"?"Your total with food":"Your total",rs(r+(A.food==="Yes"?f:0)),"sum"):"");
-  $("fee2").innerHTML=row("Registration",rs(r))+(A.food==="Yes"?row("Food",rs(f)):"")+(r!=null&&(A.food!=="Yes"||f!=null)?row("To pay",rs(r+(A.food==="Yes"?f:0)),"sum"):"");
-  const total=r==null||(A.food==="Yes"&&f==null)?null:r+(A.food==="Yes"?f:0);
-  $("upi").innerHTML=CONFIG.upiId?`<b>${esc(CONFIG.upiId)}</b><button type="button" id="copy">Copy UPI ID</button>${matchMedia("(pointer:coarse)").matches?`<a href="upi://pay?pa=${encodeURIComponent(CONFIG.upiId)}&pn=${encodeURIComponent(CONFIG.payeeName)}&cu=INR${total?`&am=${total}`:""}">Open UPI app</a>`:""}`:"<p>Payment details will appear here.</p>";
+  const c=cat();if(!c)return;
+  const inc=c.noFood==null,row=(k,v,s="")=>`<div class="${s}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`,total=price(c,A.food);
+  $("foodT").textContent=inc?"Lunch is included":"Want lunch at the event?";
+  $("foodL").textContent=inc?"Your fee already covers lunch for 2 days.":`This one is optional. Not sure yet? Press Next, and add it later for ${rs(CONFIG.laterPerDay)} per day.`;
+  $("foods").innerHTML='<legend class="sr">Lunch</legend>'+(inc?`<span><b>Lunch for 2 days</b><small>Nothing extra to pay</small><em style="font-size:22px">Included</em></span>`:
+    [["two","Lunch for 2 days","Both days covered"],["one","Lunch for 1 day","Just the one day"],["none","No food","Registration only"]].map(([v,a,b],i)=>card3("food","food"+i,v,a,b,"<i>you pay</i>"+rs(price(c,v)),A.food===v)).join(""));
+  document.querySelectorAll("#foods input").forEach(q=>q.dataset.on=q.checked?"1":"");
+  $("fee2").innerHTML=row(c.title,rs(inc?total:c.noFood))+(inc?row("Lunch, 2 days","Included"):total>c.noFood?row(A.food==="two"?"Lunch, 2 days":"Lunch, 1 day",rs(total-c.noFood)):row("Lunch","Not added"))+row("To pay",rs(total),"sum");
+  $("upi").innerHTML=CONFIG.upiId?`<b>${esc(CONFIG.upiId)}</b><button type="button" id="copy">Copy UPI ID</button>${matchMedia("(pointer:coarse)").matches?`<a href="upi://pay?pa=${encodeURIComponent(CONFIG.upiId)}&pn=${encodeURIComponent(CONFIG.payeeName)}&cu=INR&am=${total}">Open UPI app</a>`:""}`:"<p>Payment details will appear here.</p>";
 };
 $("upi").onclick=async e=>{if(e.target.id!=="copy")return;try{await navigator.clipboard.writeText(CONFIG.upiId);e.target.textContent="Copied"}catch{e.target.textContent="Press and hold the ID to copy"}};
 
@@ -549,8 +596,8 @@ const card=async()=>{
 };
 
 /* ── check and finish ── */
-const ROWS=()=>[["Name",A.name.trim(),"name"],["Born",dobText()+`\nAge ${age()} on ${onText}`,"dob"],["Address",A.home.trim(),"home"],[A.kind==="student"?"Class":"Qualification",edu(),"study"],
-  ["WhatsApp","+91 "+digits(A.wa),"phone"],["Calls","+91 "+digits(A.same?A.wa:A.call),"phone"],["Specialisation",topics().join(", "),"topic"],["Food",A.food||"Not answered","food"],["Photo","Added","photo"],["Payment proof","Added","pay"]];
+const ROWS=()=>[["Name",A.name.trim(),"name"],["Born",dobText()+`\nAge ${age()} on ${onText}`,"dob"],["Address",A.home.trim(),"home"],["Category",cat().title,"cat"],[A.kind==="student"?"Class":"Qualification",edu(),"study"],
+  ["WhatsApp","+91 "+digits(A.wa)+(A.same?"":"\nCalls: +91 "+digits(A.call)),"phone"],["Specialisation",topics().join(", "),"topic"],["Lunch",lunchText(),"food"],["Fee",rs(price(cat(),A.food)),"pay"],["Photo","Added","photo"],["Payment proof","Added","pay"]];
 const summary=async()=>{
   if(reach()<ASK.length-1)return;
   $("list").innerHTML=ROWS().map(([k,v,s])=>`<button type="button" data-s="${s}"><span>${k}</span><b>${esc(v)}</b><i>Edit</i></button>`).join("");
@@ -574,7 +621,7 @@ const send=async()=>{
   const stop=new AbortController,t=setTimeout(()=>stop.abort(),90000);let ref="",why="";
   try{
     const r=await fetch(CONFIG.endpoint,{method:"POST",signal:stop.signal,body:JSON.stringify({id:A.id,name:A.name.trim(),dob:`${A.y}-${String(A.m).padStart(2,0)}-${String(A.d).padStart(2,0)}`,age:age(),address:A.home.trim(),
-      student:A.kind==="student",education:edu(),whatsapp:digits(A.wa),phone:digits(A.same?A.wa:A.call),specialisation:topics(),food:A.food,photo:A.photo,payment:A.pay})});
+      student:A.kind==="student",education:edu(),whatsapp:digits(A.wa),phone:digits(A.same?A.wa:A.call),specialisation:topics(),category:A.cat,food:lunch(),photo:A.photo,payment:A.pay})});
     const j=await r.json();if(j.ok)ref=j.ref;else why=j.error||"";
   }catch{}
   clearTimeout(t);busy=false;b.disabled=false;b.textContent="Send my registration";

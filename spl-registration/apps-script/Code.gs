@@ -2,9 +2,13 @@
  * SPL Season 4 registrations: saves each entry to a Google Sheet and
  * its pictures to a private Drive folder. Setup steps are in README.md.
  */
-const HEAD = ['Reg. no.', 'Received', 'Name', 'Date of birth', 'Age on 1 Aug 2026', 'Address', 'Student?',
-  'Class / qualification', 'WhatsApp', 'Phone', 'Specialisation', 'Food', 'Photo', 'Payment proof', 'Payment checked', 'Entry id'];
-const AGE_ON = [2026, 8, 1]; // keep the same as ageOn in index.html
+const HEAD = ['Reg. no.', 'Received', 'Name', 'Date of birth', 'Age on 1 Aug 2026', 'Address', 'Category', 'Student?',
+  'Class / qualification', 'WhatsApp', 'Phone', 'Specialisation', 'Lunch', 'Fee due (₹)', 'Photo', 'Payment proof', 'Payment checked', 'Entry id'];
+const AGE_ON = [2026, 8, 1]; // keep these the same as CONFIG in index.html
+const MAX_AGE = 22;
+const ONE_DAY = 100;
+const FEES = { Domestic: { noFood: 300, twoDays: 450 }, Toddler: { noFood: 200, twoDays: 350 }, Overseas: { twoDays: 500 } };
+const LUNCH = { two: '2 days', one: '1 day', none: 'No food', '': 'Not answered' };
 
 /** Run this once from the editor. It makes the Sheet and folder and logs their links. */
 function setup() {
@@ -48,8 +52,8 @@ function doPost(e) {
     const save = function (pic, kind) {
       return folder.createFile(Utilities.newBlob(Utilities.base64Decode(pic), 'image/jpeg', ref + ' ' + kind + ' ' + d.name.replace(/[\\\/:*?"<>|]/g, '') + '.jpg')).getUrl();
     };
-    const row = [ref, Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm'), d.name, d.dob, String(d.age), d.address,
-      d.student ? 'Yes' : 'No', d.education, d.whatsapp, d.phone, d.specialisation, d.food || 'Not answered',
+    const row = [ref, Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm'), d.name, d.dob, String(d.age), d.address, d.category,
+      d.student ? 'Yes' : 'No', d.education, d.whatsapp, d.phone, d.specialisation, LUNCH[d.food], String(d.fee),
       save(d.photo, 'photo'), save(d.payment, 'payment'), '', d.id];
     sh.getRange(sh.getLastRow() + 1, 1, 1, HEAD.length).setNumberFormat('@').setValues([row.map(plain)]);
     SpreadsheetApp.flush();
@@ -65,11 +69,15 @@ function check(d) {
   const no = function (m) { const x = new Error(m); x.friendly = m; throw x; };
   const text = function (v, max) { return String(v == null ? '' : v).trim().slice(0, max); };
   const o = { id: text(d.id, 60), name: text(d.name, 80), address: text(d.address, 300), student: !!d.student, education: text(d.education, 80),
-    whatsapp: text(d.whatsapp, 10), phone: text(d.phone, 10), food: ['Yes', 'No'].indexOf(d.food) < 0 ? '' : d.food,
+    whatsapp: text(d.whatsapp, 10), phone: text(d.phone, 10), category: text(d.category, 20), food: LUNCH.hasOwnProperty(d.food) ? d.food : '',
     specialisation: (Array.isArray(d.specialisation) ? d.specialisation : []).slice(0, 40).map(function (t) { return text(t, 80); }).filter(String).join(', ') };
   if (!o.id) no('Please reload the page and try again.');
   if (o.name.length < 2) no('Please add your name.');
   if (o.address.length < 5) no('Please add your address.');
+  if (!FEES.hasOwnProperty(o.category)) no('Please pick your category.');
+  const f = FEES[o.category];
+  if (!f.noFood) o.food = 'two'; // lunch is always included here
+  o.fee = o.food === 'two' ? f.twoDays : f.noFood + (o.food === 'one' ? ONE_DAY : 0);
   if (!o.education) no('Please add your class or qualification.');
   if (!/^[6-9]\d{9}$/.test(o.whatsapp) || !/^[6-9]\d{9}$/.test(o.phone)) no('Please check your phone numbers.');
   if (!o.specialisation) no('Please add a specialisation.');
@@ -77,6 +85,7 @@ function check(d) {
   if (!m || new Date(Date.UTC(+m[1], m[2] - 1, +m[3])).getUTCMonth() !== m[2] - 1) no('Please check your date of birth.');
   o.dob = m[0];
   o.age = AGE_ON[0] - m[1] - (AGE_ON[1] < +m[2] || (AGE_ON[1] === +m[2] && AGE_ON[2] < +m[3]) ? 1 : 0);
+  if (o.age < 0 || o.age > MAX_AGE) no('SPL is for players under ' + (MAX_AGE + 1) + ' on 1 August 2026.');
   ['photo', 'payment'].forEach(function (k) {
     const g = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(d[k] || '');
     if (!g || g[1].length > 6000000) no(k === 'photo' ? 'Please add your photo again.' : 'Please add your payment screenshot again.');

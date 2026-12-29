@@ -4,7 +4,7 @@
 
 ## 1. Fill in your details
 
-Open `index.html` and edit the `CONFIG` block near the top: `registrationFee`, `foodFee`, `foodBreakdown`, `upiId`, `payeeName`, `helpContact`. You can also change the specialisation and class lists there.
+Open `index.html` and edit the `CONFIG` block near the top: `upiId`, `payeeName`, `helpContact`. The fees, age limit, specialisations and classes are there too. If you change a fee or the age limit, change it at the top of `apps-script/Code.gs` as well.
 
 ## 2. Connect a Google Sheet
 
