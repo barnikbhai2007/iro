@@ -5,7 +5,7 @@
 const HEAD = ['Reg. no.', 'Received', 'Name', 'Date of birth', 'Age at cut-off', 'Address', 'Category', 'Student?',
   'Class / qualification', 'WhatsApp', 'Phone', 'Specialisation', 'Lunch', 'Fee due (₹)', 'Photo', 'Payment proof', 'Payment checked', 'Entry id'];
 // Keep these the same as ageRules in index.html. on: null = cut-off not decided, so a year either side is let through.
-const AGE_RULES = { General: { min: 13, max: 22, on: [2026, 8, 1] }, Toddler: { min: 8, max: 13, on: null } };
+const AGE_RULES = { General: { min: 14, max: 23, on: [2026, 8, 1] }, Toddler: { min: 8, max: 13, on: null } };
 const ONE_DAY = 100;
 const FEES = { Domestic: { noFood: 300, twoDays: 450 }, Toddler: { noFood: 200, twoDays: 350 }, Overseas: { twoDays: 500 } };
 const LUNCH = { two: '2 days', one: '1 day', none: 'No food', '': 'Not answered' };
