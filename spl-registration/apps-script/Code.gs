@@ -2,10 +2,10 @@
  * SPL Season 4 registrations: saves each entry to a Google Sheet and
  * its pictures to a private Drive folder. Setup steps are in README.md.
  */
-const HEAD = ['Reg. no.', 'Received', 'Name', 'Date of birth', 'Age on 1 Aug 2026', 'Address', 'Category', 'Student?',
+const HEAD = ['Reg. no.', 'Received', 'Name', 'Date of birth', 'Age at cut-off', 'Address', 'Category', 'Student?',
   'Class / qualification', 'WhatsApp', 'Phone', 'Specialisation', 'Lunch', 'Fee due (₹)', 'Photo', 'Payment proof', 'Payment checked', 'Entry id'];
-const AGE_ON = [2026, 8, 1]; // keep these the same as CONFIG in index.html
-const MAX_AGE = 22;
+// Keep these the same as CONFIG in index.html. on: cut-off date, max: oldest age allowed on it (null = not set).
+const AGE_RULES = { General: { on: [2026, 8, 1], max: 22 }, Toddler: { on: null, max: null } };
 const ONE_DAY = 100;
 const FEES = { Domestic: { noFood: 300, twoDays: 450 }, Toddler: { noFood: 200, twoDays: 350 }, Overseas: { twoDays: 500 } };
 const LUNCH = { two: '2 days', one: '1 day', none: 'No food', '': 'Not answered' };
@@ -84,8 +84,10 @@ function check(d) {
   const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d.dob || '');
   if (!m || new Date(Date.UTC(+m[1], m[2] - 1, +m[3])).getUTCMonth() !== m[2] - 1) no('Please check your date of birth.');
   o.dob = m[0];
-  o.age = AGE_ON[0] - m[1] - (AGE_ON[1] < +m[2] || (AGE_ON[1] === +m[2] && AGE_ON[2] < +m[3]) ? 1 : 0);
-  if (o.age < 0 || o.age > MAX_AGE) no('SPL is for players under ' + (MAX_AGE + 1) + ' on 1 August 2026.');
+  if (o.dob > new Date().toISOString().slice(0, 10)) no('Please check your date of birth.');
+  const rule = AGE_RULES[o.category === 'Toddler' ? 'Toddler' : 'General'], on = rule.on;
+  o.age = on ? on[0] - m[1] - (on[1] < +m[2] || (on[1] === +m[2] && on[2] < +m[3]) ? 1 : 0) : '';
+  if (on && rule.max != null && o.age > rule.max) no('This page is for players under ' + (rule.max + 1) + ' on ' + on.slice().reverse().join('.') + '.');
   ['photo', 'payment'].forEach(function (k) {
     const g = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(d[k] || '');
     if (!g || g[1].length > 6000000) no(k === 'photo' ? 'Please add your photo again.' : 'Please add your payment screenshot again.');
