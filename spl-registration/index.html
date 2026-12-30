@@ -10,7 +10,7 @@
 <script>
 /* ─────────────  ORGANISERS: EDIT THIS PART ONLY  ───────────── */
 const CONFIG = {
-  // Link of the server that saves registrations (see README). Empty = preview, nothing is sent.
+  // Leave this empty: server.js fills it in. Opened as a plain file, the page is a preview and sends nothing.
   endpoint: "",
 
   // Fees in rupees. noFood: null means lunch is always included.
@@ -412,7 +412,7 @@ select.box{appearance:none;padding-right:34px;background:#fffaf0 url("data:image
 const $=i=>document.getElementById(i), MANGO="M40 6C62 0 78 16 72 40C68 56 56 62 58 74C60 82 70 82 71 75C72 70 67 69 65 72C62 64 74 58 82 66C92 78 80 94 60 94C28 96 8 74 10 44C12 22 24 10 40 6Z", HATCH="M-60 100L15 0M-47 100L28 0M-34 100L41 0M-21 100L54 0M-8 100L67 0M5 100L80 0M18 100L93 0M31 100L106 0M44 100L119 0M57 100L132 0M70 100L145 0M83 100L158 0M96 100L171 0";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
-const LIVE=/^https:\/\//.test(CONFIG.endpoint);
+const LIVE=!!CONFIG.endpoint;
 
 /* ── look of each step ──
    bg, ink, ribbon colours (top, middle, end), paisley [body, stripes],

@@ -1,39 +1,57 @@
 # SPL Season 4 registration
 
-- `index.html`: the registration page players use.
-- `admin.html`: your private page to see registrations and check payments.
-- `apps-script/Code.gs`: saves entries to a Google Sheet and pictures to a private Drive folder.
+| File | What it is |
+|---|---|
+| `index.html` | The registration page players use |
+| `admin.html` | Your private page to see registrations and check payments |
+| `server.js` | Serves both pages and saves every registration on your own server |
+| `install.sh` | Sets it all up with one command |
 
-## 1. Fill in your details
+Opened as plain files, both pages are previews: nothing is sent, and the admin page shows made-up people.
 
-Open `index.html` and edit the `CONFIG` block near the top: `upiId`, `payeeName`, `helpContact`. The payment QR belongs to the current `upiId` only; if you change the ID, the QR disappears until a new one is made. The fees, the date-of-birth rule for each page (`ageRules`), specialisations and classes are there too. **Set the Toddler cut-off date** in `ageRules`. If you change a fee or an age rule, change it at the top of `apps-script/Code.gs` as well.
+## 1. Before you install
 
-## 2. Connect a Google Sheet
+- In `index.html`, the `CONFIG` block near the top has the fees, age rules, payment ID and lists. The server reads the same block, so you only change it there. **Set the Toddler cut-off date** in `ageRules`.
+- The payment QR belongs to the current `upiId` only. If you change the ID, the QR disappears until a new one is made.
+- Choose an address, such as `spl.yourdomain.in`, and point it to your server's IP address where you manage the domain.
 
-1. Go to [script.google.com](https://script.google.com), make a new project, and paste in all of `apps-script/Code.gs`.
-2. Choose `setup` in the toolbar, press **Run**, and allow access. The log shows links to your new Sheet and photo folder, and the **admin password**. It is shown only once, so save it somewhere safe.
-3. Press **Deploy > New deployment > Web app**. Set *Execute as* to **Me** and *Who has access* to **Anyone**, then deploy.
-4. Copy the web app link (it ends in `/exec`) into `endpoint` in `CONFIG`, in **both** `index.html` and `admin.html`.
+## 2. Install
 
-Until `endpoint` is filled in, the registration page says it is a preview and sends nothing, and the admin page shows made-up sample data. **Don't share the registration page before this step**: the payment QR is real, but nothing would be recorded.
+Copy this folder to the server, open a terminal in it, and run:
 
-If you change `Code.gs` later, use **Deploy > Manage deployments > Edit > New version** so the link stays the same.
+```
+sudo bash install.sh spl.yourdomain.in
+```
+
+It needs a Debian or Ubuntu server. It runs as its own service beside your other sites, sets up HTTPS through nginx or Caddy, and prints the two links and the **admin password**. The password is shown only once.
+
+Then send one test registration with a ₹1 payment, find it in the admin page, and delete it.
+
+**Don't share the registration page before this works.** The payment QR is real, but a preview page records nothing.
+
+To update later, copy the new files over and run the same command again. All registrations stay.
 
 ## 3. Check registrations
 
-Open `admin.html` and sign in with the admin password. You can see each person's details, photo and payment screenshot, mark a payment **Verified** or **Problem**, add a note, message them on WhatsApp, and download the list for Excel. Marks and notes are saved in the Sheet.
+Open `https://spl.yourdomain.in/admin` and sign in.
 
 - **Check payments** opens everyone still waiting, one after another. Mark one and the next opens; **Undo** is there for a few seconds. On a computer, `V` marks verified, `P` marks a problem and the arrow keys move.
 - **Auction slides** shows each player full screen with photo, name, class and specialisation, never numbers or addresses. It follows your filters, so choose Payment: Verified first to show only paid players.
 - New registrations appear by themselves about once a minute.
 - **More** has the Excel download, a copy of all WhatsApp numbers for making a group, and sign out.
 
-Sign-in lasts six hours, or until you close the tab. Lost the password, or someone who had it has left? Run `newAdminPassword` in Apps Script: it shows a new one, stops the old one and signs everyone out.
+Sign-in lasts six hours, or until you close the tab. For a new password (it stops the old one and signs everyone out):
 
-## 4. Put it online
+```
+sudo spl-new-password
+```
 
-You can share one link for everyone, or add `#toddler` or `#general` to the end to open that page directly.
+## 4. Where everything is
 
-Upload `index.html` and `admin.html` to any web host, such as Netlify Drop, or turn on GitHub Pages for this repository. Send yourself one test registration, then delete that row and its two pictures.
+| What | Where on the server |
+|---|---|
+| Registrations, photos, payment screenshots | `/var/lib/spl-registration` |
+| Nightly backups, last 14 | `/var/lib/spl-registration-backups` |
+| Log | `sudo journalctl -u spl-registration -n 50` |
 
-The Sheet and folder hold addresses, birth dates and phone numbers, many of them children's. Share them only with the people who need them.
+Deleted registrations move to the `deleted` folder and their pictures stay. After the event, remove both folders above: they hold addresses, birth dates and phone numbers, many of them children's. The backups are on the same server, so copy one somewhere else now and then.
