@@ -3,7 +3,7 @@
  * its pictures to a private Drive folder. Setup steps are in README.md.
  */
 const HEAD = ['Reg. no.', 'Received', 'Name', 'Date of birth', 'Age at cut-off', 'Address', 'Category', 'Student?',
-  'Class / qualification', 'WhatsApp', 'Phone', 'Specialisation', 'Lunch', 'Fee due (₹)', 'Photo', 'Payment proof', 'Payment checked', 'Entry id'];
+  'Class / qualification', 'WhatsApp', 'Phone', 'Specialisation', 'Lunch', 'Fee due (₹)', 'Photo', 'Payment proof', 'Payment checked', 'Admin note', 'Entry id'];
 // Keep these the same as ageRules in index.html. on: null = cut-off not decided, so a year either side is let through.
 const AGE_RULES = { General: { min: 13, max: 22, on: [2026, 8, 1] }, Toddler: { min: 0, max: 12, on: null } };
 const ONE_DAY = 100;
@@ -23,22 +23,50 @@ function setup() {
     p.setProperty('sheet', ss.getId());
   }
   if (!p.getProperty('folder')) p.setProperty('folder', DriveApp.createFolder('SPL Season 4 uploads').getId());
+  addNoteColumn();
   Logger.log('Sheet: ' + SpreadsheetApp.openById(p.getProperty('sheet')).getUrl());
   Logger.log('Folder: ' + DriveApp.getFolderById(p.getProperty('folder')).getUrl());
+  if (!p.getProperty('adminHash')) newAdminPassword();
+}
+
+/** Run this any time to get a new admin password. The old one stops working and everyone is signed out. */
+function newAdminPassword() {
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789', p = PropertiesService.getScriptProperties();
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_512, Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid());
+  const pass = bytes.slice(0, 20).map(function (b, i) { return (i && i % 5 === 0 ? '-' : '') + abc[(b + 256) % abc.length]; }).join('');
+  const salt = Utilities.getUuid();
+  p.setProperties({ adminSalt: salt, adminHash: hash(pass, salt), adminRound: Utilities.getUuid() });
+  Logger.log('Admin password (shown only now, keep it safe): ' + pass);
+}
+
+/** Sheets made before the admin page existed get the extra column. */
+function addNoteColumn() {
+  const sh = sheet(), h = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0], at = h.indexOf('Entry id') + 1;
+  if (h.indexOf('Admin note') >= 0 || !at) return;
+  sh.insertColumnBefore(at);
+  sh.getRange(1, at).setValue('Admin note');
+}
+
+function sheet() {
+  return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('sheet')).getSheetByName('Registrations');
 }
 
 function doGet() { return reply({ ok: true, about: 'SPL Season 4 registration is connected.' }); }
 
 function doPost(e) {
   let d;
-  try { d = check(JSON.parse(e.postData.contents)); }
+  try {
+    d = JSON.parse(e.postData.contents);
+    if (d && d.action) return reply(admin(d));
+    d = check(d);
+  }
   catch (err) { return reply({ ok: false, error: err.friendly || 'Something was missing. Check your answers and send again.' }); }
 
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(30000);
     const p = PropertiesService.getScriptProperties();
-    const sh = SpreadsheetApp.openById(p.getProperty('sheet')).getSheetByName('Registrations');
+    const sh = sheet();
     const rows = sh.getLastRow() - 1;
 
     // Pressing send twice, or a retry after a weak connection, must not add a second entry.
@@ -54,7 +82,7 @@ function doPost(e) {
     };
     const row = [ref, Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm'), d.name, d.dob, String(d.age), d.address, d.category,
       d.student ? 'Yes' : 'No', d.education, d.whatsapp, d.phone, d.specialisation, LUNCH[d.food], String(d.fee),
-      save(d.photo, 'photo'), save(d.payment, 'payment'), '', d.id];
+      save(d.photo, 'photo'), save(d.payment, 'payment'), '', '', d.id];
     sh.getRange(sh.getLastRow() + 1, 1, 1, HEAD.length).setNumberFormat('@').setValues([row.map(plain)]);
     SpreadsheetApp.flush();
     return reply({ ok: true, ref: ref });
@@ -62,6 +90,68 @@ function doPost(e) {
     console.error(err);
     return reply({ ok: false, error: 'We couldn’t save it just now. Please send again in a minute.' });
   } finally { lock.releaseLock(); }
+}
+
+/* ── Admin page: every request except sign-in needs a token that only the password gives ── */
+const STATUS = ['', 'Verified', 'Problem'];
+
+function hash(text, salt) {
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + text));
+}
+
+function admin(d) {
+  try {
+    const p = PropertiesService.getScriptProperties(), cache = CacheService.getScriptCache(), round = p.getProperty('adminRound');
+    if (d.action === 'login') {
+      const want = p.getProperty('adminHash');
+      if (!want || hash(String(d.password || '').trim().slice(0, 100), p.getProperty('adminSalt')) !== want) {
+        Utilities.sleep(1500);
+        return { ok: false, error: want ? 'That password isn’t right.' : 'Run setup in Apps Script first.' };
+      }
+      const token = Utilities.getUuid() + Utilities.getUuid();
+      cache.put('admin:' + token, round, 21600); // six hours
+      return { ok: true, token: token };
+    }
+    const token = String(d.token || '');
+    if (!/^[\w-]{60,80}$/.test(token) || !round || cache.get('admin:' + token) !== round) return { ok: false, signin: true, error: 'Please sign in again.' };
+    if (d.action === 'logout') { cache.remove('admin:' + token); return { ok: true }; }
+
+    const col = function (n) { return HEAD.indexOf(n); }, sh = sheet(), count = sh.getLastRow() - 1;
+    const rows = count > 0 ? sh.getRange(2, 1, count, HEAD.length).getDisplayValues() : [];
+    if (d.action === 'list') {
+      return { ok: true, sheet: SpreadsheetApp.openById(p.getProperty('sheet')).getUrl(), rows: rows.filter(function (r) { return r[0]; }).map(function (r) {
+        return { ref: r[0], received: r[1], name: r[2], dob: r[3], age: r[4], address: r[5], category: r[6], student: r[7] === 'Yes', education: r[8],
+          whatsapp: r[9], phone: r[10], specialisation: r[11], lunch: r[12], fee: Number(r[13]) || 0, status: r[col('Payment checked')], note: r[col('Admin note')] };
+      }) };
+    }
+
+    const i = rows.map(function (r) { return r[0]; }).indexOf(String(d.ref || ''));
+    if (i < 0 || !d.ref) return { ok: false, error: 'That registration is no longer in the Sheet. Press Refresh.' };
+    if (d.action === 'pictures') {
+      const pic = function (name) {
+        const id = /[-\w]{25,}/.exec(rows[i][col(name)]);
+        try { return id ? 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(id[0]).getBlob().getBytes()) : ''; } catch (err) { return ''; }
+      };
+      return { ok: true, photo: pic('Photo'), payment: pic('Payment proof') };
+    }
+    if (d.action === 'status') {
+      if (STATUS.indexOf(d.status) < 0) return { ok: false, error: 'Unknown status.' };
+      const lock = LockService.getScriptLock();
+      lock.waitLock(20000);
+      try {
+        // Look the row up again: someone may have sorted the Sheet since.
+        const refs = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues().map(function (r) { return r[0]; }), at = refs.indexOf(String(d.ref));
+        if (at < 0) return { ok: false, error: 'That registration is no longer in the Sheet. Press Refresh.' };
+        sh.getRange(at + 2, col('Payment checked') + 1, 1, 2).setValues([[d.status, plain(String(d.note || '').trim().slice(0, 300))]]);
+        SpreadsheetApp.flush();
+      } finally { lock.releaseLock(); }
+      return { ok: true };
+    }
+    return { ok: false, error: 'Unknown request.' };
+  } catch (err) {
+    console.error(err);
+    return { ok: false, error: 'Google didn’t answer. Try again in a minute.' };
+  }
 }
 
 /** Checks everything again here, since a web page can be bypassed. */

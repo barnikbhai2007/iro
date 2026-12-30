@@ -1,6 +1,8 @@
 # SPL Season 4 registration
 
-`index.html` is the whole site. `apps-script/Code.gs` saves entries to a Google Sheet.
+- `index.html`: the registration page players use.
+- `admin.html`: your private page to see registrations and check payments.
+- `apps-script/Code.gs`: saves entries to a Google Sheet and pictures to a private Drive folder.
 
 ## 1. Fill in your details
 
@@ -9,18 +11,24 @@ Open `index.html` and edit the `CONFIG` block near the top: `upiId`, `payeeName`
 ## 2. Connect a Google Sheet
 
 1. Go to [script.google.com](https://script.google.com), make a new project, and paste in all of `apps-script/Code.gs`.
-2. Choose `setup` in the toolbar, press **Run**, and allow access. The log shows links to your new Sheet and photo folder.
+2. Choose `setup` in the toolbar, press **Run**, and allow access. The log shows links to your new Sheet and photo folder, and the **admin password**. It is shown only once, so save it somewhere safe.
 3. Press **Deploy > New deployment > Web app**. Set *Execute as* to **Me** and *Who has access* to **Anyone**, then deploy.
-4. Copy the web app link (it ends in `/exec`) into `endpoint` in `CONFIG`.
+4. Copy the web app link (it ends in `/exec`) into `endpoint` in `CONFIG`, in **both** `index.html` and `admin.html`.
 
-Until `endpoint` is filled in, the page says it is a preview and sends nothing.
+Until `endpoint` is filled in, the registration page says it is a preview and sends nothing, and the admin page shows made-up sample data. **Don't share the registration page before this step**: the payment QR is real, but nothing would be recorded.
 
 If you change `Code.gs` later, use **Deploy > Manage deployments > Edit > New version** so the link stays the same.
 
-## 3. Put it online
+## 3. Check registrations
+
+Open `admin.html` and sign in with the admin password. You can see each person's details, photo and payment screenshot, mark a payment **Verified** or **Problem**, add a note, message them on WhatsApp, and download the list for Excel. Marks and notes are saved in the Sheet.
+
+You stay signed in for six hours of use, or until you close the tab. Lost the password, or someone who had it has left? Run `newAdminPassword` in Apps Script: it shows a new one, stops the old one and signs everyone out.
+
+## 4. Put it online
 
 You can share one link for everyone, or add `#toddler` or `#general` to the end to open that page directly.
 
-Upload `index.html` to any web host, such as Netlify Drop, or turn on GitHub Pages for this repository. Send yourself one test registration, then delete that row and its two pictures.
+Upload `index.html` and `admin.html` to any web host, such as Netlify Drop, or turn on GitHub Pages for this repository. Send yourself one test registration, then delete that row and its two pictures.
 
 The Sheet and folder hold addresses, birth dates and phone numbers, many of them children's. Share them only with the people who need them.
