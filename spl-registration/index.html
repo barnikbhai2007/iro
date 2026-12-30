@@ -10,7 +10,7 @@
 <script>
 /* ─────────────  ORGANISERS: EDIT THIS PART ONLY  ───────────── */
 const CONFIG = {
-  // Web app link from Google Apps Script (see README). Empty = preview, nothing is sent.
+  // Link of the server that saves registrations (see README). Empty = preview, nothing is sent.
   endpoint: "",
 
   // Fees in rupees. noFood: null means lunch is always included.
@@ -713,7 +713,7 @@ $("list").onclick=e=>{const b=e.target.closest("button");if(b){A.back=true;go(b.
 const finish=ref=>{
   const n=first();
   $("doneT").textContent=LIVE?`You’re on the list, ${n}!`:`That’s the finish, ${n}`;
-  $("doneL").textContent=LIVE?`Your registration number is ${ref}. The organisers will check your payment and message you on WhatsApp.`:"This is a preview, so nothing was sent. Connect the Google Sheet to start taking registrations.";
+  $("doneL").textContent=LIVE?`Your registration number is ${ref}. The organisers will check your payment and message you on WhatsApp.`:"This is a preview, so nothing was sent. Registration isn’t open yet.";
   sent=LIVE;if(LIVE)try{localStorage.removeItem(KEY)}catch{}
   go("done");
   if(!calm)span(26,i=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg"),c=["#f2cf22","#ea6a12","#96b821","#fff1cf"][i%4];s.setAttribute("viewBox","0 0 100 100");s.setAttribute("class","bit");s.innerHTML=`<path fill="${c}" d="${MANGO}"/>`;

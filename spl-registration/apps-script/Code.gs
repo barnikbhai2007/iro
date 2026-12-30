@@ -106,7 +106,7 @@ function admin(d) {
       const want = p.getProperty('adminHash');
       if (!want || hash(String(d.password || '').trim().slice(0, 100), p.getProperty('adminSalt')) !== want) {
         Utilities.sleep(1500);
-        return { ok: false, error: want ? 'That password isn’t right.' : 'Run setup in Apps Script first.' };
+        return { ok: false, error: want ? 'That password isn’t right.' : 'Admin sign-in isn’t set up yet.' };
       }
       const token = Utilities.getUuid() + Utilities.getUuid();
       cache.put('admin:' + token, round, 21600); // six hours
@@ -119,14 +119,14 @@ function admin(d) {
     const col = function (n) { return HEAD.indexOf(n); }, sh = sheet(), count = sh.getLastRow() - 1;
     const rows = count > 0 ? sh.getRange(2, 1, count, HEAD.length).getDisplayValues() : [];
     if (d.action === 'list') {
-      return { ok: true, sheet: SpreadsheetApp.openById(p.getProperty('sheet')).getUrl(), rows: rows.filter(function (r) { return r[0]; }).map(function (r) {
+      return { ok: true, rows: rows.filter(function (r) { return r[0]; }).map(function (r) {
         return { ref: r[0], received: r[1], name: r[2], dob: r[3], age: r[4], address: r[5], category: r[6], student: r[7] === 'Yes', education: r[8],
           whatsapp: r[9], phone: r[10], specialisation: r[11], lunch: r[12], fee: Number(r[13]) || 0, status: r[col('Payment checked')], note: r[col('Admin note')] };
       }) };
     }
 
     const i = rows.map(function (r) { return r[0]; }).indexOf(String(d.ref || ''));
-    if (i < 0 || !d.ref) return { ok: false, error: 'That registration is no longer in the Sheet. Press Refresh.' };
+    if (i < 0 || !d.ref) return { ok: false, error: 'That registration no longer exists. Refresh the list.' };
     if (d.action === 'pictures') {
       const pic = function (name) {
         const id = /[-\w]{25,}/.exec(rows[i][col(name)]);
@@ -141,7 +141,7 @@ function admin(d) {
       try {
         // Look the row up again: someone may have sorted the Sheet since.
         const refs = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues().map(function (r) { return r[0]; }), at = refs.indexOf(String(d.ref));
-        if (at < 0) return { ok: false, error: 'That registration is no longer in the Sheet. Press Refresh.' };
+        if (at < 0) return { ok: false, error: 'That registration no longer exists. Refresh the list.' };
         sh.getRange(at + 2, col('Payment checked') + 1, 1, 2).setValues([[d.status, plain(String(d.note || '').trim().slice(0, 300))]]);
         SpreadsheetApp.flush();
       } finally { lock.releaseLock(); }
@@ -150,7 +150,7 @@ function admin(d) {
     return { ok: false, error: 'Unknown request.' };
   } catch (err) {
     console.error(err);
-    return { ok: false, error: 'Google didn’t answer. Try again in a minute.' };
+    return { ok: false, error: 'The server didn’t answer. Try again in a minute.' };
   }
 }
 
