@@ -24,8 +24,8 @@ const CONFIG = {
   laterPerDay: 100,   // per day, if someone adds food later
 
   // Where to pay
-  upiId: "",
-  payeeName: "",
+  upiId: "8335055642@slc",
+  payeeName: "Mainak Sarkar",
 
   // Shown if someone gets stuck, e.g. "98xxxxxx10 (WhatsApp)"
   helpContact: "",
@@ -164,7 +164,7 @@ select.box{appearance:none;padding-right:34px;background:#fffaf0 url("data:image
 .drop .chg{position:absolute;bottom:12px;padding:8px 18px;border-radius:99px;background:#15213f;color:#fff;font-size:16px;pointer-events:none}
 .drop:not(.has) .chg,.drop:not(.has) img,.drop.has .ask{display:none}
 #photoDrop{width:min(100%,300px);aspect-ratio:4/5;transform:rotate(-2.5deg);border:10px solid #fffaf0;margin:6px auto}
-#payDrop{min-height:150px}#payDrop.has{min-height:230px}
+#pay .foot{position:static}#pay .fee{padding-block:8px}#payDrop{min-height:112px}#payDrop.has{min-height:230px}
 #payDrop img{object-fit:contain;padding:10px}
 
 /* fees */
@@ -174,9 +174,12 @@ select.box{appearance:none;padding-right:34px;background:#fffaf0 url("data:image
 .fee .sub{font-size:16px;padding-left:14px}.fee .sub dd{font-weight:500}
 .fee .sum{border-top:2px dashed #b9ad97;margin-top:6px;padding-top:10px;font-size:20px;font-weight:700}
 .fee .sum dt{font-weight:700}
-.upi{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.upi b{font-size:21px;overflow-wrap:anywhere;flex:1 1 200px}
-.upi button,.upi a{min-height:46px;padding:9px 20px;border-radius:99px;background:#fffaf0;color:#15213f;font-weight:700;text-decoration:none}
+.upi{display:flex;flex-wrap:wrap;gap:9px}
+.upi .to{flex:1 1 100%;display:flex;align-items:center;gap:16px;background:#fff;color:#15213f;border-radius:22px;padding:12px;box-shadow:0 5px 0 rgb(0 0 0/.16)}
+.upi svg{width:clamp(128px,38vw,168px);flex:none}
+.upi .to p{font-size:17px;line-height:1.3}.upi strong{font-size:22px}.upi .to b{display:block;font-size:21px;font-weight:700;margin-top:2px}.upi .to span{font-weight:500;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.upi button,.upi a{flex:1 1 auto;display:grid;place-items:center;min-height:46px;padding:8px 16px;border-radius:99px;background:#f2cf22;color:#15213f;font-weight:700;font-size:16px;text-decoration:none}
+.upi .hint{flex:1 1 100%;font-size:15px;line-height:1.35}
 
 /* cover */
 #gate .in,#cover .in{padding-top:12px;gap:10px;align-content:space-evenly;grid-template-rows:none}
@@ -200,7 +203,7 @@ select.box{appearance:none;padding-right:34px;background:#fffaf0 url("data:image
 #about{position:relative;overflow:hidden;margin:0 -20px -22px;background:var(--field);color:var(--fink);padding:34px 22px 44px;font-size:18px}
 #about h2{font-size:34px;margin-bottom:12px}#about p+p{margin-top:12px}
 #about>svg{position:absolute;right:-34px;top:-10px;width:130px;transform:rotate(25deg)}
-@media(max-width:859px){:is(#study,#topic,#check,#pay) .foot{bottom:0;margin:0 -20px -14px;padding:32px 20px 12px;background:linear-gradient(transparent,var(--bg) 30px)}}
+@media(max-width:859px){:is(#study,#topic,#check) .foot{bottom:0;margin:0 -20px -14px;padding:32px 20px 12px;background:linear-gradient(transparent,var(--bg) 30px)}}
 #cover .next{background:#f2cf22;color:#15213f}#cover[data-t=Toddler] .next{background:#0b4f14;color:#fff}
 #cover{--field:#0b4f14;--fink:#fff6df}#cover[data-t=Toddler]{--field:#f2cf22;--fink:#2b0f00}
 #cover .in{gap:0}#cover .lock{width:min(100%,35vh);margin-top:8px}#cover .org img{width:100px}
@@ -387,7 +390,7 @@ select.box{appearance:none;padding-right:34px;background:#fffaf0 url("data:image
 </form></section>
 
 <section id="pay"><form class="in" novalidate>
-  <div><h2 tabindex="-1">Pay, then show us the proof</h2><p class="lead">Take a screenshot of your payment and add it here.</p></div>
+  <div><h2 tabindex="-1">Pay, then show us the proof</h2><p class="lead">Use any UPI app, take a screenshot of the payment, and add it below.</p></div>
   <div class="fields"><dl class="fee" id="fee2"></dl><div class="upi" id="upi"></div>
     <label class="drop" id="payDrop"><input type="file" id="fPay" accept="image/jpeg,image/png,image/webp"><img alt="Your payment screenshot"><span class="ask">Add payment screenshot<small>JPG or PNG</small></span><span class="chg">Change screenshot</span></label></div>
 </form></section>
@@ -594,6 +597,9 @@ document.querySelector("main").addEventListener("input",e=>{
 /* a second tap on the chosen lunch answer clears it, as the question is optional */
 $("foods").addEventListener("click",e=>{const i=e.target;if(i.name!=="food")return;if(i.dataset.on){i.checked=false;A.food="";keep()}document.querySelectorAll("#foods input").forEach(q=>q.dataset.on=q.checked?"1":"")});
 
+/* the payee's own UPI QR. It is tied to this one ID: change upiId in CONFIG and the QR hides itself, so it can never pay the wrong person */
+const QR={id:"8335055642@slc",size:33,d:"M0 0h7v1h-7zM8 0h3v1h-3zM15 0h1v1h-1zM17 0h1v1h-1zM19 0h1v1h-1zM22 0h3v1h-3zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h2v1h-2zM17 1h1v1h-1zM22 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM10 2h2v1h-2zM16 2h5v1h-5zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM15 3h2v1h-2zM20 3h5v1h-5zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h5v1h-5zM14 4h2v1h-2zM18 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM20 5h2v1h-2zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM9 7h5v1h-5zM16 7h1v1h-1zM18 7h1v1h-1zM21 7h1v1h-1zM24 7h1v1h-1zM1 8h7v1h-7zM9 8h3v1h-3zM13 8h3v1h-3zM17 8h2v1h-2zM20 8h1v1h-1zM27 8h2v1h-2zM32 8h1v1h-1zM0 9h1v1h-1zM10 9h1v1h-1zM15 9h2v1h-2zM19 9h1v1h-1zM21 9h4v1h-4zM26 9h1v1h-1zM30 9h1v1h-1zM32 9h1v1h-1zM0 10h3v1h-3zM5 10h3v1h-3zM10 10h1v1h-1zM12 10h1v1h-1zM15 10h1v1h-1zM18 10h1v1h-1zM20 10h2v1h-2zM25 10h1v1h-1zM27 10h1v1h-1zM30 10h2v1h-2zM1 11h4v1h-4zM7 11h6v1h-6zM15 11h2v1h-2zM20 11h3v1h-3zM24 11h1v1h-1zM27 11h1v1h-1zM29 11h4v1h-4zM2 12h2v1h-2zM6 12h2v1h-2zM9 12h1v1h-1zM14 12h2v1h-2zM18 12h1v1h-1zM21 12h1v1h-1zM24 12h2v1h-2zM27 12h2v1h-2zM0 13h3v1h-3zM4 13h1v1h-1zM7 13h1v1h-1zM10 13h4v1h-4zM15 13h2v1h-2zM20 13h3v1h-3zM24 13h1v1h-1zM26 13h1v1h-1zM29 13h1v1h-1zM31 13h2v1h-2zM4 14h4v1h-4zM9 14h5v1h-5zM17 14h3v1h-3zM24 14h1v1h-1zM28 14h1v1h-1zM30 14h2v1h-2zM0 15h2v1h-2zM3 15h2v1h-2zM8 15h2v1h-2zM11 15h3v1h-3zM15 15h3v1h-3zM19 15h7v1h-7zM28 15h4v1h-4zM1 16h2v1h-2zM4 16h1v1h-1zM6 16h2v1h-2zM9 16h1v1h-1zM15 16h1v1h-1zM19 16h2v1h-2zM24 16h2v1h-2zM28 16h1v1h-1zM31 16h1v1h-1zM0 17h2v1h-2zM4 17h1v1h-1zM8 17h1v1h-1zM10 17h6v1h-6zM18 17h2v1h-2zM22 17h2v1h-2zM25 17h2v1h-2zM31 17h2v1h-2zM5 18h3v1h-3zM9 18h1v1h-1zM11 18h1v1h-1zM14 18h2v1h-2zM17 18h2v1h-2zM20 18h1v1h-1zM22 18h1v1h-1zM24 18h2v1h-2zM28 18h4v1h-4zM1 19h1v1h-1zM7 19h1v1h-1zM11 19h2v1h-2zM14 19h3v1h-3zM20 19h1v1h-1zM24 19h2v1h-2zM28 19h1v1h-1zM30 19h1v1h-1zM0 20h4v1h-4zM5 20h2v1h-2zM9 20h1v1h-1zM11 20h1v1h-1zM17 20h1v1h-1zM20 20h3v1h-3zM27 20h3v1h-3zM0 21h2v1h-2zM8 21h4v1h-4zM16 21h3v1h-3zM21 21h1v1h-1zM23 21h4v1h-4zM30 21h3v1h-3zM0 22h1v1h-1zM6 22h2v1h-2zM9 22h1v1h-1zM11 22h1v1h-1zM13 22h6v1h-6zM20 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM29 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM2 23h2v1h-2zM5 23h1v1h-1zM7 23h3v1h-3zM11 23h3v1h-3zM15 23h2v1h-2zM18 23h1v1h-1zM21 23h2v1h-2zM24 23h2v1h-2zM28 23h1v1h-1zM30 23h3v1h-3zM0 24h1v1h-1zM2 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h2v1h-2zM14 24h2v1h-2zM20 24h1v1h-1zM24 24h5v1h-5zM8 25h1v1h-1zM10 25h4v1h-4zM17 25h3v1h-3zM21 25h4v1h-4zM28 25h1v1h-1zM0 26h7v1h-7zM8 26h2v1h-2zM12 26h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM21 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h1v1h-1zM31 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h2v1h-2zM12 27h1v1h-1zM14 27h1v1h-1zM17 27h1v1h-1zM21 27h4v1h-4zM28 27h1v1h-1zM30 27h1v1h-1zM32 27h1v1h-1zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM17 28h2v1h-2zM21 28h1v1h-1zM24 28h5v1h-5zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h3v1h-3zM13 29h2v1h-2zM17 29h1v1h-1zM20 29h4v1h-4zM27 29h4v1h-4zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h2v1h-2zM14 30h3v1h-3zM19 30h1v1h-1zM21 30h3v1h-3zM25 30h3v1h-3zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h2v1h-2zM12 31h1v1h-1zM14 31h1v1h-1zM18 31h6v1h-6zM25 31h2v1h-2zM28 31h3v1h-3zM0 32h7v1h-7zM10 32h3v1h-3zM14 32h2v1h-2zM17 32h1v1h-1zM19 32h2v1h-2zM24 32h2v1h-2zM28 32h1v1h-1zM31 32h1v1h-1z"};
+
 /* ── fees ── */
 const mine=type=>CONFIG.categories.filter(c=>(c.id==="Toddler")===(type==="Toddler"));
 const choose=type=>{
@@ -621,9 +627,19 @@ const fees=()=>{
     [["two","Lunch for 2 days","Both days covered"],["one","Lunch for 1 day","Just the one day"],["none","No food","Registration only"]].map(([v,a,b],i)=>card3("food","food"+i,v,a,b,"<i>you pay</i>"+rs(price(c,v)),A.food===v)).join(""));
   document.querySelectorAll("#foods input").forEach(q=>q.dataset.on=q.checked?"1":"");
   $("fee2").innerHTML=row(c.title,rs(inc?total:c.noFood))+(inc?row("Lunch, 2 days","Included"):total>c.noFood?row(A.food==="two"?"Lunch, 2 days":"Lunch, 1 day",rs(total-c.noFood)):row("Lunch","Not added"))+row("To pay",rs(total),"sum");
-  $("upi").innerHTML=CONFIG.upiId?`<b>${esc(CONFIG.upiId)}</b><button type="button" id="copy">Copy UPI ID</button>${matchMedia("(pointer:coarse)").matches?`<a href="upi://pay?pa=${encodeURIComponent(CONFIG.upiId)}&pn=${encodeURIComponent(CONFIG.payeeName)}&cu=INR&am=${total}">Open UPI app</a>`:""}`:"<p>Payment details will appear here.</p>";
+  const U=CONFIG.upiId,qr=U===QR.id,b=(id,s)=>`<button type="button" id="${id}">${s}</button>`;
+  $("upi").innerHTML=U?`<div class="to">${qr?`<svg viewBox="-2 -2 ${QR.size+4} ${QR.size+4}" role="img" aria-label="UPI QR code for ${esc(CONFIG.payeeName)}"><path d="${QR.d}" fill="#000"/></svg>`:""}<p>Pay <strong>${rs(total)}</strong> to<b>${esc(CONFIG.payeeName)}</b><span>${esc(U)}</span></p></div>
+    ${b("copy","Copy UPI ID")}${qr?b("saveQr","Save QR"):""}${matchMedia("(pointer:coarse)").matches?`<a href="upi://pay?pa=${encodeURIComponent(U).replace("%40","@")}&pn=${encodeURIComponent(CONFIG.payeeName)}&am=${total}&cu=INR">Open UPI app</a>`:""}<p class="hint" id="upiNote" aria-live="polite">${matchMedia("(pointer:coarse)").matches?"Paying from this phone? Copy the UPI ID, or save the QR and open it in your UPI app.":"Scan the QR with any UPI app on your phone."}</p>`:"<p>Payment details will appear here.</p>";
 };
-$("upi").onclick=async e=>{if(e.target.id!=="copy")return;try{await navigator.clipboard.writeText(CONFIG.upiId);e.target.textContent="Copied"}catch{e.target.textContent="Press and hold the ID to copy"}};
+$("upi").onclick=async e=>{
+  if(e.target.id==="copy")try{await navigator.clipboard.writeText(CONFIG.upiId);e.target.textContent="Copied"}catch{$("upiNote").textContent="Press and hold the UPI ID to copy it."}
+  if(e.target.id==="saveQr")keepPic(async()=>{
+    const c=document.createElement("canvas"),k=Math.floor(680/QR.size),o=(900-QR.size*k)/2;c.width=900;c.height=1160;const x=c.getContext("2d");
+    x.fillStyle="#fff";x.fillRect(0,0,900,1160);x.fillStyle="#000";x.textAlign="center";x.font="700 44px Jost,sans-serif";x.fillText("SPL Season 4 registration",450,90);
+    x.save();x.translate(o,150);x.scale(k,k);x.fill(new Path2D(QR.d));x.restore();
+    const y=150+QR.size*k;x.font="700 54px Jost,sans-serif";x.fillText(CONFIG.payeeName,450,y+100,840);x.font="500 40px Jost,sans-serif";x.fillText(CONFIG.upiId,450,y+160,840);x.font="700 54px Jost,sans-serif";x.fillText("To pay "+rs(price(cat(),A.food)),450,y+240);return c;
+  },"spl-season-4-payment-qr.png","upiNote");
+};
 
 /* ── pictures: shrunk on the phone before sending ── */
 const pic=(box,src)=>{$(box).classList.toggle("has",!!src);const i=$(box).querySelector("img");src?i.src=src:i.removeAttribute("src")};
@@ -717,13 +733,14 @@ const send=async()=>{
   if(ref)finish(ref);
   else{er.textContent=(why||"It didn’t go through. Check your internet and press send again.")+" Your answers are still here."+(CONFIG.helpContact?` Need help? ${CONFIG.helpContact}`:"");er.scrollIntoView({block:"nearest"})}
 };
-$("save").onclick=async()=>{
+const keepPic=async(make,name,note)=>{
   try{
-    const blob=await new Promise(async(y,n)=>{try{(await card()).toBlob(y,"image/png")}catch(e){n(e)}}),f=new File([blob],"spl-season-4-card.png",{type:"image/png"});
+    const c=await make(),blob=await new Promise(y=>c.toBlob(y,"image/png")),f=new File([blob],name,{type:"image/png"});
     if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}
-    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);$("saveNote").textContent="Saved to your downloads.";
-  }catch(e){if(e.name!=="AbortError")$("saveNote").textContent="Couldn’t save it here. Press and hold the card to save it."}
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);$(note).textContent="Saved to your downloads.";
+  }catch(e){if(e.name!=="AbortError")$(note).textContent="Couldn’t save it here. Take a screenshot instead."}
 };
+$("save").onclick=()=>keepPic(card,"spl-season-4-card.png","saveNote");
 const restart=()=>{const type=A.type;try{localStorage.removeItem(KEY)}catch{};A=blank();sent=false;choose(type)};
 $("again").onclick=()=>{restart();go("gate")};
 $("start").onclick=()=>go(ASK[A.name?reach():0]);

@@ -4,7 +4,7 @@
 
 ## 1. Fill in your details
 
-Open `index.html` and edit the `CONFIG` block near the top: `upiId`, `payeeName`, `helpContact`. The fees, the date-of-birth rule for each page (`ageRules`), specialisations and classes are there too. **Set the Toddler cut-off date** in `ageRules`. If you change a fee or an age rule, change it at the top of `apps-script/Code.gs` as well.
+Open `index.html` and edit the `CONFIG` block near the top: `upiId`, `payeeName`, `helpContact`. The payment QR belongs to the current `upiId` only; if you change the ID, the QR disappears until a new one is made. The fees, the date-of-birth rule for each page (`ageRules`), specialisations and classes are there too. **Set the Toddler cut-off date** in `ageRules`. If you change a fee or an age rule, change it at the top of `apps-script/Code.gs` as well.
 
 ## 2. Connect a Google Sheet
 
