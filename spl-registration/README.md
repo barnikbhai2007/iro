@@ -23,7 +23,7 @@ If you change `Code.gs` later, use **Deploy > Manage deployments > Edit > New ve
 
 Open `admin.html` and sign in with the admin password. You can see each person's details, photo and payment screenshot, mark a payment **Verified** or **Problem**, add a note, message them on WhatsApp, and download the list for Excel. Marks and notes are saved in the Sheet.
 
-You stay signed in for six hours of use, or until you close the tab. Lost the password, or someone who had it has left? Run `newAdminPassword` in Apps Script: it shows a new one, stops the old one and signs everyone out.
+Sign-in lasts six hours, or until you close the tab. Lost the password, or someone who had it has left? Run `newAdminPassword` in Apps Script: it shows a new one, stops the old one and signs everyone out.
 
 ## 4. Put it online
 
