@@ -169,6 +169,8 @@ select.box{appearance:none;padding-right:34px;background:#fffaf0 url("data:image
 .way span{flex:1}.ic{flex:none;width:46px;height:46px}.ic svg{display:block;width:100%;height:100%}
 .ic.wa{border-radius:13px;background:#25d366;padding:9px}
 .ic.lamp{border-radius:13px;background:var(--lamp) center/100%;box-shadow:inset 0 0 0 1.5px rgb(229 184 75/.45),0 2px 6px rgb(0 0 0/.25)}.way.big .ic{width:62px;height:62px;border-radius:17px}
+.way.still{pointer-events:none}.way.still::after{display:none}.way.still b{overflow-wrap:anywhere}
+#dots [hidden]{display:none}
 .way.big{background:#f2cf22;padding:16px}.way.big b{font:700 24px/1.1 Laila,Georgia,serif;margin-bottom:4px}
 #play .in{grid-template-rows:1fr auto;grid-template-columns:minmax(0,1fr);max-width:760px}
 #play .foot,#links .foot{position:static;justify-items:center;grid-column:auto}
@@ -378,6 +380,14 @@ select.box{appearance:none;padding-right:34px;background:#fffaf0 url("data:image
   <div class="fields"><div><label for="fEmail">Email</label><input class="box" id="fEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="you@gmail.com" enterkeyhint="next"></div></div>
 </form></section>
 
+<section id="you"><form class="in" novalidate>
+  <div><h2 tabindex="-1" id="youT"></h2><p class="lead" id="youL"></p></div>
+  <div class="fields"><div class="way still"><i class="ic lamp"></i><span><b id="youE"></b><small>Shastrarth account</small></span></div>
+    <input id="fUserHint2" type="email" autocomplete="username" hidden>
+    <div id="youPw" hidden><label for="fPw2">Password</label><div class="box tel"><input id="fPw2" type="password" autocomplete="current-password" maxlength="200" enterkeyhint="next"><button type="button" class="link" id="see2">Show</button></div></div>
+    <div class="row"><button type="button" class="link" id="notMe">No, use another email</button><button type="button" class="link" id="forgot" hidden>Forgot it? Email me a code</button></div></div>
+</form></section>
+
 <section id="code"><form class="in" novalidate>
   <div><h2 tabindex="-1">Check your inbox</h2><p class="lead">We sent a code to <b id="codeTo"></b>. It comes from Shastrarth. Look in spam too.</p></div>
   <div class="fields"><div><label for="fCode">6-digit code</label><input class="box code" id="fCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000" enterkeyhint="next"></div>
@@ -385,7 +395,7 @@ select.box{appearance:none;padding-right:34px;background:#fffaf0 url("data:image
 </form></section>
 
 <section id="pass"><form class="in" novalidate>
-  <div><h2 tabindex="-1">Choose a password</h2><p class="lead">You’ll use this email and password in the Shastrarth app.</p></div>
+  <div><h2 tabindex="-1" id="passT"></h2><p class="lead">You’ll use this email and password in the Shastrarth app.</p></div>
   <div class="fields"><input id="fUserHint" type="email" autocomplete="username" hidden><div><label for="fPw">Password</label><div class="box tel"><input id="fPw" type="password" autocomplete="new-password" maxlength="200" enterkeyhint="next"><button type="button" class="link" id="see">Show</button></div></div><p id="pwTip">At least 8 characters, with letters as well as numbers.</p></div>
 </form></section>
 
@@ -488,6 +498,7 @@ const LIVE=!!CONFIG.endpoint;
 const LOOK={
  cover:{bg:"#f8f2f2",ink:"#15213f",r:["#f3d420","#83a01a","#046604"],m:["#f8f2f2","#f8f2f2"]},
  email:{bg:"#15213f",ink:"#fff6df",r:["#1c5f2c","#1f7530","#9fdc22"],m:["#f2cf22","#ea6a12"],p:[[230,860,.4,.94,2.2,32],[1,.72,170,60]],w:[[230,860,.22,.93,1.4,30],[.97,.95,260,60]]},
+ you:  {bg:"#f2cf22",ink:"#17340a",r:["#f9b321","#f39a1c","#3d7d0c"],m:["#e85d0c","#ffd9a0"],p:[[376,700,.62,.85,2,34],[.16,.9,180,200]],w:[[340,790,.16,.86,1.5,34],[.95,.14,230,190]]},
  code: {bg:"#e2500f",ink:"#2b0f00",r:["#f07a1a","#f58f1c","#f2cf22"],m:["#0b4f14","#f2cf22"],p:[[300,800,.45,.9,2,34],[.97,.98,190,-30]],w:[[290,760,.2,.84,1.5,32],[.96,.95,260,-30]]},
  pass: {bg:"#96b821",ink:"#0d2608",r:["#c3d63c","#e3d62c","#1f6b1a"],m:["#fff1cf","#ea6a12"],p:[[300,637,.5,.8,2.1,36],[.04,.95,190,-30]],w:[[300,660,.2,.8,1.5,34],[.95,.95,280,-20]]},
  name: {bg:"#0b4f14",ink:"#fff6df",r:["#2a6b14","#3a7a0d","#f3d420"],m:["#ea6a12","#f7b53a"],p:[[300,800,.5,.83,2.3,34],[.98,.6,190,20]],w:[[290,700,.2,.8,1.5,30],[.96,.2,260,30]]},
@@ -507,11 +518,11 @@ const LOOK={
 };
 LOOK.gate=LOOK.cover;
 /* the Toddler page has no category question: its category is already known */
-const ACCOUNT=["email","code","pass"];   /* General + Student only: they also get a Shastrarth account */
+const ACCOUNT=["email","you","code","pass"];   /* General + Student only: they also get a Shastrarth account */
 const ALL=[...ACCOUNT,"name","dob","home","cat","study","phone","topic","photo","food","pay","check"];let ASK=ALL;
 
 /* ── saved answers (this phone only, so paying in another app loses nothing) ── */
-const KEY="spl4-draft", blank=()=>({id:(crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2)),step:"gate",type:"",email:"",okEmail:"",hasPass:false,username:"",want:"",name:"",d:"",m:"",y:"",home:"",cat:"",kind:"",edu:"",eduOther:"",wa:"",same:true,call:"",topics:[],topicOther:"",photo:"",food:"",pay:""});
+const KEY="spl4-draft", blank=()=>({id:(crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2)),step:"gate",type:"",email:"",okEmail:"",known:false,forgot:false,hasPass:false,username:"",want:"",name:"",d:"",m:"",y:"",home:"",cat:"",kind:"",edu:"",eduOther:"",wa:"",same:true,call:"",topics:[],topicOther:"",photo:"",food:"",pay:""});
 let A=blank(), cur="gate", busy=false, sent=false, cardURL="";
 try{A=Object.assign(A,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch{}
 if(!["none","one","two"].includes(A.food))A.food="";
@@ -545,6 +556,7 @@ const verified=()=>!!A.okEmail&&A.okEmail===A.email;
 const nameBad=()=>A.name.trim().length<2&&["Please write your full name.","fName"];
 const CHECK={
  email:()=>!/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(A.email)&&["Please write your email address.","fEmail"],
+ you:()=>A.known&&!A.forgot&&!verified()&&["Enter your Shastrarth password.","fPw2"],
  code:()=>!verified()&&["Enter the code from the email.","fCode"],
  pass:()=>!A.hasPass&&["Choose a password.","fPw"],
  name:()=>nameBad()||A.type==="General"&&!A.username&&["Choose a username.","fUser"],
@@ -562,12 +574,13 @@ const CHECK={
 /* what must be right before the button may ask the server */
 const PRE={
  code:()=>!/^\d{6}$/.test(digits6())&&["The code has 6 digits.","fCode"],
+ you:()=>!$("fPw2").value&&["Enter your Shastrarth password.","fPw2"],
  pass:()=>{const v=$("fPw").value;return v.length<8?["Use at least 8 characters.","fPw"]:/^\d+$/.test(v)&&["Use letters as well as numbers.","fPw"]},
  name:()=>nameBad()||A.type==="General"&&!A.username&&!/^[a-z0-9_]{3,20}$/.test(A.want)&&["Username: 3 to 20 small letters, numbers or _.","fUser"]
 };
 const digits6=()=>$("fCode").value.replace(/\D/g,"");
 /* a confirmed email and a saved password are not asked for twice */
-const passed=s=>s==="code"?verified():s==="pass"&&verified()&&A.hasPass;
+const passed=s=>s==="you"?!A.known||verified():s==="code"?verified():s==="pass"&&verified()&&A.hasPass;
 const reach=()=>{const i=ASK.findIndex(s=>CHECK[s]());return i<0?ASK.length-1:i};
 
 /* ── moving between steps ── */
@@ -611,14 +624,15 @@ const go=(to,how="push")=>{
   document.querySelectorAll("#"+to+" .err").forEach(e=>e.textContent="");
   if(to==="check"||to==="done")summary();
   if(to==="code")$("codeTo").textContent=A.email;
-  if(to==="pass")$("fUserHint").value=A.email;
+  if(to==="you"){isMe=false;youDraw()}
+  if(to==="pass"){$("fUserHint").value=A.email;$("passT").textContent=A.forgot?"Choose a new password":"Choose a password"}
   if(to==="name")nameDraw();
   if(to==="links")linksDraw();
   if(to==="play")play();
   fees();
   if(how==="push")link("pushState",to);
   if(to==="cover")mode();
-  if(was!==to)setTimeout(()=>{if(cur!==to)return;const s=$(to),f=matchMedia("(pointer:fine)").matches&&to!=="topic"&&s.querySelector("input.box,select.box,textarea.box,.tel input");(f&&!f.value?f:s.querySelector("h2")||$(to==="play"?"playBack":"start")).focus({preventScroll:true})},450);
+  if(was!==to)setTimeout(()=>{if(cur!==to)return;const s=$(to),f=matchMedia("(pointer:fine)").matches&&to!=="topic"&&to!=="you"&&s.querySelector("input.box,select.box,textarea.box,.tel input");(f&&!f.value?f:s.querySelector("h2")||$(to==="play"?"playBack":"start")).focus({preventScroll:true})},450);
 };
 /* each page has its own link: …#toddler and …#general */
 const link=(how,to)=>{const h=to==="gate"?location.pathname+location.search:"#"+A.type.toLowerCase();try{history[how]({s:to,t:A.type},"",h)}catch{try{history[how]({s:to,t:A.type},"")}catch{}}};
@@ -640,6 +654,7 @@ const ask=async(action,more={},ms=30000)=>{
 const S3=[["In cricket, how many balls make up one over?","Six","Cricket","Laws have varied: overs of 4, 5 and 8 balls have all been used in Tests."],["Howrah Bridge is officially named after which Nobel laureate?","Rabindranath Tagore","Bengal and Kolkata","It was renamed Rabindra Setu in 1965."],["Which metal has the chemical symbol Au?","Gold","Science","From aurum, the Latin word for gold."]];let sn=0,sp=0;
 const pretend=async(a,d)=>{
   await new Promise(r=>setTimeout(r,250));
+  if(a==="email")return{known:!d.code&&/^old/.test(d.email)};if(a==="sign-in")return{hasPassword:true,username:"old_player"};
   if(a==="code")return{hasPassword:false,username:""};if(a==="username-free")return{free:true};if(a==="username")return{username:d.username};
   if(a==="question")return sn>2?{over:true,total:3,points:sp}:{n:sn+1,total:3,points:sp,question:{id:sn,text:S3[sn][0],topic:S3[sn][2]}};
   if(a==="answer"){const q=S3[sn],g=d.answer.toLowerCase().trim(),ok=!!g&&(q[1].toLowerCase().includes(g)||g.includes(q[1].toLowerCase())||g==="6"&&!sn);sn++;sp+=ok?10:0;return{n:sn,total:3,points:ok?10:0,fraction:+ok,reason:"",answer:q[1],funda:q[3]}}
@@ -647,18 +662,23 @@ const pretend=async(a,d)=>{
 };
 const say=(m,f)=>{const e=$(cur).querySelector(".err");if(!e)return;e.textContent="";requestAnimationFrame(()=>{e.textContent=m;e.scrollIntoView({block:"nearest"})});$(f)?.focus()};
 const reverify=()=>{A.okEmail="";A.back=true;busy=false;go("email");say("Please confirm your email once more. Your other answers are still here.")};
+const signedIn=r=>{
+  A.okEmail=A.email;A.hasPass=!!r.hasPassword&&!A.forgot;A.username=r.username||"";$("fCode").value=$("fPw2").value="";keep();
+  if(r.registered&&!A.forgot){remember(r.registered.ref,r.registered.name);return"links"}
+};
 const DO={
-  email:async()=>{if(!verified()){await ask("email",{email:A.email});sentAt=Date.now();$("fCode").value=""}},
-  code:async()=>{
-    const r=await ask("code",{email:A.email,code:digits6()});
-    A.okEmail=A.email;A.hasPass=!!r.hasPassword;A.username=r.username||"";$("fCode").value="";keep();
-    if(r.registered){remember(r.registered.ref,r.registered.name);return"links"}
+  email:async()=>{if(!verified()){const r=await ask("email",{email:A.email});A.known=!!r.known;A.forgot=false;keep();if(!r.known){sentAt=Date.now();$("fCode").value=""}}},
+  you:async()=>{const r=await ask("sign-in",{email:A.email,password:$("fPw2").value});A.forgot=false;return signedIn(r)},
+  code:async()=>signedIn(await ask("code",{email:A.email,code:digits6()})),
+  pass:async()=>{
+    await ask("password",{password:$("fPw").value});A.hasPass=true;A.forgot=false;$("fPw").value="";keep();
+    const r=await ask("me").catch(()=>({}));if(r.registered){remember(r.registered.ref,r.registered.name);return"links"}
   },
-  pass:async()=>{await ask("password",{password:$("fPw").value});A.hasPass=true;$("fPw").value="";keep()},
   name:async()=>{if(A.type==="General"&&!A.username){A.username=(await ask("username",{username:A.want,name:A.name.trim()})).username;keep()}}
 };
 const next=async()=>{
   if(busy)return;
+  if(cur==="you"&&!isMe){isMe=true;youDraw();$("fPw2").focus();return}
   const bad=(PRE[cur]||CHECK[cur])?.();
   if(bad)return say(...bad);
   if(DO[cur]){
@@ -733,9 +753,16 @@ document.querySelector("main").addEventListener("input",e=>{
 /* ── email code, password, username ── */
 let sentAt=0,freeT;
 setInterval(()=>{const s=Math.ceil((sentAt+60000-Date.now())/1000),b=$("again6");b.disabled=s>0;b.textContent=s>0?`Send again in ${s} s`:"Send again"},500);
-$("again6").onclick=async()=>{if(busy)return;busy=true;try{const r=await ask("email",{email:A.email});sentAt=Date.now();say(r.wait?"A code is already on its way. Please wait a minute.":"A new code is on its way.","fCode")}catch(x){say(x.message)}busy=false};
-$("other").onclick=()=>{A.okEmail="";go("email")};
-$("see").onclick=()=>{const p=$("fPw"),on=p.type==="password";p.type=on?"text":"password";$("see").textContent=on?"Hide":"Show";p.focus()};
+$("again6").onclick=async()=>{if(busy)return;busy=true;try{const r=await ask("email",{email:A.email,code:1});sentAt=Date.now();say(r.wait?"A code is already on its way. Please wait a minute.":"A new code is on its way.","fCode")}catch(x){say(x.message)}busy=false};
+$("other").onclick=$("notMe").onclick=()=>{A.okEmail="";A.known=A.forgot=false;$("fPw2").value="";go("email")};
+[["see","fPw"],["see2","fPw2"]].forEach(([b,f])=>$(b).onclick=()=>{const p=$(f),on=p.type==="password";p.type=on?"text":"password";$(b).textContent=on?"Hide":"Show";p.focus()});
+let isMe=false;
+const youDraw=()=>{
+  $("youT").textContent=isMe?"Welcome back!":"Is this you?";$("youL").textContent=isMe?"Enter your Shastrarth password to carry on.":"This email already has a Shastrarth account.";
+  $("youE").textContent=$("fUserHint2").value=A.email;$("youPw").hidden=$("forgot").hidden=!isMe;$("notMe").textContent=isMe?"Not you?":"No, use another email";
+  $("youNext").textContent=isMe?"Sign in":"Yes, that’s me";$("you").querySelector(".err").textContent="";
+};
+$("forgot").onclick=async()=>{if(busy)return;busy=true;let e;try{await ask("email",{email:A.email,code:1});sentAt=Date.now()}catch(x){e=x}busy=false;if(e)return say(e.message);A.forgot=true;$("fPw2").value="";keep();go("code")};
 const TIP=$("userTip").textContent;
 const free=()=>{const v=$("fUser").value,t=$("userTip");clearTimeout(freeT);t.dataset.ok="";t.textContent=TIP;if(v.length<3)return;
   freeT=setTimeout(async()=>{try{const r=await ask("username-free",{username:v});if($("fUser").value!==v)return;t.dataset.ok=r.free?1:"";t.textContent=r.free?`@${v} is free`:/taken/i.test(r.reason)?`@${v} is taken. Try another.`:r.reason||TIP}catch{}},400)};
@@ -752,7 +779,7 @@ const mine=type=>CONFIG.categories.filter(c=>(c.id==="Toddler")===(type==="Toddl
 const choose=type=>{
   if(A.type!==type){const moved=!!A.type;A.type=type;A.cat=type==="Toddler"?"Toddler":"";if(moved)A.food=A.pay=""}   /* other page, other fee: ask for lunch and payment again */
   ASK=type==="Toddler"?ALL.filter(s=>s!=="cat"&&!ACCOUNT.includes(s)):ALL;
-  $("dots").innerHTML=ASK.map((s,i)=>`<button aria-label="Step ${i+1} of ${ASK.length}"></button>`).join("");
+  const seen=ASK.filter(s=>s!=="you");$("dots").innerHTML=ASK.map(s=>s==="you"?"<button hidden></button>":`<button aria-label="Step ${seen.indexOf(s)+1} of ${seen.length}"></button>`).join("");
   $("feeT").textContent=`${CONFIG.ageRules[type].label} fees`;
   $("swap").textContent=type==="Toddler"?"Go to General + Student instead":"Go to Toddler instead";
   $("fee0").innerHTML=`<thead><tr><th scope="col">Category</th><th scope="col">Without food</th><th scope="col">With lunch, 2\u00a0days</th></tr></thead><tbody>${mine(type).map(c=>`<tr><th scope="row">${esc(c.title)}<small>${esc(c.who)}</small></th>${c.noFood==null?`<td colspan="2">${rs(c.twoDays)}<small>Lunch included</small></td>`:`<td>${rs(c.noFood)}</td><td>${rs(c.twoDays)}</td>`}</tr>`).join("")}</tbody>`;
@@ -890,7 +917,7 @@ const keepPic=async(make,name,note)=>{
   }catch(e){if(e.name!=="AbortError")$(note).textContent="Couldn’t save it here. Take a screenshot instead."}
 };
 $("save").onclick=()=>keepPic(card,"spl-season-4-card.png","saveNote");
-const restart=()=>{const type=A.type;$("fPw").value=$("fCode").value="";try{localStorage.removeItem(KEY)}catch{};A=blank();sent=false;choose(type)};
+const restart=()=>{const type=A.type;$("fPw").value=$("fPw2").value=$("fCode").value="";try{localStorage.removeItem(KEY)}catch{};A=blank();sent=false;choose(type)};
 $("again").onclick=$("again2").onclick=()=>{ask("leave").catch(()=>{});SEEN=null;try{localStorage.removeItem(DONE)}catch{};restart();go("gate")};
 $("onward").onclick=()=>go("links");
 

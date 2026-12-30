@@ -37,6 +37,8 @@ To update later, copy the new files over and run the same command again. All reg
 
 General + Student players confirm their email with a code, then choose a password and username. That makes a normal Shastrarth account, so the same details work in the app. Toddler players skip this.
 
+If the email already has a Shastrarth account, the page shows it, asks "Is this you?" and takes the existing password. "Forgot it?" sends a code and lets them choose a new password, which also changes it in the app.
+
 - The codes are sent by Shastrarth, so its email settings must work, and its own limits apply: by default 200 sign-up codes a day for new emails, and 40 new accounts a day from one network. For a busy day, raise `OTP_NEW_PER_DAY` and `SIGNUPS_PER_NETWORK` in Shastrarth's settings. Your email provider has a daily limit too.
 - If Shastrarth is down, General + Student players can't register until it is back.
 - One email can register one player.

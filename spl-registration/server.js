@@ -135,7 +135,7 @@ const shastrarth = async (url, who, body, ms = 20000) => {
   let r;
   try {
     r = await fetch(SHASTRARTH + url, { method: body ? 'POST' : 'GET', signal: AbortSignal.timeout(ms), body: body && JSON.stringify(body),
-      headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': who.ip, ...(who.token ? { Cookie: `sqr=${who.token}` } : {}) } });
+      headers: { 'Content-Type': 'application/json', ...(who.ip ? { 'X-Forwarded-For': who.ip } : {}), ...(who.token ? { Cookie: `sqr=${who.token}` } : {}) } });
   } catch (e) { console.error('Shastrarth did not answer:', url, e.name); nope('This isn’t working right now. Please try again in a minute.'); }
   const j = await r.json().catch(() => null);
   if (r.status === 401) throw Object.assign(Error('Please confirm your email once more.'), { friendly: true, reverify: true });
@@ -150,6 +150,8 @@ const known = u => { const e = byEmail(u.email); return { hasPassword: !!u.hasPa
 const PLAYER = {
   email: async (d, who) => {
     const email = text(d.email, 200).toLowerCase();
+    /* already a Shastrarth player: ask for their password instead of sending a code. Limited, so it can't be used to test lists of emails */
+    if (!d.code && !over(`known ${who.ip}`, 40, 10) && (await shastrarth('/api/spl/known', { ip: '' }, { email })).known) return { ok: true, known: true };
     try { await shastrarth('/api/auth/request', who, { email }); } catch (e) { if (/wait a minute/i.test(e.message)) return { ok: true, wait: true }; throw e; }
     return { ok: true };
   },
@@ -157,6 +159,11 @@ const PLAYER = {
     const email = text(d.email, 200).toLowerCase(); who.token = '';
     const { user } = await shastrarth('/api/auth/verify', who, { email, code: text(d.code, 12).replace(/\D/g, '') });
     return { ok: true, ...known({ ...user, email }) };
+  },
+  'sign-in': async (d, who) => {
+    const email = text(d.email, 200).toLowerCase(); who.token = '';
+    try { const { user } = await shastrarth('/api/auth/login', who, { email, password: String(d.password || '').slice(0, 201) }); return { ok: true, ...known({ ...user, email }) }; }
+    catch (e) { if (/^wrong email or password/i.test(e.message)) nope('That password isn’t right. Try again, or get a code by email.'); throw e; }
   },
   password: async (d, who) => { await shastrarth('/api/auth/password', who, { password: String(d.password || '').slice(0, 201) }); return { ok: true }; },
   'username-free': async (d, who) => { const r = await shastrarth(`/api/username/${encodeURIComponent(text(d.username, 30).toLowerCase() || '-')}`, who); return { ok: true, free: !!r.ok, reason: text(r.reason, 80) }; },
