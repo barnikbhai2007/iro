@@ -5,11 +5,14 @@
  *   DATA_DIR/entries/SPL4-001.json   one file per registration
  *   DATA_DIR/pictures/               photos and payment screenshots
  *   DATA_DIR/deleted/                what was deleted in the admin page, so it can be put back
+ * General + Student players get a Shastrarth account on the way (email code, password, username), through SHASTRARTH_URL.
+ * Passwords and codes are only passed on, never saved or logged here.
  * Needs only Node.js 18 or newer. Fees, ages and categories come from CONFIG in index.html.
  */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), vm = require('vm'), zlib = require('zlib');
 const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
 const PORT = Number(process.env.PORT || 8870), HOST = process.env.HOST || '127.0.0.1';
+const SHASTRARTH = (process.env.SHASTRARTH_URL || 'http://127.0.0.1:8765').replace(/\/$/, '');
 const DIR = { entries: path.join(DATA, 'entries'), pictures: path.join(DATA, 'pictures'), deleted: path.join(DATA, 'deleted') };
 const SECRET = path.join(DATA, 'admin.json');
 for (const d of Object.values(DIR)) fs.mkdirSync(d, { recursive: true, mode: 0o700 });
@@ -95,13 +98,24 @@ const check = d => {
 };
 const now = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Kolkata' }).slice(0, 16);
 
-const register = d => {
+const byEmail = email => [...entries.values()].find(e => email && e.email === email);
+const register = async (d, who) => {
   const { o, pics } = check(d);
-  for (const e of entries.values()) if (e.id === o.id) return { ok: true, ref: e.ref };   /* sent twice: same number, no second entry */
+  const again = () => [...entries.values()].find(e => e.id === o.id);                     /* sent twice: same number, no second entry */
+  if (again()) return { ok: true, ref: again().ref };
+  let account = {};
+  if (o.category !== 'Toddler') {
+    const { user } = await shastrarth('/api/me', who);
+    if (!user || !user.username) throw Object.assign(Error('Please confirm your email once more.'), { friendly: true, reverify: true });
+    account = { email: user.email, username: user.username };
+    if (again()) return { ok: true, ref: again().ref };
+    const e = byEmail(user.email);
+    if (e) nope(`${user.email} is already registered as ${e.ref}. Use another email for another player.`);
+  }
   if (entries.size >= 5000) nope('Registration is full. Please contact the organisers.');
   const ref = `SPL4-${String(last + 1).padStart(3, '0')}`;
   write(picture(ref, 'photo'), pics.photo); write(picture(ref, 'payment'), pics.payment);
-  const e = { ref, received: now(), ...o, status: '', note: '' };
+  const e = { ref, received: now(), ...o, ...account, status: '', note: '' };
   saveEntry(e); entries.set(ref, e); last++;                                              /* the entry file goes last: it means everything is saved */
   return { ok: true, ref };
 };
@@ -114,6 +128,47 @@ const over = (key, max, minutes) => {
   a.push(t); hits.set(key, a); return false;
 };
 setInterval(() => { const t = Date.now() - 36e5; for (const [k, a] of hits) if (!a.length || a[a.length - 1] < t) hits.delete(k); for (const [k, s] of tokens) if (s.until < Date.now()) tokens.delete(k); }, 6e5).unref();
+
+/* ── Shastrarth accounts and the 3 quiz questions ── */
+const COOKIE = 'spl';
+const shastrarth = async (url, who, body, ms = 20000) => {
+  let r;
+  try {
+    r = await fetch(SHASTRARTH + url, { method: body ? 'POST' : 'GET', signal: AbortSignal.timeout(ms), body: body && JSON.stringify(body),
+      headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': who.ip, ...(who.token ? { Cookie: `sqr=${who.token}` } : {}) } });
+  } catch (e) { console.error('Shastrarth did not answer:', url, e.name); nope('This isn’t working right now. Please try again in a minute.'); }
+  const j = await r.json().catch(() => null);
+  if (r.status === 401) throw Object.assign(Error('Please confirm your email once more.'), { friendly: true, reverify: true });
+  if (r.status === 404 && url.startsWith('/api/spl/')) return { away: true };
+  if (!j || (!r.ok && !j.error)) { console.error('Shastrarth answered', r.status, 'to', url); nope('This isn’t working right now. Please try again in a minute.'); }
+  if (!r.ok) nope(text(j.error, 200));
+  const t = /(?:^|[\s,;])sqr=([0-9a-f]{64})/.exec(r.headers.get('set-cookie') || '');
+  if (t) who.fresh = who.token = t[1];
+  return j;
+};
+const known = u => { const e = byEmail(u.email); return { hasPassword: !!u.hasPassword, username: u.username || '', registered: e ? { ref: e.ref, name: e.name } : null }; };
+const PLAYER = {
+  email: async (d, who) => {
+    const email = text(d.email, 200).toLowerCase();
+    try { await shastrarth('/api/auth/request', who, { email }); } catch (e) { if (/wait a minute/i.test(e.message)) return { ok: true, wait: true }; throw e; }
+    return { ok: true };
+  },
+  code: async (d, who) => {
+    const email = text(d.email, 200).toLowerCase(); who.token = '';
+    const { user } = await shastrarth('/api/auth/verify', who, { email, code: text(d.code, 12).replace(/\D/g, '') });
+    return { ok: true, ...known({ ...user, email }) };
+  },
+  password: async (d, who) => { await shastrarth('/api/auth/password', who, { password: String(d.password || '').slice(0, 201) }); return { ok: true }; },
+  'username-free': async (d, who) => { const r = await shastrarth(`/api/username/${encodeURIComponent(text(d.username, 30).toLowerCase() || '-')}`, who); return { ok: true, free: !!r.ok, reason: text(r.reason, 80) }; },
+  username: async (d, who) => {
+    const { user } = await shastrarth('/api/onboard', who, { username: text(d.username, 30).toLowerCase(), displayName: text(d.name, 40), level: 'beginner' });
+    return { ok: true, username: user.username };
+  },
+  me: async (d, who) => { const { user } = await shastrarth('/api/me', who); return user ? { ok: true, email: user.email, ...known(user) } : { ok: true, email: '' }; },
+  leave: async (d, who) => { if (who.token) await shastrarth('/api/auth/logout', who, {}).catch(() => {}); who.fresh = ''; return { ok: true }; },
+  question: async (d, who) => ({ ok: true, ...await shastrarth('/api/spl/next', who) }),
+  answer: async (d, who) => ({ ok: true, ...await shastrarth('/api/spl/answer', who, { questionId: Number(d.questionId), answer: text(d.answer, 400) }, 45000) })
+};
 
 /* ── admin ── */
 const tokens = new Map(), STATUS = ['', 'Verified', 'Problem'];
@@ -163,7 +218,7 @@ const admin = async (d, ip) => {
 /* ── web ── */
 const SAFE = {
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-  'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+  'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; font-src data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 };
 const LIMIT = 13e6;
 const body = req => new Promise((done, fail) => {
@@ -172,7 +227,8 @@ const body = req => new Promise((done, fail) => {
   req.on('end', () => done(Buffer.concat(a).toString('utf8'))); req.on('error', fail);
 });
 const server = http.createServer(async (req, res) => {
-  const send = (code, o) => { res.writeHead(code, { ...SAFE, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...(code === 413 ? { Connection: 'close' } : {}) }); res.end(JSON.stringify(o)); };
+  let cookie = {};
+  const send = (code, o) => { res.writeHead(code, { ...SAFE, ...cookie, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...(code === 413 ? { Connection: 'close' } : {}) }); res.end(JSON.stringify(o)); };
   try {
     const url = req.url.split('?')[0].replace(/(.)\/$/, '$1');
     if (req.method === 'POST' && url === '/api') {
@@ -182,9 +238,14 @@ const server = http.createServer(async (req, res) => {
       let d; const raw = await body(req);
       try { d = JSON.parse(raw); } catch { nope('Something was missing. Check your answers and send again.'); }
       if (!d || typeof d !== 'object') nope('Something was missing. Check your answers and send again.');
+      /* the player's sign-in lives in a cookie that the page itself can't read */
+      const who = { ip, token: (/(?:^|;\s*)spl=([0-9a-f]{64})/.exec(req.headers.cookie || '') || [])[1] || '' };
+      const local = /^(127\.0\.0\.1|localhost)(:|$)/.test(req.headers.host || '');
+      const stamp = () => { if (who.fresh !== undefined) cookie = { 'Set-Cookie': `${COOKIE}=${who.fresh}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${who.fresh ? 172800 : 0}${local ? '' : '; Secure'}` }; };
+      if (d.action && Object.hasOwn(PLAYER, d.action)) { const out = await PLAYER[d.action](d, who); stamp(); return send(200, out); }
       if (d.action) return send(200, await admin(d, ip));
       if (over(`new ${ip}`, 120, 60)) nope('Too many registrations from this connection. Try again in an hour.');
-      return send(200, register(d));
+      return send(200, await register(d, who));
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, { ok: false });
     if (url === '/health') return send(200, { ok: true });
@@ -197,7 +258,7 @@ const server = http.createServer(async (req, res) => {
     res.end(req.method === 'HEAD' ? undefined : out);
   } catch (e) {
     if (!e.friendly) console.error(e);
-    if (!res.headersSent) send(e.code === 413 ? 413 : 200, { ok: false, error: e.friendly ? e.message : 'We couldn’t save it just now. Please send again in a minute.' });
+    if (!res.headersSent) send(e.code === 413 ? 413 : 200, { ok: false, ...(e.reverify ? { reverify: true } : {}), error: e.friendly ? e.message : 'We couldn’t save it just now. Please send again in a minute.' });
   }
 });
 server.requestTimeout = 180000;

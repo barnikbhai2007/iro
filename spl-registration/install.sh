@@ -38,6 +38,7 @@ WorkingDirectory=$APP
 Environment=PORT=$PORT
 Environment=HOST=127.0.0.1
 Environment=DATA_DIR=$DATA
+EnvironmentFile=-/etc/spl-registration.env
 ExecStart=$NODE server.js
 Restart=always
 RestartSec=3
@@ -142,10 +143,14 @@ else
   if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; fi
 fi
 
+# sign-up codes, accounts and the 3 quiz questions come from Shastrarth on this same server
+if [ -f "$SRC/shastrarth/connect.sh" ]; then say "Connecting Shastrarth"; bash "$SRC/shastrarth/connect.sh" || QUIZ_LATER=1; fi
+
 OK=""; for _ in $(seq 1 "${SPL_WAIT:-15}"); do curl -fsS --max-time 5 "https://$DOMAIN/health" >/dev/null 2>&1 && { OK=1; break; }; sleep 2; done
 if [ -n "$OK" ]; then
   say "Live"; echo "Registration page:  https://$DOMAIN"; echo "Admin page:         https://$DOMAIN/admin"
 else
   echo "✗ https://$DOMAIN doesn't answer yet. Check that $DOMAIN points to this server's IP address, wait a few minutes, then run this command again."
 fi
+[ -z "${QUIZ_LATER:-}" ] || echo "The quiz questions are not connected yet (see above). Registration works without them."
 [ -n "$OK" ] && [ -z "${HTTPS_FAILED:-}" ]
