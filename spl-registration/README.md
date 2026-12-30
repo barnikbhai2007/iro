@@ -23,6 +23,11 @@ If you change `Code.gs` later, use **Deploy > Manage deployments > Edit > New ve
 
 Open `admin.html` and sign in with the admin password. You can see each person's details, photo and payment screenshot, mark a payment **Verified** or **Problem**, add a note, message them on WhatsApp, and download the list for Excel. Marks and notes are saved in the Sheet.
 
+- **Check payments** opens everyone still waiting, one after another. Mark one and the next opens; **Undo** is there for a few seconds. On a computer, `V` marks verified, `P` marks a problem and the arrow keys move.
+- **Auction slides** shows each player full screen with photo, name, class and specialisation, never numbers or addresses. It follows your filters, so choose Payment: Verified first to show only paid players.
+- New registrations appear by themselves about once a minute.
+- **More** has the Excel download, a copy of all WhatsApp numbers for making a group, and sign out.
+
 Sign-in lasts six hours, or until you close the tab. Lost the password, or someone who had it has left? Run `newAdminPassword` in Apps Script: it shows a new one, stops the old one and signs everyone out.
 
 ## 4. Put it online
